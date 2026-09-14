@@ -1,0 +1,13 @@
+[tool.pytest.ini_options]
+testpaths = ["backend/tests", "detector/tests"]
+pythonpath = [".", "backend"]
+asyncio_mode = "auto"
+markers = ["integration: requires an isolated local MongoDB test database"]
+
+[tool.ruff]
+target-version = "py312"
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+ignore = ["E501", "B008"]
