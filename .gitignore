@@ -20,13 +20,10 @@ backend/uploads/detections/*
 !backend/uploads/detections/.gitkeep
 ml/dataset/images/**
 ml/dataset/labels/**
+!ml/dataset/images/**/
+!ml/dataset/labels/**/
 !**/.gitkeep
-.dart_tool/
-.flutter-plugins-dependencies
-build/
-**/local.properties
-**/key.properties
-*.jks
+node_modules/
 .idea/
 .vscode/
 *.iml

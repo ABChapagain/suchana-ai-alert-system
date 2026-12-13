@@ -1,0 +1,7 @@
+# train.py resolves this path relative to this file before calling Ultralytics.
+path: .
+train: images/train
+val: images/val
+test: images/test
+names:
+  0: elephant

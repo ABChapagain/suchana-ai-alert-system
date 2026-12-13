@@ -103,7 +103,7 @@ def auth(client):
 
 @pytest.fixture
 def upload(client):
-    def send(**overrides):
+    def send(target=client, **overrides):
         output = io.BytesIO()
         Image.new("RGB", (32, 32), "green").save(output, "JPEG")
         data = {
@@ -114,7 +114,7 @@ def upload(client):
             "model_name": "test-model-no-inference",
         }
         data.update(overrides)
-        return client.post(
+        return target.post(
             "/api/v1/detector/detections",
             data=data,
             files={"image": ("capture.jpg", output.getvalue(), "image/jpeg")},

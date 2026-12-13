@@ -1,10 +1,12 @@
 import asyncio
 import logging
 from contextlib import asynccontextmanager
+from pathlib import Path
 
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
+from fastapi.staticfiles import StaticFiles
 from pymongo.errors import DuplicateKeyError, PyMongoError
 from starlette.exceptions import HTTPException
 
@@ -90,6 +92,11 @@ def create_app(config: Settings | None = None) -> FastAPI:
     for router in (auth.router, detections.router, alerts.router, system.router):
         app.include_router(router, prefix="/api/v1")
     app.include_router(realtime.router)
+    app.mount(
+        "/",
+        StaticFiles(directory=Path(__file__).resolve().parents[2] / "web", html=True),
+        name="web",
+    )
     return app
 
 

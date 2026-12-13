@@ -1,0 +1,7 @@
+# Replace path with the absolute path of your licensed, annotated dataset.
+path: /absolute/path/to/suchana/ml/dataset
+train: images/train
+val: images/val
+test: images/test
+names:
+  0: elephant
