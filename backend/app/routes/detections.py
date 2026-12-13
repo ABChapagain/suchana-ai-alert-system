@@ -1,16 +1,19 @@
 import re
+from io import BytesIO
 from pathlib import Path
 from typing import Annotated
 from uuid import UUID
 
 from app.auth.security import current_user, detector_key
 from app.database import database
-from app.schemas.requests import DetectionInput
+from app.routes.push import notify
+from app.schemas.requests import DetectionInput, Elephant
 from app.services.events import create_detection
 from app.services.images import read_image
 from app.utils.documents import object_id, public
 from fastapi import (
     APIRouter,
+    BackgroundTasks,
     Depends,
     File,
     Form,
@@ -21,13 +24,15 @@ from fastapi import (
     UploadFile,
 )
 from fastapi.responses import FileResponse
-from pydantic import AwareDatetime
+from PIL import Image
+from pydantic import AwareDatetime, TypeAdapter, ValidationError
 
 router = APIRouter(tags=["Detections"])
 
 
 @router.post("/detector/detections", status_code=201, dependencies=[Depends(detector_key)])
 async def upload_detection(
+    background: BackgroundTasks,
     request: Request,
     response: Response,
     event_id: Annotated[UUID, Form()],
@@ -36,17 +41,36 @@ async def upload_detection(
     camera_source: Annotated[str, Form(min_length=1, max_length=100)],
     model_name: Annotated[str, Form(min_length=1, max_length=120)],
     image: Annotated[UploadFile, File()],
+    elephants: Annotated[str | None, Form(max_length=64000)] = None,
 ):
+    data = await read_image(image, request.app.state.config.max_upload_bytes)
+    boxes = None
+    if elephants is not None:
+        try:
+            boxes = TypeAdapter(list[Elephant]).validate_json(elephants)
+        except ValidationError as exc:
+            raise HTTPException(422, "Invalid elephant measurements") from exc
+        with Image.open(BytesIO(data)) as capture:
+            width, height = capture.size
+        if (
+            not boxes
+            or len(boxes) > 300
+            or any(b.x + b.width > width or b.y + b.height > height for b in boxes)
+        ):
+            raise HTTPException(422, "Invalid elephant count or box outside image")
+        confidence = max(b.confidence for b in boxes)
     body = DetectionInput(
+        elephants=boxes,
         confidence=confidence,
         detected_at=detected_at,
         camera_source=camera_source,
         model_name=model_name,
     )
-    data = await read_image(image, request.app.state.config.max_upload_bytes)
     result, created = await create_detection(request.app, body, event_id, data)
     if not created:
         response.status_code = 200
+    else:
+        background.add_task(notify, request.app.state, result)
     return result
 
 

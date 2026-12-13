@@ -85,3 +85,13 @@ The server responds `{"type":"connected"}`. Send `{"type":"ping"}` for a `pong`.
 ```
 
 `details` appears for request validation only. No input passwords/secrets are echoed. Common codes: 401 unauthorized/invalid login/key/token; 404 missing detection/alert/image; 409 duplicate record; 413 image too large; 415 invalid/unsupported image; 422 invalid ID/body/settings/threshold/time; 429 cooldown; 503 database or file storage unavailable; 500 unexpected server failure. Login does not reveal whether an email exists. Health may return 503 if MongoDB becomes unavailable after startup.
+
+## Live preview
+
+GET /api/v1/camera/frame requires an admin JWT. Returns a no-store JPEG or 204 when no fresh frame exists. Each request renews viewer demand for four seconds. POST /api/v1/detector/preview requires X-Detector-Key. An empty request checks demand. Send raw JPEG bytes up to 512000 bytes while active. Response includes an active boolean. Preview shares one worker's memory and expires for display after two seconds.
+
+PATCH /api/v1/camera requires an admin JWT and a JSON boolean such as `{"enabled":false}`. The response, system status, dashboard summary and detector preview response include camera_enabled (requested state). Check detector_online and monitoring_active for confirmed operation. Disabled cameras return no preview and reject new events with 409.
+
+Detection uploads accept an optional elephants JSON array in a multipart text field. Each entry has confidence and integer x, y, width and height in capture pixels. Array order matches numbered boxes. The API derives elephant_count and peak confidence for storage and live alerts. Missing measurements indicate an unknown count.
+
+Admin Web Push routes under /api/v1/push include GET /key (public VAPID key), PUT /subscription (browser subscription JSON, returns id) and DELETE /subscription/{id} (own device only). Each new detection schedules encrypted notification delivery. Expired endpoints are removed on 404/410.

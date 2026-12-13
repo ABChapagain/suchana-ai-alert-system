@@ -12,7 +12,7 @@ from starlette.exceptions import HTTPException
 
 from app.config import Settings
 from app.database import connect
-from app.routes import alerts, auth, detections, realtime, system
+from app.routes import alerts, auth, camera, detections, push, realtime, system
 from app.websocket.manager import ConnectionManager
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s %(message)s")
@@ -24,10 +24,14 @@ def create_app(config: Settings | None = None) -> FastAPI:
     async def lifespan(app):
         app.state.config = config or Settings()
         app.state.config.upload_dir.mkdir(parents=True, exist_ok=True)
+        app.state.preview_until = 0
+        app.state.preview = None
         app.state.event_lock = asyncio.Lock()
         app.state.manager = ConnectionManager()
         try:
             app.state.client, app.state.db = await connect(app.state.config)
+            settings = await app.state.db.settings.find_one({"_id": "global"})
+            app.state.camera_enabled = settings.get("camera_enabled", True)
         except PyMongoError:
             logger.error("database_unavailable Check MongoDB service and MONGODB_URI")
             raise RuntimeError("MongoDB unavailable; check service and MONGODB_URI") from None
@@ -89,7 +93,14 @@ def create_app(config: Settings | None = None) -> FastAPI:
         await request.app.state.db.command("ping")
         return {"status": "ok", "database": "connected"}
 
-    for router in (auth.router, detections.router, alerts.router, system.router):
+    for router in (
+        push.router,
+        camera.router,
+        auth.router,
+        detections.router,
+        alerts.router,
+        system.router,
+    ):
         app.include_router(router, prefix="/api/v1")
     app.include_router(realtime.router)
     app.mount(

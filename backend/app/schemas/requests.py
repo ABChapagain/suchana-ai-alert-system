@@ -23,7 +23,16 @@ class Heartbeat(InputModel):
     camera_source: str = Field(default="laptop-webcam-0", min_length=1, max_length=100)
 
 
+class Elephant(InputModel):
+    confidence: float = Field(ge=0, le=1, allow_inf_nan=False)
+    x: int = Field(ge=0)
+    y: int = Field(ge=0)
+    width: int = Field(gt=0)
+    height: int = Field(gt=0)
+
+
 class DetectionInput(InputModel):
+    elephants: list[Elephant] | None = None
     detected_class: Literal["elephant"] = "elephant"
     confidence: float = Field(ge=0, le=1, allow_inf_nan=False)
     detected_at: AwareDatetime

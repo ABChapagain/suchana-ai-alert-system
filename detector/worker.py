@@ -30,6 +30,7 @@ class NetworkWorker(threading.Thread):
     def run(self):
         client = ApiClient(self.config)
         last_heartbeat = last_settings = float("-inf")
+        reported = None
         pending, attempts, retry_at = None, 0, 0.0
         try:
             while not self.stop_event.is_set():
@@ -43,10 +44,12 @@ class NetworkWorker(threading.Thread):
                             type(exc).__name__,
                         )
                     last_settings = time.monotonic()
-                if now - last_heartbeat >= self.config.heartbeat_seconds:
+                monitoring = self.active and now - self.last_frame < 30
+                if reported != monitoring or now - last_heartbeat >= self.config.heartbeat_seconds:
+                    reported = monitoring
                     try:
                         client.heartbeat(
-                            self.active and now - self.last_frame < 30,
+                            monitoring,
                             self.model_name,
                             self.config.camera_source,
                         )

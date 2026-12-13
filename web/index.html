@@ -6,8 +6,12 @@
     <title>Suchana · Elephant monitoring</title>
     <link rel="stylesheet" href="/style.css" />
     <script type="module" src="/app.js"></script>
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="/icon-192.png" />
+    <meta name="theme-color" content="#153f36" />
   </head>
   <body>
+    <audio id="alert-audio" src="/alert.mp3" preload="auto"></audio>
     <section id="welcome">
       <aside>
         <strong>◉ &nbsp; Suchana</strong>
@@ -51,17 +55,48 @@
       <header>
         <strong>◉ Suchana</strong>
         <nav></nav>
-        <span id="live"></span><button id="exit">Sign out</button>
+        <button id="sound" aria-pressed="false">Enable sound</button
+        ><span id="live"></span><button id="exit">Sign out</button>
       </header>
       <main>
         <div id="notice" role="alert" hidden></div>
         <h2 id="title"></h2>
+        <section id="camera" class="card">
+          <div class="row">
+            <b>Camera monitor</b><span id="feedState">Preview off</span
+            ><button id="toggle" disabled>Watch live</button>
+            <button id="power" disabled>Camera control</button>
+          </div>
+          <details id="notifications">
+            <summary>Background notifications</summary>
+            <p>
+              Receive elephant alerts on this device even with the dashboard
+              closed. Notifications may appear on your lock screen.
+            </p>
+            <button id="push" disabled>Enable notifications</button>
+            <button id="install" hidden>Install Suchana</button>
+            <p id="pushState" role="status"></p>
+          </details>
+          <div id="powerStatus" role="status"></div>
+          <img id="feed" hidden alt="Live webcam with detector annotations" />
+        </section>
         <div id="view"></div>
       </main>
     </section>
     <dialog>
       <form method="dialog"><button>Close</button></form>
       <article></article>
+    </dialog>
+    <dialog
+      id="warning"
+      role="alertdialog"
+      aria-label="Elephant detection warning"
+    >
+      <article></article>
+      <footer>
+        <form method="dialog"><button autofocus>Dismiss</button></form>
+        <button id="confirmAlert">Acknowledge</button>
+      </footer>
     </dialog>
   </body>
 </html>

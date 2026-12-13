@@ -92,7 +92,7 @@ The default `model/best.pt` does not exist initially, so documented fallback loa
 
 Visit [the dashboard](http://127.0.0.1:8000/) and sign in with your administrator credentials. FastAPI serves web/index.html, style.css and JavaScript modules directly. Edit and refresh without a build step. For another device on a trusted development network use the laptop LAN address on port 8000. Use HTTPS outside local testing.
 
-The browser uses a tab session for the JWT. Sign out on shared devices. Keep the tab open for live warnings. Reconnecting refreshes records. The detector still runs separately on the camera laptop.
+The browser uses a tab session for the JWT. Sign out on shared devices. Keep the tab open for MP3 alerts or opt into Web Push below. Reconnecting refreshes records. The detector still runs separately on the camera laptop.
 
 See [testing](docs/testing.md) and [progress](PROGRESS.md).
 
@@ -120,3 +120,19 @@ See [ML guide](ml/README.md) and [Colab notebook](ml/notebooks/train_elephant_yo
 This is a single-laptop, single-detector prototype, not a proven wildlife safety system. Webcam range, darkness, motion blur, occlusion and domain shift affect detections. Cooldown limits repeated notifications; it does not track individual elephants. Threshold and confidence are not accuracy measurements. Today’s dashboard count uses a UTC day and is labeled accordingly; individual timestamps display in the phone’s local timezone.
 
 Images are stored on the backend disk and served only to authenticated users. Back up MongoDB and the upload directory together. MongoDB standalone support uses compensating cleanup rather than a transaction: abrupt crashes between writes can leave an orphan record/image. WebSocket delivery is live, not durable; REST is the source of truth. There is no background FCM, offline durable detector queue, model training result, release signing, or field validation. See [architecture](docs/architecture.md), [API](docs/api.md), [database](docs/database.md), and [viva guide](docs/viva.md).
+
+## Live camera and sound
+
+Run the detector with `SHOW_PREVIEW=false detector/.venv/bin/python -m detector.detector` to use the dashboard without a separate OpenCV window. Choose **Watch live** on Dashboard. The detector shares annotated JPEGs on demand, up to about four displayed frames per second. **Stop preview** stops viewing while detection continues. Hiding the tab pauses preview requests. Preview frames stay in memory. Detection snapshots still follow normal storage rules.
+
+Replace `web/alert.mp3` and hard-refresh the dashboard to change the alarm. Click **Enable sound** to hear a test chime. This browser remembers the choice until you mute alerts. If playback is blocked, click **Audio unavailable · Retry**. Each new elephant WebSocket alert plays that chime with a visual warning showing confidence and local detection date, time and timezone. **Mute alerts** silences the chime. Keep the tab connected and allow audio. Suspended tabs can miss live alerts.
+
+**Disable camera** releases the detector webcam and pauses detection for all users. **Enable camera** resumes capture while the detector process is running. The choice persists in MongoDB. The detector checks permission through the preview endpoint even when nobody is watching. Startup requires backend contact and a six-second lapse in permission renewal pauses capture until connectivity returns. Stop preview only closes your own view.
+
+## Install and enable background notifications
+
+Use localhost for desktop development. Phones require a trusted HTTPS origin serving the application, API and WebSocket. Plain LAN HTTP cannot register Web Push. Set VAPID_SUBJECT in backend/.env to a real mailto contact before deployment. Keep JWT_SECRET stable because it also derives the push signing key. After rotating it, disable and re-enable subscriptions.
+
+Sign in, expand Background notifications under Camera monitor and enable notifications. Allow the browser prompt. Use the browser install menu if available. On iOS/iPadOS 16.4+ first use Safari Share → Add to Home Screen, then launch that icon and enable notifications. Close the dashboard and trigger a controlled detection to verify delivery. Notifications show time, count if known and confidence on the lock screen. Tapping opens Alerts and may require login. Explicit sign-out removes the device subscription. Closing the tab preserves it.
+
+The detector and backend must stay running with internet access. Web Push uses browser providers and a two-minute expiry. Delivery depends on browser and OS policies. Device settings control notification sound. The custom MP3 plays only in an open dashboard. The worker caches no camera frames or authenticated responses.

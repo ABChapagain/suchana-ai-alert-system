@@ -14,9 +14,12 @@ export async function request(path, method = "GET", data) {
     signal: AbortSignal.timeout(12000),
   });
   if (response.status === 401 && token) logout();
+  if (response.status === 204) return null;
   if (!response.ok)
     throw Error((await response.json()).error?.message || "Request failed");
-  return path.startsWith("media/") ? response.blob() : response.json();
+  return path === "camera/frame" || path.startsWith("media/")
+    ? response.blob()
+    : response.json();
 }
 export function connect(status, update) {
   let delay = 1000;

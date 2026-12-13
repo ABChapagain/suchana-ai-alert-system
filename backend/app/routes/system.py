@@ -18,6 +18,9 @@ async def status_data(db, config):
         < timedelta(seconds=config.heartbeat_timeout_seconds)
     )
     return {
+        "camera_enabled": (await db.settings.find_one({"_id": "global"})).get(
+            "camera_enabled", True
+        ),
         "detector_online": online,
         "monitoring_active": bool(online and heartbeat["monitoring_active"]),
         "last_heartbeat": heartbeat["last_heartbeat"] if heartbeat else None,

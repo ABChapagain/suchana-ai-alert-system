@@ -1,3 +1,4 @@
+import { initPush, stopPush } from "./push.js";
 import { request, logout, connect } from "./api.js";
 const $ = (s) => document.querySelector(s);
 const view = $("#view"),
@@ -14,7 +15,7 @@ const escape = (value) =>
     .replaceAll("&", "&amp;")
     .replaceAll("<", "&lt;")
     .replaceAll(">", "&gt;");
-const date = (value) => (value ? new Date(value).toLocaleString() : "Never");
+import { date, cameraVisible, cameraStatus, chime } from "./monitor.js";
 const score = (d) => (100 * d.confidence).toFixed(1) + "%";
 function message(text) {
   notice.hidden = false;
@@ -43,10 +44,75 @@ function loadImages(root) {
     }
   });
 }
+function countLabel(d) {
+  const n = d.elephant_count;
+  return n == null
+    ? "Elephant · Count unavailable"
+    : Number(n) + (n === 1 ? " elephant" : " elephants");
+}
+function measurements(d) {
+  if (!d.elephants?.length)
+    return "<p>Individual measurements unavailable for this capture.</p>";
+  return (
+    "<table><caption>Bounding boxes in the image (width × height)</caption><thead><tr><th>Elephant</th><th>Confidence</th><th>Size</th></tr></thead><tbody>" +
+    d.elephants
+      .map(
+        (b, i) =>
+          "<tr><td>#" +
+          (i + 1) +
+          "</td><td>" +
+          score(b) +
+          "</td><td>" +
+          Number(b.width) +
+          " × " +
+          Number(b.height) +
+          " px</td></tr>",
+      )
+      .join("") +
+    "</tbody></table>"
+  );
+}
+const popup = $("#warning");
+function showWarning(d) {
+  popup.querySelector("article").innerHTML =
+    "<h2>Warning! " +
+    countLabel(d) +
+    " detected</h2><b>" +
+    date(d.detected_at) +
+    "</b><p>" +
+    escape(d.camera_source) +
+    " · Peak confidence " +
+    score(d) +
+    "</p>" +
+    image(d) +
+    measurements(d);
+  loadImages(popup);
+  const ack = popup.querySelector("#confirmAlert");
+  ack.disabled = false;
+  ack.textContent = "Acknowledge";
+  ack.onclick = async () => {
+    ack.disabled = true;
+    try {
+      await request("alerts/" + d.alert_id + "/acknowledge", "PATCH");
+      if (popup.dataset.id === d.alert_id) popup.close();
+      refresh();
+    } catch {
+      if (popup.dataset.id === d.alert_id) {
+        ack.textContent = "Retry acknowledgement";
+        ack.disabled = false;
+      }
+    }
+  };
+  popup.dataset.id = d.alert_id;
+  if (!popup.open) popup.showModal();
+  popup.scrollTop = 0;
+}
 function detection(d) {
   return (
     image(d) +
-    "<span><b>Elephant · " +
+    "<span><b>" +
+    countLabel(d) +
+    " · Peak " +
     score(d) +
     "</b><br>" +
     date(d.detected_at) +
@@ -58,6 +124,7 @@ function detection(d) {
   );
 }
 function dashboard(s) {
+  cameraStatus(s);
   return (
     '<section class="card"><b>Detector ' +
     (s.detector_online ? "online" : "offline") +
@@ -159,6 +226,7 @@ async function refresh() {
 }
 function go(name) {
   current = name;
+  cameraVisible(name === "Dashboard");
   page = 1;
   $("#title").textContent = name;
   for (const b of $("nav").children)
@@ -187,11 +255,14 @@ view.onclick = async (e) => {
     if (detail) {
       const d = await request("detections/" + detail);
       $("article").innerHTML =
-        "<h3>Elephant · " +
+        "<h3>" +
+        countLabel(d) +
+        " · Peak " +
         score(d) +
         "</h3>" +
         image(d) +
         date(d.detected_at) +
+        measurements(d) +
         "<p>Camera · " +
         escape(d.camera_source) +
         "</p>Model · " +
@@ -217,22 +288,28 @@ view.onsubmit = async (e) => {
     message(err.message);
   }
 };
-$("#exit").onclick = logout;
+$("#exit").onclick = async () => {
+  try {
+    await stopPush();
+  } finally {
+    logout();
+  }
+};
 async function start() {
   try {
     user = await request("auth/me");
     $("#welcome").hidden = true;
     $("#shell").hidden = false;
-    go("Dashboard");
+    initPush();
+    go(location.hash === "#alerts" ? "Alerts" : "Dashboard");
+    window.addEventListener("hashchange", () => {
+      if (location.hash === "#alerts") go("Alerts");
+    });
     connect($("#live"), (event) => {
       if (event.type === "elephant_alert") {
         if (dialog.open) dialog.close();
-        message(
-          "Warning! Elephant detected · " +
-            score(event.data) +
-            " confidence · " +
-            date(event.data.detected_at),
-        );
+        chime();
+        showWarning(event.data);
         if (current === "Alerts" || current === "History") page = 1;
       }
       if (current !== "Settings" && event.type !== "settings_changed")

@@ -7,3 +7,7 @@ pwdlib[argon2]>=0.2,<1
 python-multipart>=0.0.20,<1
 email-validator>=2.2,<3
 pillow>=11,<13
+
+pywebpush>=2.5,<3
+py-vapid>=1.9,<2
+cryptography>=45

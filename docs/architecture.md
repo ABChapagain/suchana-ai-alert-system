@@ -31,7 +31,7 @@ Application HTTP errors have a structured envelope and validation responses omit
 - One backend worker and one laptop detector. In-process locks and socket clients are not shared across workers.
 - Standalone MongoDB is supported using compensating cleanup if alert/detection persistence fails. No atomic transaction spans MongoDB and filesystem writes. Abrupt process failure can leave orphan records/images; backup/reconciliation is needed for deployment.
 - REST pagination uses page/page_size with a maximum of 100. New inserts can shift page boundaries; UUID/ObjectId identity remains stable.
-- No background push, durable detector spool, multi-camera management, password reset UI, token refresh, login rate limiter or production TLS termination is included.
+- No durable detector spool, multi-camera management, password reset UI, token refresh, login rate limiter or production TLS termination is included.
 - Model confidence is not calibrated field accuracy. Cooldown reduces repeated notifications but does not count unique elephants.
 
 These choices keep the MCA implementation explainable. For deployment, evaluate failure rates, operational response protocols, privacy, power/network resilience and suitable sensors before making any safety claim.
