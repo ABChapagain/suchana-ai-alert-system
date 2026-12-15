@@ -92,3 +92,5 @@ Web/quality work: modify `web/push.js`, `web/monitor.js`, `web/app.js`, `web/ind
 - Phase 0: `backend/.venv/bin/ruff check backend detector scripts ml/scripts` — **All checks passed**.
 - No npm scripts exist; npm lint/build are not applicable to the current static frontend. CI must accommodate its actual architecture.
 - Phase 1: inspected candidate source pages; no dataset downloaded, permission inferred, weights trained or metrics invented. Training/evaluation remain blocked by absence of approved annotated data.
+- Phase 1 verification: `backend/.venv/bin/pytest -q` — **31 passed**, 2 dependency deprecation warnings, 14.61s. Ruff and `git diff --check` passed. Changes are documentation only.
+- Phase 0 local commit: `dbb3382` (`docs: record teacher review repository audit`). Phase 1 is a separate data-plan commit; nothing pushed remotely.
