@@ -48,3 +48,24 @@ backend/.venv/bin/python ml/scripts/dataset_summary.py --manifest /path/manifest
 Defaults resolve relative to the script, not the working directory. Output is `ml/results/dataset_summary.json`. Counts come from CSV records; they do not assert that files or labels are valid. Run dataset validation separately. Duplicate rows count as rows in the inventory and are rejected by the validator.
 
 `asian_elephant_records` and `african_elephant_records` count exact species values; mixed rows have their own count and are not double-counted. Positive/negative/unknown presence counts partition all records. Day/night/unknown partition time of day. IR counts only explicit true. `unknown_conditions` counts exactly condition=unknown; unknown time and IR have separate counters. Zero counts in the initial summary describe an empty manifest, not measured model performance. Malformed CSV fails with a nonzero exit code and does not replace a previous summary.
+
+## Validate files, annotations and split isolation
+
+```sh
+backend/.venv/bin/python ml/scripts/validate_dataset.py ml/dataset
+# Dataset and matching manifest elsewhere:
+backend/.venv/bin/python ml/scripts/validate_dataset.py /path/dataset --manifest /path/manifest.csv
+# Explicit legacy file/label checks without group validation:
+backend/.venv/bin/python ml/scripts/validate_dataset.py /path/dataset --files-only
+backend/.venv/bin/pytest ml/tests -q
+```
+
+The default CLI checks this manifest plus the supplied dataset. It returns 0 on success and 1 on validation problems. **The current empty dataset intentionally returns 1.** All three splits must contain images. Every JPEG/PNG must have a matching `.txt` label (including an empty file for negatives), and every image must appear exactly once in the manifest. Nested directories are supported with the same relative layout under `images/<split>` and `labels/<split>`.
+
+Checks include image decoding, label syntax, class 0, finite normalized coordinates, positive dimensions, full box bounds, missing/orphan files, duplicate stems, exact SHA256 duplicate images within/across splits, duplicate manifest IDs/paths, split/path mismatch, path traversal and external symlinks. Presence metadata must agree with annotation boxes; unknown presence and non-reviewed annotation status fail release validation.
+
+Known site, camera, event and video IDs must remain in one split, even when the frames differ. IDs are source-qualified and source-wide: `source-a/camera-1` is distinct from `source-b/camera-1`. Rows with source=unknown share a conservative unknown namespace. Known original hashes must also remain in one split, including across different sources. Original hashes refer to source assets, potentially a whole video, and are not compared with extracted-frame hashes. Multiple frames from one group in the same split are valid; identical image files are rejected in any split.
+
+Unknown group values are skipped, never treated as one shared encounter or replaced with invented IDs. A successful check therefore cannot prove independence when metadata is missing. Manually review incomplete provenance, near-duplicates, annotation correctness and permissions before release. Exact hashes cannot detect recompressed/cropped versions. This tool does not download data, assign splits, infer species, or certify licensing.
+
+The Python function `validate(root)` remains compatible with the existing training script and performs file/label checks only. Use `validate(root, manifest)` for full manifest checks. Training-script integration remains in the later training phase; run the manifest-aware CLI before training in the meantime.

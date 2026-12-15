@@ -49,7 +49,7 @@ UUID/idempotency and database uniqueness; backend event lock; actual-image valid
 | 0 audit | High | Inspect architecture/history/tests before edits | Complete | Baseline pytest/ruff |
 | 1 no data plan | Critical | Source/licence review, Nepal/Asian focus, negative and group-split plan | Complete | Source references and plan review |
 | 2 no manifest/statistics | Critical | Real-record CSV, schema, calculated summary | Complete (empty inventory) | Empty/positive/negative/unknown manifest fixtures |
-| 3 dataset integrity | High | Extend existing validator with manifest/group leakage checks | Partial existing validator | Invalid boxes, missing labels/files, hashes, split/group overlap |
+| 3 dataset integrity | High | Extend existing validator with manifest/group leakage checks | Complete tooling; real dataset unavailable | Invalid boxes, missing labels/files, hashes, split/group overlap |
 | 4 undefined accuracy | High | Detection and event evaluation protocol | Pending | Defined denominators, thresholds and comparison protocol |
 | 5 no baseline results | Critical | COCO elephant-only evaluation on frozen test data | Pending; data unavailable | Class remapping and real held-out evaluation |
 | 6 custom training/output | Critical | Fix existing script and notebook; deterministic output | Scaffold only; data unavailable | Fast config/path tests, actual training once data approved |
@@ -103,3 +103,18 @@ Added the header-only manifest and field documentation, a shared CSV reader, and
 - `backend/.venv/bin/python ml/scripts/dataset_summary.py`: generated `ml/results/dataset_summary.json` from the actual empty manifest, all counts zero.
 - `backend/.venv/bin/ruff check backend detector scripts ml/scripts ml/tests`: passed; `git diff --check`: passed.
 - A broader `ruff check ... ml` additionally inspected the unchanged training notebook and found **9 pre-existing import/style errors**. They are outside Phases 2–3 and remain for the training/notebook batch. No claim of repository-wide notebook lint cleanliness is made.
+
+## Phase 3 — dataset validation
+
+Extended the existing validator rather than replacing its training interface. The CLI now checks the manifest by default; `validate(root)` remains a file/label-only compatibility call, and `validate(root, manifest)` adds full inventory/group checks. Documented this distinction; training changes remain in Phase 6.
+
+Checks now cover nested image/label paths, missing and unreadable files, class/coordinate/box validation, empty negative labels, orphan labels, exact duplicate SHA256 hashes, ambiguous stems, unique manifest IDs/paths, complete inventory coverage, annotation/presence consistency, split/path overlap, and source-qualified site/camera/event/video leakage. Known original-asset hashes cannot cross splits. Unknown group metadata and near-duplicates still need manual review; permissions are not certified by the script.
+
+- `backend/.venv/bin/pytest ml/tests -q`: **56 passed** (11 Phase 2 and 45 Phase 3 cases), 0.31s.
+- `backend/.venv/bin/pytest -q`: **87 passed**, 2 existing dependency deprecation warnings, 15.58s. Existing MongoDB/Chrome/backend/detector tests pass; no skips.
+- `backend/.venv/bin/ruff check backend detector scripts ml/scripts ml/tests`: **All checks passed**. Unchanged notebook's 9 broader-lint findings remain as recorded in Phase 2.
+- `git diff --check`: passed.
+- `backend/.venv/bin/python ml/scripts/validate_dataset.py ml/dataset`: expected exit **1**, with three empty splits and an empty-manifest error. This is an intentional data-readiness rejection, not a failing test or a validated dataset claim.
+- Summary CLI tested from a different working directory, with custom paths, and via module invocation. Malformed input exits nonzero without replacing existing summary output.
+
+Scope: Phases 2 and 3 only. No data acquired, training/evaluation run, detector/backend/frontend behavior changed, or remote push performed. Local Phase 2 commit: `ee412b1`; Phase 3 is a separate validation commit. Phases 4 onward remain pending.

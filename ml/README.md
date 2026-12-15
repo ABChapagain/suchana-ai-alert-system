@@ -36,7 +36,7 @@ detector/.venv/bin/python ml/scripts/validate_dataset.py ml/dataset
 detector/.venv/bin/python ml/scripts/train.py --data ml/dataset/data.yaml --device mps --batch 8
 ```
 
-An empty repository dataset intentionally fails validation. The validator checks unreadable files, exact duplicates across all splits, labels, normalized coordinates and orphan labels. It cannot automatically rule out semantic leakage or inaccurate boxes.
+An empty repository dataset intentionally fails validation. The validator checks unreadable files, exact duplicates across all splits, labels, normalized coordinates and orphan labels. The CLI now also checks the dataset manifest, image/annotation consistency and known site/camera/video/event split overlap. See the manifest guide for schema and commands. Unknown group metadata, near-duplicates and inaccurate boxes still require manual review; the legacy training-script call without a manifest checks files/labels only.
 
 For Colab, open [train_elephant_yolo.ipynb](notebooks/train_elephant_yolo.ipynb), enable a GPU runtime, place your dataset on Drive, set its path, and execute the cells. Reduce batch size if GPU memory runs out. Keep the generated package-version record with the experiment. Do not train during the first system demonstration unless you have a prepared dataset.
 
