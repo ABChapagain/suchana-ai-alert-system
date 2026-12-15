@@ -1,1 +1,1 @@
-id,file_name,source,source_url,license,species,country,site,camera_id,event_id,time_of_day,condition,infrared,contains_elephant,split,video_id,frame_index,captured_at,original_sha256,annotation_status,permission_reference
+id,file_name,source,source_url,license,species,country,site,camera_id,event_id,time_of_day,condition,infrared,contains_elephant,split,video_id,frame_index,captured_at,original_sha256,annotation_status,permission_reference,source_group

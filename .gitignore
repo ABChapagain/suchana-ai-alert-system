@@ -27,3 +27,8 @@ node_modules/
 .idea/
 .vscode/
 *.iml
+
+# Unmodified public dataset downloads and extraction staging
+ml/data/raw/**
+!ml/data/raw/**/
+!ml/data/raw/**/.gitkeep

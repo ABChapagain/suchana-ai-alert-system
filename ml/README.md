@@ -1,5 +1,7 @@
 # Custom elephant model workflow
 
+Public dataset intake: place the original Roboflow YOLO11 ZIP in `ml/data/raw/roboflow/primary/`; keep it zipped for the next import phase. Supplementary exports have separate `species/` and `night/` folders. No dataset has been incorporated or model trained.
+
 Start with the [data plan](DATA_PLAN.md) for candidate sources, permission status, Asian elephant coverage, hard negatives and site/event split rules. See [revision progress](../REVISION_PROGRESS.md) for the audit and phased implementation status.
 
 The [dataset manifest schema and commands](data/manifests/README.md) describe the actual inventory. Generate counts with `backend/.venv/bin/python ml/scripts/dataset_summary.py`; the initial header-only manifest produces zero records, not model metrics.

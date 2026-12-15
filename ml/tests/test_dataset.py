@@ -241,3 +241,67 @@ def test_cli_success_and_failure(dataset, tmp_path):
     result = subprocess.run(command, cwd=tmp_path, capture_output=True, text=True)
     assert result.returncode == 1
     assert "missing or unreadable label" in result.stdout
+
+
+def test_unknown_sites_require_whole_source_isolation(dataset):
+    root, manifest, rows = dataset
+    for row in rows:
+        row["site"] = "unknown"
+    save(manifest, rows)
+    assert any("source-group fallback" in e for e in validate(root, manifest))
+
+
+@pytest.mark.parametrize("unknown_index", [0, 2])
+def test_fallback_includes_known_sites_regardless_of_row_order(dataset, unknown_index):
+    root, manifest, rows = dataset
+    rows[unknown_index]["site"] = "unknown"
+    save(manifest, rows)
+    assert any("source-group fallback" in e for e in validate(root, manifest))
+
+
+def test_unknown_sites_with_independent_sources(dataset):
+    root, manifest, rows = dataset
+    for row in rows:
+        row.update(site="unknown", source="source-" + row["split"])
+    save(manifest, rows)
+    assert validate(root, manifest) == []
+
+
+@pytest.mark.parametrize("shared", [False, True])
+def test_documented_source_groups(dataset, shared):
+    root, manifest, rows = dataset
+    for row in rows:
+        row.update(site="unknown", source_group="shared" if shared else "group-" + row["split"])
+    write_manifest(manifest, rows, FIELDS + EXTRAS + ("source_group",))
+    errors = validate(root, manifest)
+    if shared:
+        assert any("source_group shared appears in multiple splits" in e for e in errors)
+    else:
+        assert errors == []
+
+
+def test_unknown_group_triggers_fallback_even_with_other_documented_groups(dataset):
+    root, manifest, rows = dataset
+    for row in rows:
+        row.update(site="unknown", source_group="group-" + row["split"])
+    rows[1]["source_group"] = "unknown"
+    write_manifest(manifest, rows, FIELDS + EXTRAS + ("source_group",))
+    assert any("source-group fallback" in e for e in validate(root, manifest))
+
+
+def test_missing_source_and_site_is_not_proof_of_isolation(dataset):
+    root, manifest, rows = dataset
+    rows[0].update(site="unknown", source="unknown")
+    save(manifest, rows)
+    assert any("cannot verify source-group isolation" in e for e in validate(root, manifest))
+
+
+def test_same_unknown_site_source_can_have_multiple_frames_in_one_split(dataset):
+    root, manifest, rows = dataset
+    for row in rows:
+        row.update(site="unknown", source="source-" + row["split"])
+    extra = dict(rows[0], id="extra-source-frame", file_name="images/train/sequence/extra.png")
+    Image.new("RGB", (16, 16), "blue").save(root / extra["file_name"])
+    (root / "labels/train/sequence/extra.txt").write_text("0 0.5 0.5 0.2 0.2")
+    save(manifest, rows + [extra])
+    assert validate(root, manifest) == []

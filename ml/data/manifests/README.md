@@ -26,6 +26,7 @@ The supplied header also includes optional provenance columns. If included, use 
 
 | Field | Meaning |
 |---|---|
+| source_group | Documented source-wide original collection/session group; never an invented per-image or per-split ID. Optional; unknown triggers conservative source fallback when site is unknown. |
 | video_id | Source-wide unique original video/sequence ID; shared by every extracted frame |
 | frame_index | Original frame index, or unknown |
 | captured_at | Original timestamp with timezone where known; unknown otherwise |
@@ -66,6 +67,10 @@ Checks include image decoding, label syntax, class 0, finite normalized coordina
 
 Known site, camera, event and video IDs must remain in one split, even when the frames differ. IDs are source-qualified and source-wide: `source-a/camera-1` is distinct from `source-b/camera-1`. Rows with source=unknown share a conservative unknown namespace. Known original hashes must also remain in one split, including across different sources. Original hashes refer to source assets, potentially a whole video, and are not compared with extracted-frame hashes. Multiple frames from one group in the same split are valid; identical image files are rejected in any split.
 
-Unknown group values are skipped, never treated as one shared encounter or replaced with invented IDs. A successful check therefore cannot prove independence when metadata is missing. Manually review incomplete provenance, near-duplicates, annotation correctness and permissions before release. Exact hashes cannot detect recompressed/cropped versions. This tool does not download data, assign splits, infer species, or certify licensing.
+Unknown site/camera/event/video values are never replaced with invented IDs. When a site is unknown, a known optional source_group must remain in one split. If any row from a source has both site and source_group unknown, the entire source must remain in one split, including its known-site rows. Missing both site and source fails validation. Use one stable source ID per Roboflow project across versions; keep version in provenance. A documented source_group is checked even for known-site rows. Do not create groups from the exported split names or individual filenames just to bypass checks. A successful check therefore cannot prove independence when metadata is missing. Manually review incomplete provenance, near-duplicates, annotation correctness and permissions before release. Exact hashes cannot detect recompressed/cropped versions. This tool does not download data, assign splits, infer species, or certify licensing.
 
 The Python function `validate(root)` remains compatible with the existing training script and performs file/label checks only. Use `validate(root, manifest)` for full manifest checks. Training-script integration remains in the later training phase; run the manifest-aware CLI before training in the meantime.
+
+## Public export intake (next phase)
+
+All sources in [DATA_PLAN.md](../../DATA_PLAN.md) remain planned. Place the unmodified primary YOLO11 ZIP in `ml/data/raw/roboflow/primary/` (relative to repository root), preserving its filename and export README/licence. Optional species/night exports have separate `species/` and `night/` folders alongside it. Raw data is Git-ignored. Do not unzip into the curated dataset yet. Export version, class mapping, original splits and augmentation lineage will be inspected during import. The manifest remains header-only until actual assets are incorporated; its summary is still calculated from rows only. No WCS download or training is part of this step.

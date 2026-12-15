@@ -60,6 +60,13 @@ def validate_manifest(root: Path, manifest: Path, images: dict[str, int]) -> lis
     if not rows:
         errors.append("Manifest: no records; dataset is not ready")
     identifiers, files, groups = set(), set(), {}
+    # If even one unknown-site record cannot be assigned a documented subgroup,
+    # isolate the entire source, including rows whose site happens to be known.
+    fallback_sources = {
+        row["source"]
+        for row in rows
+        if row["site"] == "unknown" and row.get("source_group", "unknown") == "unknown"
+    }
     for row in rows:
         name, split = row["file_name"], row["split"]
         context = f"Manifest record {row['id']}"
@@ -99,9 +106,28 @@ def validate_manifest(root: Path, manifest: Path, images: dict[str, int]) -> lis
             errors.append(f"{context}: positive image has species=none")
         if "annotation_status" in row and row["annotation_status"] != "reviewed":
             errors.append(f"{context}: annotation_status must be reviewed")
+        if row["site"] == "unknown" and row["source"] == "unknown":
+            errors.append(
+                f"{context}: unknown site and source; cannot verify source-group isolation"
+            )
+        if row["source"] in fallback_sources:
+            key = ("source_fallback", row["source"])
+            previous = groups.setdefault(key, split)
+            if previous != split:
+                errors.append(
+                    f"{context}: source-group fallback {row['source']} appears in multiple splits "
+                    f"({previous}, {split}); missing site/source_group requires source isolation"
+                )
         # Every group must stay in one split; pairwise checks also enforce linked groups.
         # IDs are source-wide, not camera-local, so a multi-camera event remains intact.
-        for field in ("site", "camera_id", "event_id", "video_id", "original_sha256"):
+        for field in (
+            "site",
+            "camera_id",
+            "event_id",
+            "video_id",
+            "source_group",
+            "original_sha256",
+        ):
             value = row.get(field, "unknown")
             if value == "unknown":
                 continue

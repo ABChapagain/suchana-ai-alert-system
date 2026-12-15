@@ -118,3 +118,23 @@ Checks now cover nested image/label paths, missing and unreadable files, class/c
 - Summary CLI tested from a different working directory, with custom paths, and via module invocation. Malformed input exits nonzero without replacing existing summary output.
 
 Scope: Phases 2 and 3 only. No data acquired, training/evaluation run, detector/backend/frontend behavior changed, or remote push performed. Local Phase 2 commit: `ee412b1`; Phase 3 is a separate validation commit. Phases 4 onward remain pending.
+
+## Public dataset revision — Phase 2/3 follow-up
+
+The student will use public datasets and has no elephant-camera access. Updated DATA_PLAN.md to make the three specified Roboflow projects and WCS Camera Traps the current **planned** sources. Checked the public pages: all three Roboflow licences display CC BY 4.0; Dikshita lists Asian/African classes; WCS identifies CDLA permissive. No source has been incorporated, no counts/ratios/sites inferred, and WCS was not downloaded. Earlier source candidates are superseded by this acquisition plan.
+
+The existing Phase 2 manifest, field documentation and summary script are retained. All 15 required columns remain supported. Added optional `source_group` metadata. The generated summary still contains zero counts from the actual header-only CSV, not planned dataset sizes or performance figures.
+
+Extended Phase 3 validation: known source groups must stay in one split; if any unknown-site row has no documented group, the entire source must stay in one split, including known-site rows. Unknown site plus unknown source fails validation. Project versions must retain one source ID. Documented that exported Roboflow splits are not automatically independent, and synthetic per-image group IDs cannot establish independence. Existing label/file/hash/event/site checks remain in place.
+
+Created Git-ignored raw intake directories: `ml/data/raw/roboflow/primary/`, `species/`, `night/`. Place unmodified ZIPs there with original filenames; import is next, training is not authorized. Only directory placeholders are tracked.
+
+Verification:
+- ML tests: **65 passed** (9 new source-group cases).
+- Complete suite: `backend/.venv/bin/pytest -q` — **96 passed**, 2 existing dependency deprecation warnings, 22.10s; no skips.
+- `backend/.venv/bin/ruff check .` — **All checks passed**, including the notebook. Fixed the previously recorded notebook import/style issues only; no cells executed or training settings changed.
+- Summary regenerated from the manifest; zero records.
+- Empty-dataset validation still intentionally exits 1 with three empty splits and an empty-manifest error.
+- `git diff --check` passed; confirmed intake ZIP paths are ignored by Git.
+
+No training, model evaluation, new metrics, data downloads or remote push performed. All later implementation phases remain pending.
