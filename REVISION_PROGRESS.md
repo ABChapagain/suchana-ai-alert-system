@@ -1,0 +1,94 @@
+# Teacher review revision progress
+
+Audit date: 2026-12-15 (Asia/Kathmandu). Starting commit: `c22bf2d`.
+Initial working tree was clean. No AGENTS.md applies in this repository or its parent paths.
+This is a phased revision, **not a completed acceptance checklist**. No custom training or accuracy results are claimed.
+
+## Phase 0 — repository audit
+
+| Area | Observed implementation |
+|---|---|
+| Structure | `backend/`, `detector/`, `web/`, `ml/`, `docs/`, `scripts/`; root `README.md`, `PROGRESS.md`, `pyproject.toml`. Ignored local environments/tools and runtime artifacts also exist. |
+| Backend | FastAPI, Pydantic settings and schemas, async PyMongo; serves REST, authenticated WebSocket, protected images and static web files. Single backend worker required. |
+| Frontend | Plain HTML/CSS/native JavaScript modules; no React/Vue, package.json, npm lint/test/build scripts or build requirement. PWA manifest and service worker exist. |
+| Database | MongoDB collections for users, settings, detections, alerts, system heartbeat and push subscriptions. Unique event_id and alert detection_id indexes. Images on disk. Compensating writes rather than transactions. |
+| Detector | OpenCV webcam inference in main loop; network worker for settings, heartbeat and upload; separate preview transport thread. Memory queue holds one waiting event plus one in-flight event. |
+| Model | Missing configured `model/best.pt` falls back by default to COCO YOLO11n. Local ignored `detector/model/yolo11n.pt` exists. Elephant class resolved by model names. No custom weights found. |
+| ML | `ml/scripts/train.py`, `validate_dataset.py`, empty train/val/test image/label directories, dataset YAML/example, README and unexecuted Colab notebook. No manifest, data plan, baseline evaluator, metrics or model card before revision. |
+| Tests | pytest backend API/failure/push/web tests, isolated temporary MongoDB, Chrome workflow via Playwright, detector gate and HTTP client tests. ML validation has no tests. |
+| Web Push | Derived VAPID key, endpoint host allowlist, SHA256 endpoint ID upsert, admin delivery, 404/410 cleanup. Sync webpush runs in a threadpool but subscriptions are awaited serially. |
+| Authentication | Argon2 passwords, HS256 JWT with issuer/audience/expiry checks and existing admin lookup; detector API key. Default JWT lifetime 1440 minutes. No login throttle. |
+| Heartbeat | Every 10 seconds; backend expires after 45 seconds. Monitoring boolean, model and source recorded. Visible dashboard refresh every 15 seconds. No explicit lifecycle state. |
+| Cooldown | Detector uses monotonic frame time and marks after memory enqueue. Backend separately checks detection created_at against server arrival time under asyncio.Lock. UUID retries return existing record. |
+| Camera control | Persistent boolean camera_enabled; any admin can disable without reason/expiry. Preview endpoint renews a six-second permission lease controlling inference. |
+| Sources | Only integer camera_index passed to VideoCapture. No video/RTSP CLI or source abstraction. Failed reads retry webcam. |
+| CI | No tracked GitHub workflow. Existing local pytest/ruff and optional Chrome checks. |
+| Git history | Three commits: `b2e7d88` initial system, `89b8c6f` mobile-to-web migration, `c22bf2d` alerts/live preview update. No uncommitted user changes at audit start. |
+
+### Failure causes found in code
+
+1. **Six-second outage:** `detector/preview.py` renews enabled_until only after a successful backend response. `detector/detector.py` releases capture when it expires. Settings caching in NetworkWorker cannot prevent this independent shutdown path.
+2. **Headless pause crash:** `cv2.destroyAllWindows()` runs unconditionally on pause and in finally, even with show_preview=false. Headless OpenCV can throw here. This is a code finding; a physical headless-camera reproduction has not been run.
+3. **Stale online display:** a crash leaves the last heartbeat fresh for up to 45 seconds, plus dashboard polling delay. Graceful shutdown sends monitoring=false, which still counts as online. Paused/source-unavailable/error states are indistinguishable.
+4. **Lost follow-up alerts:** frame-time cooldown can expire while backend arrival-time cooldown has not, because delivery latency varies. Backend returns 429 and ApiClient explicitly treats all 4xx, including 429, as nonretryable. The worker drops the event. Detector tests currently assert this incorrect 429 policy. The reported 30–45% frequency has not been independently measured.
+5. **Queue loss:** memory queue is not durable; transient retries stop at five attempts. EventGate eligibility/mark is not synchronized, although currently called on the main thread. Backend locking already exists but does not fix the two-clock cooldown mismatch.
+6. **Permanent pause:** camera route persists a boolean with last updater only; no duration, reason, expiration or audit history.
+7. **Edge:** backend allows only one exact Windows push host; other Windows notification hosts are rejected. Frontend passes the VAPID string directly and hides error details. Uint8Array conversion and provider validation need tests; actual Edge subscription has not been tested.
+8. **Push limits/performance:** endpoint upsert already deduplicates, but lacks a per-user cap and permits replacement of endpoint ownership. Sending awaits each subscription sequentially.
+9. **Security:** no request throttling; JWT defaults to 24 hours. Image byte/pixel limits, decoding and safe generated filenames already work, but multipart parsing precedes endpoint byte checks.
+10. **Training output:** train.py uses relative output, name=train and exist_ok=false; reruns increment directories. Notebook duplicates this behavior. No dataset is available to train/evaluate honestly.
+
+### Existing partial implementations to preserve
+
+UUID/idempotency and database uniqueness; backend event lock; actual-image validation and 5 MiB upload checks; expired JWT rejection; heartbeat timeout; in-memory last-known valid confidence/cooldown; threaded networking; retry IDs; source-read retries; Web Push signing, endpoint deduplication and stale cleanup; single-class dataset validator and training scaffolding. None substitutes for completed model work.
+
+## Revision tracking
+
+| Phase / teacher issue | Severity | Planned fix | Status | Required verification |
+|---|---|---|---|---|
+| 0 audit | High | Inspect architecture/history/tests before edits | Complete | Baseline pytest/ruff |
+| 1 no data plan | Critical | Source/licence review, Nepal/Asian focus, negative and group-split plan | Complete | Source references and plan review |
+| 2 no manifest/statistics | Critical | Real-record CSV, schema, calculated summary | Pending | Empty/positive/negative/unknown manifest fixtures |
+| 3 dataset integrity | High | Extend existing validator with manifest/group leakage checks | Partial existing validator | Invalid boxes, missing labels/files, hashes, split/group overlap |
+| 4 undefined accuracy | High | Detection and event evaluation protocol | Pending | Defined denominators, thresholds and comparison protocol |
+| 5 no baseline results | Critical | COCO elephant-only evaluation on frozen test data | Pending; data unavailable | Class remapping and real held-out evaluation |
+| 6 custom training/output | Critical | Fix existing script and notebook; deterministic output | Scaffold only; data unavailable | Fast config/path tests, actual training once data approved |
+| 7 model card/weights | Critical | Honest card, measured comparison and artifact checksum | Pending; training unavailable | Verify actual run/artifact provenance |
+| 8 model selection | High | Explicit baseline mode; custom default after training | Partial configurable model path | Missing custom weights must fail explicitly |
+| 9 single-frame alerts | High | Testable 3-of-5 gate | Pending | 1/2/3 hits, low confidence, reset |
+| 10 cooldown drops | Critical | Atomic durable enqueue; resolve two-clock cooldown, retry semantics | Partial backend lock/UUID | Boundary 0/29.9/30/30.1, concurrent attempts, jitter |
+| 11 backend outage | Critical | SQLite durable queue and independent retry worker | Pending | Outage >6s, restart recovery, backoff/idempotency |
+| 12 settings cache | High | Persist validated last-known-good settings | In-memory only | Invalid settings, backend failure, restart |
+| 13 headless pause | Critical | Explicit states; GUI calls guarded | Pending | Fake headless capture pause/resume, shutdown |
+| 14 truthful status | High | Explicit heartbeat states and shorter timeout | Partial heartbeat | Timeout, shutdown, pause/source-unavailable UI |
+| 15 indefinite disable | High | Timed pause/reason/actor and audit log | Pending | Expiration and visible warning |
+| 16 video/RTSP | High | Source wrapper and CLI/reconnect | Pending | File EOF, webcam and RTSP reconnect tests |
+| 17 Edge subscription | High | Typed VAPID bytes, provider support, useful errors | Partial Web Push | Helper tests and real Chrome/Edge subscription |
+| 18 push cap | High | Configured cap, ownership-safe upsert/indexes | Partial dedup/stale cleanup | Cap races, duplicate endpoint, 404/410 |
+| 19 serial push | Medium | Bounded concurrent thread offload | Pending | Max concurrency and isolated failures |
+| 20 throttling | High | Configurable login/sensitive-route rate limits | Pending | 429, expiry, independent clients |
+| 21 upload protection | High | Earlier request bounds; preserve image validation | Partial | Oversized streamed/multipart input and existing image tests |
+| 22 JWT lifetime | Medium | Default/config example 60 minutes | Partial expiry checks | Expired tokens and default configuration |
+| 23 CI | High | Backend/ML checks and suitable static frontend checks | Pending | Workflow actually run; no training in CI |
+| 24 regressions | High | Add teacher reproductions to existing suite | Pending | Full suite, ruff, browser/static checks |
+| 25 documentation | Medium | Update architecture, commands and feedback mapping | Pending | Commands consistent with final implementation |
+| 26 small commits | Medium | Local phase commits, no remote push | In progress | Clean diffs and commit history |
+
+## Exact planned file changes
+
+First implementation batch (documentation, before runtime changes): add `ml/DATA_PLAN.md`; update this progress file and link the plan from `ml/README.md`. Next batch: add `ml/data/manifests/dataset_manifest.csv`, `ml/data/manifests/README.md`, `ml/scripts/dataset_summary.py`, `ml/results/dataset_summary.json`; extend `ml/scripts/validate_dataset.py`; add `ml/tests/test_dataset.py`; update `pyproject.toml` test discovery.
+
+Subsequent ML work: add `ml/EVALUATION_PROTOCOL.md`, `ml/scripts/evaluate_baseline.py`, `ml/results/baseline/README.md`, `ml/models/elephant_v1/MODEL_CARD.md`, `ml/data.yaml`; modify `ml/scripts/train.py`, `ml/notebooks/train_elephant_yolo.ipynb`, `ml/README.md`. Metrics and best.pt only after real evaluation/training.
+
+Detector work: modify `detector/logic.py`, `detector/config.py`, `detector/detector.py`, `detector/worker.py`, `detector/preview.py`, `detector/api_client.py`, `detector/.env.example`, `detector/README.md`, `detector/tests/test_logic.py`, `detector/tests/test_api_client.py`; add `detector/event_queue.py`, `detector/source.py`, `detector/state.py`, `detector/tests/test_queue.py`, `detector/tests/test_worker.py`, `detector/tests/test_lifecycle.py`.
+
+Backend work: modify `backend/app/config.py`, `backend/app/main.py`, `backend/app/database.py`, `backend/app/schemas/requests.py`, `backend/app/services/events.py`, `backend/app/routes/camera.py`, `backend/app/routes/system.py`, `backend/app/routes/push.py`, `backend/app/routes/auth.py`, `backend/app/routes/detections.py`, `backend/.env.example`; add `backend/app/services/rate_limit.py`; extend `backend/tests/test_api.py`, `backend/tests/test_failures.py`, `backend/tests/test_push.py`, `backend/tests/test_web.py` and fixtures where necessary.
+
+Web/quality work: modify `web/push.js`, `web/monitor.js`, `web/app.js`, `web/index.html`, `web/style.css` only for required controls/status, and `scripts/check.cjs`; add a small JS helper test harness and `.github/workflows/ci.yml`. Update `README.md`, `docs/architecture.md`, `docs/api.md`, `docs/testing.md`, `docs/database.md`, `docs/viva.md` after implementation. No frontend framework migration is needed.
+
+## Verification log
+
+- Phase 0: `backend/.venv/bin/pytest -q` — **31 passed**, 2 dependency deprecation warnings, 19.34s; includes isolated MongoDB and existing Chrome workflow. No tests skipped.
+- Phase 0: `backend/.venv/bin/ruff check backend detector scripts ml/scripts` — **All checks passed**.
+- No npm scripts exist; npm lint/build are not applicable to the current static frontend. CI must accommodate its actual architecture.
+- Phase 1: inspected candidate source pages; no dataset downloaded, permission inferred, weights trained or metrics invented. Training/evaluation remain blocked by absence of approved annotated data.
