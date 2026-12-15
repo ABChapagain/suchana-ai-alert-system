@@ -1,0 +1,19 @@
+{
+  "total_records": 0,
+  "train_count": 0,
+  "validation_count": 0,
+  "test_count": 0,
+  "positive_images": 0,
+  "negative_images": 0,
+  "unknown_contains_elephant": 0,
+  "asian_elephant_records": 0,
+  "african_elephant_records": 0,
+  "mixed_species_records": 0,
+  "unknown_species_records": 0,
+  "day": 0,
+  "night": 0,
+  "unknown_time_of_day": 0,
+  "ir": 0,
+  "unknown_infrared": 0,
+  "unknown_conditions": 0
+}

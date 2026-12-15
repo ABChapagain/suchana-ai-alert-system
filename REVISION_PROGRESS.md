@@ -48,7 +48,7 @@ UUID/idempotency and database uniqueness; backend event lock; actual-image valid
 |---|---|---|---|---|
 | 0 audit | High | Inspect architecture/history/tests before edits | Complete | Baseline pytest/ruff |
 | 1 no data plan | Critical | Source/licence review, Nepal/Asian focus, negative and group-split plan | Complete | Source references and plan review |
-| 2 no manifest/statistics | Critical | Real-record CSV, schema, calculated summary | Pending | Empty/positive/negative/unknown manifest fixtures |
+| 2 no manifest/statistics | Critical | Real-record CSV, schema, calculated summary | Complete (empty inventory) | Empty/positive/negative/unknown manifest fixtures |
 | 3 dataset integrity | High | Extend existing validator with manifest/group leakage checks | Partial existing validator | Invalid boxes, missing labels/files, hashes, split/group overlap |
 | 4 undefined accuracy | High | Detection and event evaluation protocol | Pending | Defined denominators, thresholds and comparison protocol |
 | 5 no baseline results | Critical | COCO elephant-only evaluation on frozen test data | Pending; data unavailable | Class remapping and real held-out evaluation |
@@ -94,3 +94,12 @@ Web/quality work: modify `web/push.js`, `web/monitor.js`, `web/app.js`, `web/ind
 - Phase 1: inspected candidate source pages; no dataset downloaded, permission inferred, weights trained or metrics invented. Training/evaluation remain blocked by absence of approved annotated data.
 - Phase 1 verification: `backend/.venv/bin/pytest -q` — **31 passed**, 2 dependency deprecation warnings, 14.61s. Ruff and `git diff --check` passed. Changes are documentation only.
 - Phase 0 local commit: `dbb3382` (`docs: record teacher review repository audit`). Phase 1 is a separate data-plan commit; nothing pushed remotely.
+
+## Phase 2 — manifest and actual inventory summary
+
+Added the header-only manifest and field documentation, a shared CSV reader, and the summary CLI. Unknown metadata remains explicit; malformed schemas/values fail rather than producing misleading zero counts. Optional provenance columns include video, frame, timestamp, original hash, review and permission reference. No dataset rows or performance metrics were invented.
+
+- `backend/.venv/bin/pytest -q`: **42 passed**, 2 dependency deprecation warnings, 15.62s (11 new manifest/summary tests).
+- `backend/.venv/bin/python ml/scripts/dataset_summary.py`: generated `ml/results/dataset_summary.json` from the actual empty manifest, all counts zero.
+- `backend/.venv/bin/ruff check backend detector scripts ml/scripts ml/tests`: passed; `git diff --check`: passed.
+- A broader `ruff check ... ml` additionally inspected the unchanged training notebook and found **9 pre-existing import/style errors**. They are outside Phases 2–3 and remain for the training/notebook batch. No claim of repository-wide notebook lint cleanliness is made.

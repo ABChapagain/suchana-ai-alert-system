@@ -2,6 +2,8 @@
 
 Start with the [data plan](DATA_PLAN.md) for candidate sources, permission status, Asian elephant coverage, hard negatives and site/event split rules. See [revision progress](../REVISION_PROGRESS.md) for the audit and phased implementation status.
 
+The [dataset manifest schema and commands](data/manifests/README.md) describe the actual inventory. Generate counts with `backend/.venv/bin/python ml/scripts/dataset_summary.py`; the initial header-only manifest produces zero records, not model metrics.
+
 No dataset is supplied, no custom weights exist, and no training or evaluation scores are claimed. The running development detector uses official COCO-pretrained YOLO11n. This is distinct from later fine-tuning on your own single-class dataset.
 
 ## Collect and annotate

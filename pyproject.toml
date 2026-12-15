@@ -1,5 +1,5 @@
 [tool.pytest.ini_options]
-testpaths = ["backend/tests", "detector/tests"]
+testpaths = ["backend/tests", "detector/tests", "ml/tests"]
 pythonpath = [".", "backend"]
 asyncio_mode = "auto"
 markers = ["integration: requires an isolated local MongoDB test database"]
