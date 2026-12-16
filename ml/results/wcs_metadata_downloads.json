@@ -1,0 +1,26 @@
+[
+  {
+    "file": "wcs_specieslist.csv",
+    "url": "https://storage.googleapis.com/public-datasets-lila/wcs/wcs_specieslist.csv",
+    "bytes": 14954,
+    "sha256": "a182fc01be825e4bd5b5166b5cc6f257fdc707638fd6cb89d46280785d904358"
+  },
+  {
+    "file": "wcs_splits.json",
+    "url": "https://storage.googleapis.com/public-datasets-lila/wcs/wcs_splits.json",
+    "bytes": 36691,
+    "sha256": "c5fda786e263ef536d338d70d9f1dade9e24998770dc97538de9eb008e825c8f"
+  },
+  {
+    "file": "wcs_camera_traps.json.zip",
+    "url": "https://storage.googleapis.com/public-datasets-lila/wcs/wcs_camera_traps.json.zip",
+    "bytes": 45284440,
+    "sha256": "bf5f1591fcb16c9fb7627e3cb6579fd791a9923a0ecee5d0e3d18097877a513d"
+  },
+  {
+    "file": "wcs_20220205_bboxes_with_classes.zip",
+    "url": "https://storage.googleapis.com/public-datasets-lila/wcs/wcs_20220205_bboxes_with_classes.zip",
+    "bytes": 23982031,
+    "sha256": "59f5e0b7774ea35a2fd250fbdb05d493a7738602aa1450ccfbaa8d7f5147b382"
+  }
+]

@@ -1,0 +1,29 @@
+{
+  "normalized_tolerance": 0.0001,
+  "per_source": {
+    "achyuts-workspace-83r3p/elephant-detection-cxnt1-s0fqn": {
+      "converted": 65,
+      "corrected": 0,
+      "quarantined": 0,
+      "unresolved": 0,
+      "valid": 4413
+    },
+    "achyuts-workspace-83r3p/elephant-in-night-uebd3": {
+      "converted": 0,
+      "corrected": 2,
+      "quarantined": 0,
+      "unresolved": 0,
+      "valid": 160
+    },
+    "achyuts-workspace-83r3p/elephants-0e4tp-vdnfo": {
+      "converted": 0,
+      "corrected": 36,
+      "quarantined": 0,
+      "unresolved": 0,
+      "valid": 361
+    }
+  },
+  "pixel_tolerance": 0.1,
+  "quarantined_images": {},
+  "unit": "annotation rows; quarantine removes whole image"
+}

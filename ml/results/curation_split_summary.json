@@ -1,0 +1,57 @@
+{
+  "cross_source_related_groups": 216,
+  "cross_split_groups": 0,
+  "dataset_version": "elephant_v1",
+  "grouping_rules": "confirmed photo links; filename sequences; dHash=aHash=0 plus RGB MAE<=4/255 and aspect ratio within 2%; no low-confidence union",
+  "image_groups": 2268,
+  "largest_group": 984,
+  "limitations": "No Roboflow site/camera independence claim. Unknown/uncertain relations may remain across internal validation. Night source membership is not per-image verified night metadata.",
+  "manifest_sha256": {
+    "image_groups.csv": "50b3c09a17e4f4e1c090ef7863b86256e00e461c7c307a08f3d4b61d3f50dfdd",
+    "processed_manifest.csv": "1f8ea0e6a6a5893ea38e6a5d8521ebf4be612c5f4898766cebf2fe43c586c297",
+    "train_manifest.csv": "ab98bd85fb81e1abd8f9ea01d05d96d9240b4302c4b7c16d1d05241ac4451a7e",
+    "val_manifest.csv": "4af6600b4a1454cd28d53c8b1b86cff7a763062201f725c1b58317a2c3d1a3b5"
+  },
+  "night_source_counts": {
+    "train": 69,
+    "val": 16
+  },
+  "non_singleton_groups": 256,
+  "raw_manifest_sha256": "99c2943809c2d76f6f013b3f6cf1423777c07d3be6c173a0acc02fc150476462",
+  "seed": 42,
+  "source_counts": {
+    "achyuts-workspace-83r3p/elephant-detection-cxnt1-s0fqn": {
+      "quarantined": 0,
+      "train": 2789,
+      "val": 491
+    },
+    "achyuts-workspace-83r3p/elephant-in-night-uebd3": {
+      "quarantined": 0,
+      "train": 69,
+      "val": 16
+    },
+    "achyuts-workspace-83r3p/elephants-0e4tp-vdnfo": {
+      "quarantined": 0,
+      "train": 296,
+      "val": 52
+    }
+  },
+  "species_counts": {
+    "train": {
+      "african_elephant": 168,
+      "asian_elephant": 128,
+      "none": 443,
+      "unknown": 2415
+    },
+    "val": {
+      "african_elephant": 29,
+      "asian_elephant": 23,
+      "none": 115,
+      "unknown": 392
+    }
+  },
+  "target_validation_fraction": 0.15,
+  "uncertain_pairs": 36692,
+  "uncertain_pairs_crossing_split": 189,
+  "visually_confirmed_cross_source_groups": 6
+}

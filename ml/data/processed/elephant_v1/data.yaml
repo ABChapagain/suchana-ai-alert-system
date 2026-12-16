@@ -1,0 +1,5 @@
+path: /Users/abchapagain/Documents/PROJECTS/suchana-ai-alert-system/ml/data/processed/elephant_v1
+train: images/train
+val: images/val
+names:
+  0: elephant

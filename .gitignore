@@ -35,3 +35,10 @@ ml/data/raw/**
 
 # Preserve downloaded source archives locally; do not commit large ZIPs
 ml/incoming/
+
+# Derived image/label releases and official metadata caches stay local
+ml/data/processed/**
+!ml/data/processed/**/
+!ml/data/processed/**/data.yaml
+!ml/data/processed/**/release.json
+ml/data/external/

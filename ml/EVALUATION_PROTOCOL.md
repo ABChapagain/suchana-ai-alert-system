@@ -1,0 +1,56 @@
+# Suchana Elephant Detection Evaluation Protocol
+
+Version 1 — 2026-12-16. **Protocol definition only; no baseline evaluation, custom training, or accuracy measurements have been run yet.**
+
+## 1. Purpose and scope
+
+This protocol defines how Suchana evaluates:
+1. The **COCO-pretrained YOLO11n baseline** (`detector/model/yolo11n.pt`, remapping COCO's `elephant` class to Suchana's single target class `0: elephant`).
+2. Any **custom fine-tuned YOLO11 model** trained on `ml/data/processed/elephant_v1/`.
+
+No model selection, threshold tuning, or failure-mining is permitted on the external test set. All hyperparameter and confidence-threshold tuning must use validation data (`elephant_v1` `val`) only.
+
+## 2. Dataset roles and leakage boundaries
+
+- **Training / validation pool (`ml/data/processed/elephant_v1/`):**
+  - Built exclusively from the three curated Roboflow sources:
+    - `achyuts-workspace-83r3p/elephant-detection-cxnt1-s0fqn` (primary: 3,280 images)
+    - `achyuts-workspace-83r3p/elephants-0e4tp-vdnfo` (species supplement: 348 images)
+    - `achyuts-workspace-83r3p/elephant-in-night-uebd3` (night/low-light supplement: 85 images)
+  - The species dataset overlaps the primary dataset (6 visually confirmed reused-photo groups, 5 crossing original split boundaries, plus 216 cross-source related groups total).
+  - Raw Roboflow train/valid/test splits were **not trusted** and were discarded for evaluation.
+  - A grouped train/val split (`seed=42`, target 15% val) was rebuilt in `ml/data/manifests/train_manifest.csv` and `ml/data/manifests/val_manifest.csv` so no image group crosses the train/val boundary.
+  - **Known limitation:** Site, camera, and per-image day/night/IR metadata are unavailable for the Roboflow exports and are **not fabricated**. Therefore, `elephant_v1` validation cannot establish cross-site generalization.
+
+- **Independent external test set (pending approval/download):**
+  - **WCS Camera Traps (LILA BC)** is being investigated as the independent camera-trap test source (`ml/results/WCS_TESTSET_PLAN.md`).
+  - Once approved and downloaded, the external test subset will be frozen in `ml/data/manifests/test_manifest.csv` with a SHA256 checksum and kept **completely out of custom model training**.
+
+## 3. Detection-level metrics (frame / image level)
+
+Every evaluation run must report exact denominators (image count, ground-truth box count, negative image count, and subset sizes):
+
+- **Precision:** `TP / (TP + FP)` at the configured operating confidence threshold and IoU threshold (default IoU = 0.50).
+- **Recall:** `TP / (TP + FN)` at the same operating thresholds.
+- **mAP@0.50 (mAP50):** Mean Average Precision at IoU = 0.50 for class `0: elephant`.
+- **mAP@0.50:0.95 (mAP50–95):** Mean Average Precision averaged across IoU thresholds 0.50 to 0.95 in 0.05 steps.
+- **Empty / hard-negative false-positive rate (FPR):** Fraction of negative/empty images producing at least one predicted elephant box above the operating confidence threshold (`FP_images / total_negative_images`), reported separately for empty scenes and confusable non-elephant wildlife (e.g., bovids/ungulates/rhinos where available).
+
+### Required subset breakdowns (when metadata is available)
+
+- **Species:** `asian_elephant`, `african_elephant`, `unknown` (never inferred visually from unlabeled images).
+- **Conditions:** `day`, `night`, `infrared`, `occlusion` / partial visibility, or `unknown` where unverified.
+- **Per-location / sequence:** Report variance or per-location/sequence range where location metadata exists (e.g., WCS test set) so one high-volume camera cannot mask failures elsewhere.
+
+## 4. Event-level and operational metrics
+
+Frame-level mAP alone does not measure alert reliability in deployment:
+
+- **Event recall:** Fraction of ground-truth elephant visit sequences (events) that trigger at least one confirmed alert under the detector's temporal gate (e.g., 3-of-5 frame confirmation). Requires sequence-grouped footage; cannot be measured on unrelated still photographs.
+- **False alerts per monitoring hour:** `false_alert_events / total_monitored_negative_hours`. Requires continuous or time-stamped negative monitoring sequences with known duration; **cannot be claimed from still-image counts**.
+
+## 5. Baseline-to-custom comparison rules
+
+1. Evaluate the COCO-pretrained `yolo11n.pt` baseline and the custom `elephant_v1` model on the **exact same frozen `test_manifest.csv`**.
+2. Use identical image resolution, NMS IoU, and documented confidence thresholds (sweep or fixed operating threshold chosen on `val` before touching `test`).
+3. Report both models side-by-side with exact sample counts (`n_images`, `n_boxes`, `n_sequences`, `n_locations`), and explicitly state any conditions (such as Nepal field cameras or continuous hourly false-alarm rates) that remain unmeasured.
