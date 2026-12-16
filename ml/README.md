@@ -1,12 +1,12 @@
 # Custom elephant model workflow
 
-Public dataset intake: place the original Roboflow YOLO11 ZIP in `ml/data/raw/roboflow/primary/`; keep it zipped for the next import phase. Supplementary exports have separate `species/` and `night/` folders. No dataset has been incorporated or model trained.
+Three original Roboflow ZIPs in `ml/incoming/` have been inspected and extracted separately under `ml/data/raw/roboflow/`. Their filenames do not reliably identify the source. See the [inspection report and merge recommendation](results/DATASET_INSPECTION.md), [data plan](DATA_PLAN.md), [manifest schema](data/manifests/README.md) and [revision progress](../REVISION_PROGRESS.md).
 
-Start with the [data plan](DATA_PLAN.md) for candidate sources, permission status, Asian elephant coverage, hard negatives and site/event split rules. See [revision progress](../REVISION_PROGRESS.md) for the audit and phased implementation status.
+The manifest contains 3,713 raw images and preserves original classes/splits. All final splits remain unknown. No dataset has been merged, normalized or approved for training, and no custom weights or accuracy results exist. The running detector still uses the COCO baseline.
 
-The [dataset manifest schema and commands](data/manifests/README.md) describe the actual inventory. Generate counts with `backend/.venv/bin/python ml/scripts/dataset_summary.py`; the initial header-only manifest produces zero records, not model metrics.
+Reproduce the read-only audit with `backend/.venv/bin/python ml/scripts/inspect_roboflow.py`. It uses Pillow and PyYAML; install `ml/requirements-inspection.txt` if needed. Existing raw files must match the archives; the script refuses to overwrite changed files. It reads every ZIP under `ml/incoming/`, validates paths, and reports unknown projects instead of guessing their identity. Generate inventory counts separately with `backend/.venv/bin/python ml/scripts/dataset_summary.py`.
 
-No dataset is supplied, no custom weights exist, and no training or evaluation scores are claimed. The running development detector uses official COCO-pretrained YOLO11n. This is distinct from later fine-tuning on your own single-class dataset.
+Commands below describe the later workflow only. **Training and baseline evaluation remain deferred until dataset preparation is approved.**
 
 ## Collect and annotate
 

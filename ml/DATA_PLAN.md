@@ -1,7 +1,7 @@
 # Suchana elephant data plan
 
-Version 1 — 2026-12-15. **Planning document; no training dataset has been acquired.**
-The repository's image and label directories are empty. No custom weights, evaluation results or source permissions are implied by this plan.
+Version 2 — 2026-12-16. **Three raw public exports incorporated into inspection; no final training dataset prepared.**
+The originals remain in `ml/incoming/`. Sources are separately extracted, inventoried and audited; no custom weights or measured performance exist.
 
 ## Goal
 
@@ -15,13 +15,13 @@ The intended application is elephant monitoring relevant to Nepal, with particul
 
 ## Planned public sources
 
-The project will use public datasets because the student has no access to elephant cameras. All four sources below are **planned**, not incorporated. The current manifest has no records. Counts, species ratios and site information will come from inspected assets and metadata, not project titles or website totals. Earlier Nepal partnership, project-owned footage, Commons and Serengeti candidates are not part of the current acquisition plan.
+The project will use public datasets because the student has no access to elephant cameras. The three Roboflow exports below are **incorporated into the raw inspection workflow**, not approved training data. WCS remains planned and has not been downloaded. The manifest contains 3,713 actual source-image records, all with final_split=unknown. Counts, species ratios and site information will come from inspected assets and metadata, not project titles or website totals. Earlier Nepal partnership, project-owned footage, Commons and Serengeti candidates are not part of the current acquisition plan.
 
 | Source / role | Status | Licence and academic use | Species / location | Conditions / counts | Attribution |
 |---|---|---|---|---|---|
-| [Elephant Detection — Roboflow Universe Projects](https://universe.roboflow.com/roboflow-universe-projects/elephant-detection-cxnt1), primary; source ID `roboflow-universe-projects/elephant-detection-cxnt1` | planned | CC BY 4.0 shown on source page; academic reuse subject to its terms | Generic Elephant class; Asian/African representation, country and sites unknown | Day/night/IR and incorporated counts unknown until import | Credit dataset creator/project, source URL, version and licence; retain export notices and record changes |
-| [Elephants — Dikshita](https://universe.roboflow.com/dikshita/elephants-0e4tp), species supplement; source ID `dikshita/elephants-0e4tp` | planned | CC BY 4.0 shown on source page; academic reuse subject to its terms | Source explicitly labels Asian Elephant and African Elephant; ratios, countries and sites unknown | Conditions and incorporated counts unknown until import | Credit Dikshita/project, source URL, version and licence; retain notices and record class remapping |
-| [Elephant in night — Thai Elephant Dataset](https://universe.roboflow.com/thai-elephant-dataset/elephant-in-night), night supplement; source ID `thai-elephant-dataset/elephant-in-night` | planned | CC BY 4.0 shown on source page; academic reuse subject to its terms | Elephant class; species, country and site unknown. Uploader name does not establish capture location. | Intended night source; verify each record. IR unknown, not inferred from night/monochrome. Incorporated counts unknown until import. | Credit creator/project, source URL, version and licence; retain notices and record changes |
+| [Elephant Detection — Roboflow Universe Projects](https://universe.roboflow.com/roboflow-universe-projects/elephant-detection-cxnt1), primary; source ID `roboflow-universe-projects/elephant-detection-cxnt1` | incorporated (raw inspection only) | CC BY 4.0 in exported data.yaml and source page; academic reuse subject to its terms | Generic Elephant class; Asian/African representation, country and sites unknown | 3,280 images; 4,478 label rows; day/night/IR unknown per image | Credit dataset creator/project, source URL, version and licence; retain export notices and record changes |
+| [Elephants — Dikshita](https://universe.roboflow.com/dikshita/elephants-0e4tp), species supplement; source ID `dikshita/elephants-0e4tp` | incorporated (raw inspection only) | CC BY 4.0 in exported data.yaml and source page; academic reuse subject to its terms | Export labels identify 151 Asian and 197 African images; countries and sites unknown | 348 images; 397 label rows; conditions unknown per image | Credit Dikshita/project, source URL, version and licence; retain notices and record class remapping |
+| [Elephant in night — Thai Elephant Dataset](https://universe.roboflow.com/thai-elephant-dataset/elephant-in-night), night supplement; source ID `thai-elephant-dataset/elephant-in-night` | incorporated (raw inspection only) | CC BY 4.0 in exported data.yaml and source page; academic reuse subject to its terms | Elephant class; species, country and site unknown. Uploader name does not establish capture location. | 85 images; 162 label rows. Sampled images show low-light scenes; per-image day/night and IR remain unknown without reviewed evidence. | Credit creator/project, source URL, version and licence; retain notices and record changes |
 | [WCS Camera Traps — LILA BC](https://lila.science/datasets/wcscameratraps), hard-negative / independent camera-trap candidate; source ID `lila/wcs-camera-traps` | planned — **do not download yet** | Source page identifies Community Data License Agreement, permissive variant; preserve linked release terms before later academic use | Diverse species; selected species, countries and sites unknown | Selected day/night/IR and counts unknown; inspect metadata later | Credit WCS and source release, preserve supplied attribution/licence notices |
 
 Source pages checked on 2026-12-15: all three Roboflow pages display CC BY 4.0; Dikshita lists the two species classes. [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) permits sharing/adaptation with appropriate credit, licence link and indication of changes. Keep source/export licence evidence with each acquisition. A public source listing is not an assertion that Suchana has already acquired or reviewed its data.
@@ -32,9 +32,19 @@ On later import, preserve original class IDs/names in provenance and map verifie
 
 Do not use website/model-page scores as Suchana measurements. Web datasets may overlap COCO or each other; check duplicate and provenance evidence and document remaining uncertainty. Public-image evaluation cannot establish performance at Nepali field sites or event recall/false alarms per hour without suitable independently labelled sequences and monitoring duration.
 
-## ZIP intake for the next phase
+## Actual export identity and preservation
 
-Place the unmodified primary Roboflow YOLO11 export ZIP in `ml/data/raw/roboflow/primary/` and retain its original filename. Put supplementary ZIPs, if obtained, in `ml/data/raw/roboflow/species/` and `ml/data/raw/roboflow/night/`. Keep the export version and source URL in a nearby note if they are absent from the ZIP. Do not extract or merge them into `ml/dataset` yet. Raw downloads are ignored by Git. Importing assets and changing planned to incorporated will happen only after actual processing; training has not been authorized.
+Original filenames are misleading: `roboflow_elephant_asian_african.zip` contains the generic Elephant Detection source; `roboflow_elephant_main.zip` contains the Asian/African-labelled source. Keep those filenames unchanged. Export metadata identifies version 1 forks in workspace `achyuts-workspace-83r3p`:
+
+| Original ZIP in ml/incoming | Raw folder under ml/data/raw/roboflow | Export project / actual manifest source |
+|---|---|---|
+| roboflow_elephant_asian_african.zip | elephant_main | achyuts-workspace-83r3p/elephant-detection-cxnt1-s0fqn |
+| roboflow_elephant_main.zip | asian_african | achyuts-workspace-83r3p/elephants-0e4tp-vdnfo |
+| roboflow_elephant_night.zip | night | achyuts-workspace-83r3p/elephant-in-night-uebd3 |
+
+`source_url` records the actual exported fork URL; `upstream_source_url` records the corresponding planned public project. Preserve both identities, exported CC BY 4.0 metadata and attribution. ZIP checksums and byte-for-byte extraction verification are in `results/integrity_report.json`. Raw files are never edited. The first two ZIPs repeat identical data.yaml entries; these were verified equal and extracted once. They are not image duplicates.
+
+See [inspection and split recommendation](results/DATASET_INSPECTION.md) before any normalization. The generic export has 65 polygon-shaped rows in 30 label files mixed with boxes; the species export has 36 boxes extending outside the image, and the night source has two. No labels have been converted or clipped. All sources contain data.yaml and Roboflow metadata and claim YOLOv11 export format. Readiness is blocked by these issues and unresolved overlap.
 
 ## Data diversity and species balance
 
@@ -64,7 +74,7 @@ Reserve representative uninterrupted negative monitoring footage for false-alarm
 5. Keep one manifest row per image/extracted frame. Add source-video ID, timestamp/frame index, original hash, annotation review status and permission reference to the suggested manifest fields. A separate attribution ledger can hold long licence text and photographer credits.
 6. Retain a sequence ledger with video duration, readable monitoring intervals, ground-truth event start/end and condition. Frame counts are not monitoring hours. Do not replace inaccessible intervals with assumed negative time.
 
-Manifest location: `ml/data/manifests/dataset_manifest.csv`. It currently contains a header only, not fictitious example records. The summary script calculates actual counts from it. Existing images/labels stay in `ml/dataset/{images,labels}/{train,val,test}`.
+Manifest location: `ml/data/manifests/dataset_manifest.csv`. It contains actual raw inventory records. Original labels and splits are preserved; proposed target_class does not modify raw annotations. Final assignments remain unknown. The summary script calculates actual counts from it. Existing images/labels stay in `ml/dataset/{images,labels}/{train,val,test}`.
 
 ## Leakage prevention and split policy
 
@@ -88,4 +98,4 @@ Before training, publish actual summary counts, exclusions, permission status, s
 
 Phase 4 will define precision, recall, mAP50, mAP50–95, event recall and false alerts per monitoring hour, plus day/night/IR/occlusion subsets. Choose measurable acceptance targets before test evaluation and report denominators and uncertainty. Until those measurements exist, avoid “very accurate.”
 
-Current blockers: the planned public ZIPs have not been incorporated, their annotations and provenance have not been reviewed, and independent groups have not been established. Continuous monitoring footage/durations are unavailable; event and hourly false-alarm metrics cannot be claimed from still-image counts. A data plan is progress toward model work; it is not training, weights or evaluation evidence.
+Current blockers: raw exports are incorporated but annotation problems, visual overlap across sources, repeated video frames and missing provenance prevent a trustworthy final split. No processed/elephant_v1 dataset has been created. Continuous monitoring footage/durations are unavailable; event and hourly false-alarm metrics cannot be claimed from still-image counts. A data plan is progress toward model work; it is not training, weights or evaluation evidence.

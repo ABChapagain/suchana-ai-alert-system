@@ -1,0 +1,44 @@
+[
+  {
+    "source": "achyuts-workspace-83r3p/elephant-detection-cxnt1-s0fqn",
+    "mode": "files",
+    "exit_code": 1,
+    "error_count": 65,
+    "report": "ml/results/validation/elephant_main_files.json"
+  },
+  {
+    "source": "achyuts-workspace-83r3p/elephant-detection-cxnt1-s0fqn",
+    "mode": "manifest",
+    "exit_code": 1,
+    "error_count": 3016,
+    "report": "ml/results/validation/elephant_main_manifest.json"
+  },
+  {
+    "source": "achyuts-workspace-83r3p/elephants-0e4tp-vdnfo",
+    "mode": "files",
+    "exit_code": 1,
+    "error_count": 36,
+    "report": "ml/results/validation/asian_african_files.json"
+  },
+  {
+    "source": "achyuts-workspace-83r3p/elephants-0e4tp-vdnfo",
+    "mode": "manifest",
+    "exit_code": 1,
+    "error_count": 349,
+    "report": "ml/results/validation/asian_african_manifest.json"
+  },
+  {
+    "source": "achyuts-workspace-83r3p/elephant-in-night-uebd3",
+    "mode": "files",
+    "exit_code": 1,
+    "error_count": 4,
+    "report": "ml/results/validation/night_files.json"
+  },
+  {
+    "source": "achyuts-workspace-83r3p/elephant-in-night-uebd3",
+    "mode": "manifest",
+    "exit_code": 1,
+    "error_count": 4,
+    "report": "ml/results/validation/night_manifest.json"
+  }
+]

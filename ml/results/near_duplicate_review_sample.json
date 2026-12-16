@@ -1,0 +1,67 @@
+{
+  "selection": "six lowest-distance cross-source pairs, without repeated images",
+  "pairs": [
+    {
+      "left_id": "9ae2c5d30eb8d69c9a634000",
+      "right_id": "e170463f94355f635bba504f",
+      "dhash_distance": "0",
+      "ahash_distance": "0",
+      "transform": "right-0",
+      "cross_source": "True",
+      "cross_original_split": "True",
+      "visual_review": "matching photograph; preserve together pending curation"
+    },
+    {
+      "left_id": "19109393b94ce9acd2561dae",
+      "right_id": "3962d257c8cbde39718cff07",
+      "dhash_distance": "0",
+      "ahash_distance": "0",
+      "transform": "right-0",
+      "cross_source": "True",
+      "cross_original_split": "True",
+      "visual_review": "matching photograph; preserve together pending curation"
+    },
+    {
+      "left_id": "f9665c79ef828c7698593901",
+      "right_id": "2fc4d1efa13d04a3151d282a",
+      "dhash_distance": "0",
+      "ahash_distance": "0",
+      "transform": "right-0",
+      "cross_source": "True",
+      "cross_original_split": "True",
+      "visual_review": "matching photograph; preserve together pending curation"
+    },
+    {
+      "left_id": "b92b368d928136214f58de16",
+      "right_id": "f6bde4f2eb2ceec30c48a119",
+      "dhash_distance": "0",
+      "ahash_distance": "0",
+      "transform": "right-0",
+      "cross_source": "True",
+      "cross_original_split": "True",
+      "visual_review": "matching photograph; preserve together pending curation"
+    },
+    {
+      "left_id": "3b3f361b26f81cdc202f1ab4",
+      "right_id": "de5eee02260ccf38f8a0a876",
+      "dhash_distance": "0",
+      "ahash_distance": "0",
+      "transform": "right-0",
+      "cross_source": "True",
+      "cross_original_split": "False",
+      "visual_review": "matching photograph; preserve together pending curation"
+    },
+    {
+      "left_id": "d0bc907e8c8c4f93b22f8d5f",
+      "right_id": "9d774bb9006ba4f38b97c13f",
+      "dhash_distance": "0",
+      "ahash_distance": "0",
+      "transform": "right-0",
+      "cross_source": "True",
+      "cross_original_split": "True",
+      "visual_review": "matching photograph; preserve together pending curation"
+    }
+  ],
+  "status": "visually reviewed on 2026-12-16",
+  "finding": "All six selected cross-source pairs show matching photographs with differences in rendering/encoding. This confirms content reuse in the reviewed sample, not all hash candidates."
+}

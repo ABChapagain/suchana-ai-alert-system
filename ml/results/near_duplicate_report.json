@@ -1,0 +1,23 @@
+{
+  "cross_original_split_pairs": 17220,
+  "cross_source_pairs": 289,
+  "cross_split_pairs_involving_source": {
+    "achyuts-workspace-83r3p/elephant-detection-cxnt1-s0fqn": 17213,
+    "achyuts-workspace-83r3p/elephant-in-night-uebd3": 0,
+    "achyuts-workspace-83r3p/elephants-0e4tp-vdnfo": 144
+  },
+  "limitations": "Candidate screen only: false positives/negatives possible, arbitrary crops not exhaustively covered. No automatic deletion.",
+  "method": "64-bit dHash AND aHash distances <=6; original, horizontal flip, central 80% crop and flipped crop; exact pixel matches excluded",
+  "pairs": 37563,
+  "pairs_involving_source": {
+    "achyuts-workspace-83r3p/elephant-detection-cxnt1-s0fqn": 37207,
+    "achyuts-workspace-83r3p/elephant-in-night-uebd3": 346,
+    "achyuts-workspace-83r3p/elephants-0e4tp-vdnfo": 299
+  },
+  "transform_legend": {
+    "0": "original",
+    "1": "horizontal flip",
+    "2": "central crop",
+    "3": "flipped central crop"
+  }
+}

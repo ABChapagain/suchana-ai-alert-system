@@ -48,8 +48,8 @@ UUID/idempotency and database uniqueness; backend event lock; actual-image valid
 |---|---|---|---|---|
 | 0 audit | High | Inspect architecture/history/tests before edits | Complete | Baseline pytest/ruff |
 | 1 no data plan | Critical | Source/licence review, Nepal/Asian focus, negative and group-split plan | Complete | Source references and plan review |
-| 2 no manifest/statistics | Critical | Real-record CSV, schema, calculated summary | Complete (empty inventory) | Empty/positive/negative/unknown manifest fixtures |
-| 3 dataset integrity | High | Extend existing validator with manifest/group leakage checks | Complete tooling; real dataset unavailable | Invalid boxes, missing labels/files, hashes, split/group overlap |
+| 2 no manifest/statistics | Critical | Real-record CSV, schema, calculated summary | Complete; 3,713 raw records inventoried | Empty/positive/negative/unknown manifest fixtures |
+| 3 dataset integrity | High | Extend existing validator with manifest/group leakage checks | Complete tooling; raw sources audited with reported failures | Invalid boxes, missing labels/files, hashes, split/group overlap |
 | 4 undefined accuracy | High | Detection and event evaluation protocol | Pending | Defined denominators, thresholds and comparison protocol |
 | 5 no baseline results | Critical | COCO elephant-only evaluation on frozen test data | Pending; data unavailable | Class remapping and real held-out evaluation |
 | 6 custom training/output | Critical | Fix existing script and notebook; deterministic output | Scaffold only; data unavailable | Fast config/path tests, actual training once data approved |
@@ -138,3 +138,26 @@ Verification:
 - `git diff --check` passed; confirmed intake ZIP paths are ignored by Git.
 
 No training, model evaluation, new metrics, data downloads or remote push performed. All later implementation phases remain pending.
+
+## Raw Roboflow dataset inspection — 2026-12-16
+
+Used all three existing ZIPs in `ml/incoming/` without modifying or moving them. Metadata revealed swapped filenames: `roboflow_elephant_asian_african.zip` is the generic 3,280-image Elephant Detection export; `roboflow_elephant_main.zip` is the 348-image African/Asian-labelled export. The night ZIP has 85 images. Extracted separate stable folders `elephant_main`, `asian_african`, `night` under `ml/data/raw/roboflow/`. ZIPs/raw downloads remain Git-ignored. Every unique extracted member was independently verified byte-for-byte against its ZIP, and final ZIP SHA256 values match those recorded before extraction; see `ml/results/integrity_report.json`.
+
+All three exported data.yaml files state CC BY 4.0; exported fork/version URLs and public upstream project URLs are retained separately. DATA_PLAN.md now marks these sources incorporated **into raw inspection**, not approved for training. WCS remains planned and undownloaded.
+
+Manifest: 3,713 actual image records, 5,037 annotation rows, 3,155 positive-labelled images and 558 empty-label images. Species source provides 151 Asian-labelled and 197 African-labelled images. Generic/night species and all per-image country/site/camera/event/time-of-day/IR/thermal fields remain unknown where unavailable. Added original_class/target_class/original_split/final_split; all final splits remain unknown. No raw class IDs rewritten. Presence counts describe imported annotations, including pending review, not independently verified detection truth.
+
+Findings: generic source has 65 polygon-shaped rows in 30 files mixed with boxes; species source has 36 out-of-image boxes; night has 2 out-of-image boxes and no val/test images. Raw files-only validator exits 1 with 65, 36, 4 issues respectively. Source-filtered manifest validation exits 1 with 3,016, 349, 4 issues, including conservative source-isolation failures. Full errors and per-row evidence are saved; none silently ignored or fixed.
+
+No byte-identical or RGB pixel-identical image duplicates across 3,713 records. Perceptual comparison found 37,563 candidate pairs (289 across sources; 17,220 across original split names). Six cross-source pairs were visually reviewed and show reused photographs; five cross original split boundaries. These six are confirmed visual reuse, not a claim that all hash candidates are duplicates. Filename analysis reports 48 generic-source basename families (25 cross splits), six generic video-like families crossing splits, and two night video-like families (16 and 69 frames) confined to train. All READMEs say no export augmentation; previous upstream augmentation remains unknown. No duplicates removed.
+
+Read `ml/results/DATASET_INSPECTION.md` for the required comparison table, all twelve answers and merge/split proposal. Preserve supplied splits as provenance but rebuild final group-safe assignments only after curation. The species source is not an independent test set as-is. No `ml/data/processed/elephant_v1/` was created.
+
+Verification:
+- `backend/.venv/bin/pytest ml/tests -q`: **85 passed** (20 new inspection cases).
+- Complete `backend/.venv/bin/pytest -q`: **116 passed**, 2 existing dependency deprecation warnings, 20.00s, no skips.
+- `backend/.venv/bin/ruff check .`: passed, including notebook.
+- `git diff --check`: initially caught CSV CRLF line endings; fixed the generated CSVs and generator to use LF, then passed.
+- Raw extraction checks cover path traversal, conflicting repeated ZIP entries, immutable existing files, source identity from metadata, source class preservation, decoded pixel duplicates, transformed-image hash candidates, polygon findings and unassigned final splits.
+
+No model training, baseline evaluation, accuracy metrics, final merge, annotation edits or remote push. Stop point: inspection and proposed curation/split strategy delivered for review.

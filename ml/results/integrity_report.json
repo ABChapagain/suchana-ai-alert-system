@@ -1,0 +1,32 @@
+[
+  {
+    "folder": "elephant_main",
+    "zip_filename": "roboflow_elephant_asian_african.zip",
+    "zip_sha256": "6c68c7601bed5bf5f9dfb0a44362069f87683b3b1ac78e6a6c2b8af7307ba60a",
+    "integrity": {
+      "zip_sha256_matches_before_extraction": true,
+      "raw_unique_files_verified": 6562,
+      "all_raw_bytes_match_archive": true
+    }
+  },
+  {
+    "folder": "asian_african",
+    "zip_filename": "roboflow_elephant_main.zip",
+    "zip_sha256": "7c43afc1fa54f4f9b664cb2cda07a740438711beac3f9e30db1f6854190c3d2c",
+    "integrity": {
+      "zip_sha256_matches_before_extraction": true,
+      "raw_unique_files_verified": 698,
+      "all_raw_bytes_match_archive": true
+    }
+  },
+  {
+    "folder": "night",
+    "zip_filename": "roboflow_elephant_night.zip",
+    "zip_sha256": "822f2bdbf68909a42eef92b598ac74633a95ec7ae661cab83e036248f859da92",
+    "integrity": {
+      "zip_sha256_matches_before_extraction": true,
+      "raw_unique_files_verified": 172,
+      "all_raw_bytes_match_archive": true
+    }
+  }
+]

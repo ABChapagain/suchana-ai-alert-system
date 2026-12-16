@@ -1,0 +1,9 @@
+{
+  "errors": [
+    "/Users/abchapagain/Documents/PROJECTS/suchana-ai-alert-system/ml/data/raw/roboflow/night/train/labels/25640409184515_mp4-0016_jpg.rf.7e2da5fd748eec35580a03fc7a24ef3f.txt:1: expected class in [0] x_center y_center width height, normalized and in bounds",
+    "/Users/abchapagain/Documents/PROJECTS/suchana-ai-alert-system/ml/data/raw/roboflow/night/train/labels/25640409184515_mp4-0017_jpg.rf.7aa5776496f661721cec7cb0054a56a3.txt:1: expected class in [0] x_center y_center width height, normalized and in bounds",
+    "val: no images",
+    "test: no images"
+  ],
+  "error_count": 4
+}
