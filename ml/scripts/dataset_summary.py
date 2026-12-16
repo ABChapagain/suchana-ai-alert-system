@@ -29,6 +29,7 @@ def summarize(rows: list[dict[str, str]]) -> dict:
         "train_count": counts["split"]["train"],
         "validation_count": counts["split"]["val"],
         "test_count": counts["split"]["test"],
+        "unassigned_count": counts["split"]["unknown"],
         "positive_images": counts["contains_elephant"]["true"],
         "negative_images": counts["contains_elephant"]["false"],
         "unknown_contains_elephant": counts["contains_elephant"]["unknown"],

@@ -17,7 +17,8 @@ SPLITS = ("train", "val", "test")
 IMAGE_SUFFIXES = {".jpg", ".jpeg", ".png"}
 
 
-def label_errors(label: Path) -> tuple[list[str], int]:
+def label_errors(label: Path, class_ids: set[int] | None = None) -> tuple[list[str], int]:
+    class_ids = {0} if class_ids is None else class_ids
     errors = []
     try:
         lines = label.read_text(encoding="utf-8").splitlines()
@@ -32,7 +33,7 @@ def label_errors(label: Path) -> tuple[list[str], int]:
         count += 1
         try:
             parts = line.split()
-            if len(parts) != 5 or parts[0] != "0":
+            if len(parts) != 5 or not parts[0].isdigit() or int(parts[0]) not in class_ids:
                 raise ValueError
             x, y, width, height = map(float, parts[1:])
             if not all(math.isfinite(value) for value in (x, y, width, height)):
@@ -46,16 +47,25 @@ def label_errors(label: Path) -> tuple[list[str], int]:
                 raise ValueError
         except ValueError:
             errors.append(
-                f"{label}:{number}: expected 0 x_center y_center width height, normalized and in bounds"
+                f"{label}:{number}: expected class in {sorted(class_ids)} x_center y_center width height, normalized and in bounds"
             )
     return errors, count
 
 
-def validate_manifest(root: Path, manifest: Path, images: dict[str, int]) -> list[str]:
+def validate_manifest(
+    root: Path, manifest: Path, images: dict[str, int], *, source=None, raw=False
+) -> list[str]:
     try:
         rows = read_manifest(manifest)
     except (OSError, ValueError, csv.Error) as exc:
         return [f"Manifest: {exc}"]
+    if source is not None:
+        rows = [row for row in rows if row["source"] == source]
+    if raw:
+        rows = [
+            dict(row, split="val" if row["original_split"] == "valid" else row["original_split"])
+            for row in rows
+        ]
     errors = []
     if not rows:
         errors.append("Manifest: no records; dataset is not ready")
@@ -77,12 +87,13 @@ def validate_manifest(root: Path, manifest: Path, images: dict[str, int]) -> lis
             errors.append(f"{context}: duplicate image path {name}")
         files.add(name)
         path = PurePosixPath(name)
+        expected = (("valid" if split == "val" else split), "images") if raw else ("images", split)
         if (
             path.is_absolute()
             or ".." in path.parts
             or "\\" in name
             or len(path.parts) < 3
-            or path.parts[:2] != ("images", split)
+            or path.parts[:2] != expected
             or path.as_posix() != name
             or path.suffix.lower() not in IMAGE_SUFFIXES
         ):
@@ -104,7 +115,7 @@ def validate_manifest(root: Path, manifest: Path, images: dict[str, int]) -> lis
             errors.append(f"{context}: negative image has elephant species")
         if row["contains_elephant"] == "true" and row["species"] == "none":
             errors.append(f"{context}: positive image has species=none")
-        if "annotation_status" in row and row["annotation_status"] != "reviewed":
+        if not raw and "annotation_status" in row and row["annotation_status"] != "reviewed":
             errors.append(f"{context}: annotation_status must be reviewed")
         if row["site"] == "unknown" and row["source"] == "unknown":
             errors.append(
@@ -148,12 +159,28 @@ def validate_manifest(root: Path, manifest: Path, images: dict[str, int]) -> lis
     return errors
 
 
-def validate(root: Path, manifest: Path | None = None) -> list[str]:
+def validate(root: Path, manifest: Path | None = None, *, raw=False, source=None) -> list[str]:
     """Keep validate(root) compatible with existing training; pass manifest for group checks."""
     root = root.resolve()
     errors, hashes, images = [], {}, {}
+    class_ids = {0}
+    if raw:
+        import yaml
+
+        try:
+            config = yaml.safe_load((root / "data.yaml").read_text())
+            names = config["names"]
+            class_ids = (
+                set(range(len(names))) if isinstance(names, list) else {int(key) for key in names}
+            )
+            if class_ids != set(range(int(config["nc"]))):
+                raise ValueError("nc and names disagree")
+        except (OSError, ValueError, TypeError, KeyError, yaml.YAMLError) as exc:
+            return [f"Invalid raw data.yaml: {exc}"]
     for split in SPLITS:
-        image_dir = root / "images" / split
+        raw_split = "valid" if split == "val" else split
+        image_dir = root / raw_split / "images" if raw else root / "images" / split
+        label_dir = root / raw_split / "labels" if raw else root / "labels" / split
         paths = sorted(
             path for path in image_dir.rglob("*") if path.suffix.lower() in IMAGE_SUFFIXES
         )
@@ -179,20 +206,19 @@ def validate(root: Path, manifest: Path | None = None) -> list[str]:
                     decoded.verify()
             except (OSError, ValueError, Image.DecompressionBombError) as exc:
                 errors.append(f"{image}: unreadable image ({exc})")
-            label = root / "labels" / split / relative.with_suffix(".txt")
+            label = label_dir / relative.with_suffix(".txt")
             if not label.resolve().is_relative_to(root):
                 errors.append(f"{label}: label resolves outside dataset")
                 count = 0
             else:
-                problems, count = label_errors(label)
+                problems, count = label_errors(label, class_ids)
                 errors.extend(problems)
             images[image.relative_to(root).as_posix()] = count
-        label_dir = root / "labels" / split
         for label in sorted(label_dir.rglob("*.txt")):
             if label.relative_to(label_dir).with_suffix("").as_posix() not in stems:
                 errors.append(f"{label}: orphan label")
     if manifest is not None:
-        errors.extend(validate_manifest(root, manifest, images))
+        errors.extend(validate_manifest(root, manifest, images, source=source, raw=raw))
     return errors
 
 
@@ -200,15 +226,32 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("dataset", type=Path)
     parser.add_argument("--manifest", type=Path, default=DEFAULT_MANIFEST)
+    parser.add_argument("--layout", choices=("suchana", "roboflow"), default="suchana")
+    parser.add_argument("--source", help="Select one source from a multi-source inventory manifest")
+    parser.add_argument("--report", type=Path, help="Save all errors as JSON")
     parser.add_argument(
         "--files-only",
         action="store_true",
         help="Legacy file/label checks only; does NOT certify group isolation",
     )
     args = parser.parse_args()
-    problems = validate(args.dataset, None if args.files_only else args.manifest)
-    for problem in problems:
+    problems = validate(
+        args.dataset,
+        None if args.files_only else args.manifest,
+        raw=args.layout == "roboflow",
+        source=args.source,
+    )
+    if args.report:
+        import json
+
+        args.report.parent.mkdir(parents=True, exist_ok=True)
+        args.report.write_text(
+            json.dumps({"errors": problems, "error_count": len(problems)}, indent=2) + "\n"
+        )
+    for problem in problems[:20]:
         print(problem)
+    if len(problems) > 20:
+        print(f"... {len(problems) - 20} more issues; use --report for the full list")
     print(f"Validation: {len(problems)} issue(s).")
     print(
         "Unknown group metadata and near-duplicates require manual review; licence clearance is not automated."

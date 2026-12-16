@@ -62,6 +62,7 @@ def test_actual_counts_and_unknowns(tmp_path):
         "train_count": 2,
         "validation_count": 1,
         "test_count": 2,
+        "unassigned_count": 0,
         "positive_images": 3,
         "negative_images": 1,
         "unknown_contains_elephant": 1,

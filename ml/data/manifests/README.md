@@ -1,76 +1,83 @@
-# Dataset manifest
+# Dataset manifest and raw inspection
 
-`dataset_manifest.csv` contains one row per actual image/extracted frame. It currently has a header only: no data has been acquired. Synthetic fixtures exist only in tests. See [the data plan](../../DATA_PLAN.md) for collection and permission rules.
+`dataset_manifest.csv` has one row per actual image in the three independently preserved raw Roboflow exports. It now contains 3,713 records. This is an inventory, not a merged or training-ready dataset. All final split assignments are `unknown`. See [the inspection report](../../results/DATASET_INSPECTION.md) and [data plan](../../DATA_PLAN.md).
 
-Use UTF-8 CSV with a header. Quote values containing commas. All listed core columns are required; additional columns are allowed. Empty cells are rejected: use the literal `unknown` for missing metadata. IDs and file paths must be known, and assigned splits must be `train`, `val` or `test`. Unknown metadata is not evidence of a negative image or permission to train.
-
-| Field | Meaning / allowed values |
-|---|---|
-| id | Stable unique image/frame identifier; never reused |
-| file_name | POSIX path relative to dataset root, e.g. `images/train/encounter/frame001.jpg`; no absolute paths, backslashes or `..`. Split must match the split column. |
-| source | Stable source namespace; group IDs are unique within this namespace. Use unknown if unavailable. |
-| source_url | Exact original asset page or unknown; a website URL is not a licence |
-| license | Verified licence name/version, permission terms identifier, or unknown |
-| species | `asian_elephant`, `african_elephant`, `mixed`, `none`, `unknown`; none means no elephant, not no animals |
-| country | Known country of capture, otherwise unknown |
-| site | Source-wide unique anonymized site ID or unknown |
-| camera_id | Source-wide unique camera ID or unknown; encode the site in this ID if upstream IDs repeat across sites |
-| event_id | Source-wide unique encounter/session ID or unknown; linked multi-camera encounters share an ID |
-| time_of_day | `day`, `night`, `unknown` |
-| condition | Reviewed condition(s), e.g. `rain;occlusion`, or unknown; multiple conditions separated by semicolons |
-| infrared | `true`, `false`, `unknown`; not inferred from time of day |
-| contains_elephant | `true`, `false`, `unknown`; unknown is allowed for inventory but fails release validation |
-| split | `train`, `val`, `test`; val means validation |
-
-The supplied header also includes optional provenance columns. If included, use unknown for missing values:
+UTF-8 CSV; quote values containing commas. Core columns below are required. Use literal `unknown` for unavailable metadata, never empty cells. IDs and file paths must be known. Species comes from the exported class labels where explicit; geometry problems do not erase that provenance. Neither class labels nor empty label files have received exhaustive human review.
 
 | Field | Meaning |
 |---|---|
-| source_group | Documented source-wide original collection/session group; never an invented per-image or per-split ID. Optional; unknown triggers conservative source fallback when site is unknown. |
-| video_id | Source-wide unique original video/sequence ID; shared by every extracted frame |
-| frame_index | Original frame index, or unknown |
-| captured_at | Original timestamp with timezone where known; unknown otherwise |
-| original_sha256 | SHA256 of original asset before conversions; frames from one original video share its hash |
-| annotation_status | `reviewed`, `pending`, or unknown; only reviewed passes release validation when this column is present |
-| permission_reference | Reference to retained permission/licence evidence or unknown; keep private documents out of public Git |
+| id | Stable image record ID derived from source and raw relative path |
+| file_name | Relative to the source root: `train/images/name.jpg`, `valid/images/name.jpg` or `test/images/name.jpg` for raw exports. Suchana layout remains `images/<split>/name.jpg` for later curated data. No traversal/absolute paths. |
+| source | Export workspace/project identifier, independent of ZIP filename and stable across versions |
+| source_url | Exact fork/version URL from exported data.yaml |
+| license | Exact exported licence; all current exports state CC BY 4.0 |
+| original_class | Semicolon-separated original class names present in this image; unknown for empty labels |
+| target_class | Proposed `elephant` when source classes explicitly identify elephants; unknown for empty/ambiguous labels. No raw class IDs have been rewritten. |
+| species | `asian_elephant`, `african_elephant`, `mixed`, `none`, `unknown`; none means an empty target label, subject to review |
+| country | Capture country if documented; otherwise unknown (not inferred from uploader name) |
+| site | Source-wide site identifier if documented; currently unknown |
+| camera_id | Source-wide camera identifier if documented; currently unknown |
+| event_id | Documented encounter/session identifier; currently unknown |
+| time_of_day | `day`, `night`, `unknown`; currently unknown per image, even for the night-titled source |
+| condition | Reviewed conditions or unknown; currently unknown |
+| infrared | `true`, `false`, `unknown`; currently unknown, not inferred from monochrome appearance |
+| contains_elephant | Source label indicates at least one explicit target class: true/false/unknown. False means no target rows, not independently verified absence. |
+| original_split | Export assignment: train/valid/val/test/unknown. Preserved verbatim. |
+| final_split | Future curated assignment: train/val/test/unknown. All current records unknown. |
+| split | Compatibility field for final assignment, not original assignment. Must agree with any known final_split. All current records unknown. |
 
-These fields do not establish legal clearance automatically. Review rights and attribution manually before training. Preserve a separate attribution ledger and sequence-duration/event ledger as described in the data plan. Never invent site/event identifiers to make leakage checks pass.
+Additional provenance in the current inventory:
 
-## Calculate inventory statistics
+| Field | Meaning |
+|---|---|
+| source_root | Path relative to `ml/`; actual file is `ml/<source_root>/<file_name>` |
+| upstream_source_url | Corresponding public project from the data plan; actual exported fork remains in source_url |
+| source_version | Version from data.yaml |
+| original_class_ids | Semicolon-separated original IDs present; unknown for empty labels |
+| annotation_count | Number of nonblank label rows, including polygon-shaped/invalid rows; not a count of valid boxes |
+| annotation_status | pending until human review; raw validation does not require reviewed status, curated validation does |
+| label_validation | valid/invalid under strict detection-box validation; does not certify annotation accuracy |
+| sha256 | Byte hash of the extracted image |
+| pixel_sha256 | Hash of decoded RGB dimensions and pixels; detects identical content with differing file metadata |
+| source_group | Provenance-backed group, currently unknown; never invent groups to bypass leakage checks |
+| video_id | Verified original video identity, currently unknown |
+| filename_sequence_candidate | Filename-derived video hypothesis; explicitly not verified camera/event/video metadata |
+| filename_original_candidate | Filename before Roboflow `.rf.` suffix; collisions do not prove common origin |
+| metadata_basis | Basis for populated semantic metadata |
+| thermal | true/false/unknown; currently unknown |
+| zip_file | Actual original ZIP filename; do not infer source identity from it |
 
-From the repository root:
+Additional optional fields supported by existing workflows include frame_index, captured_at, original_sha256 (hash of a pre-conversion source asset), and permission_reference. They are not available from these exports. Original image/ZIP hashes must not be mislabelled as hashes of unseen pre-export assets.
+
+## Reproduce inspection and summaries
+
+Run from the repository root, with Pillow and PyYAML installed (`ml/requirements-inspection.txt`):
 
 ```sh
+backend/.venv/bin/python ml/scripts/inspect_roboflow.py
 backend/.venv/bin/python ml/scripts/dataset_summary.py
-# Alternate input/output:
-backend/.venv/bin/python ml/scripts/dataset_summary.py --manifest /path/manifest.csv --output /path/summary.json
-```
-
-Defaults resolve relative to the script, not the working directory. Output is `ml/results/dataset_summary.json`. Counts come from CSV records; they do not assert that files or labels are valid. Run dataset validation separately. Duplicate rows count as rows in the inventory and are rejected by the validator.
-
-`asian_elephant_records` and `african_elephant_records` count exact species values; mixed rows have their own count and are not double-counted. Positive/negative/unknown presence counts partition all records. Day/night/unknown partition time of day. IR counts only explicit true. `unknown_conditions` counts exactly condition=unknown; unknown time and IR have separate counters. Zero counts in the initial summary describe an empty manifest, not measured model performance. Malformed CSV fails with a nonzero exit code and does not replace a previous summary.
-
-## Validate files, annotations and split isolation
-
-```sh
-backend/.venv/bin/python ml/scripts/validate_dataset.py ml/dataset
-# Dataset and matching manifest elsewhere:
-backend/.venv/bin/python ml/scripts/validate_dataset.py /path/dataset --manifest /path/manifest.csv
-# Explicit legacy file/label checks without group validation:
-backend/.venv/bin/python ml/scripts/validate_dataset.py /path/dataset --files-only
 backend/.venv/bin/pytest ml/tests -q
 ```
 
-The default CLI checks this manifest plus the supplied dataset. It returns 0 on success and 1 on validation problems. **The current empty dataset intentionally returns 1.** All three splits must contain images. Every JPEG/PNG must have a matching `.txt` label (including an empty file for negatives), and every image must appear exactly once in the manifest. Nested directories are supported with the same relative layout under `images/<split>` and `labels/<split>`.
+The inspector discovers ZIPs under `ml/incoming/`, identifies the metadata project, extracts separate raw sources without overwriting changed files, and generates inventory, source summaries, exact hashes, filename-family evidence and perceptual-hash candidate pairs. Original ZIPs and raw files are preserved. Rerunning is deterministic for unchanged inputs. No detector/model inference runs.
 
-Checks include image decoding, label syntax, class 0, finite normalized coordinates, positive dimensions, full box bounds, missing/orphan files, duplicate stems, exact SHA256 duplicate images within/across splits, duplicate manifest IDs/paths, split/path mismatch, path traversal and external symlinks. Presence metadata must agree with annotation boxes; unknown presence and non-reviewed annotation status fail release validation.
+The summary script defaults to this manifest and `ml/results/dataset_summary.json`, independent of working directory. `--manifest` and `--output` accept alternatives. Summary counts come only from manifest rows; malformed input fails without replacing previous output. Duplicate inventory rows still count as records and are rejected separately by validation.
 
-Known site, camera, event and video IDs must remain in one split, even when the frames differ. IDs are source-qualified and source-wide: `source-a/camera-1` is distinct from `source-b/camera-1`. Rows with source=unknown share a conservative unknown namespace. Known original hashes must also remain in one split, including across different sources. Original hashes refer to source assets, potentially a whole video, and are not compared with extracted-frame hashes. Multiple frames from one group in the same split are valid; identical image files are rejected in any split.
+Train/validation/test summary counts refer to **final** assignments; all are zero, with unassigned_count=3713. Original split counts and annotation totals are in `ml/results/source_inspection.json` under each source's summary. Positive/negative counts mean annotated target presence/empty labels; they are not precision/recall. Species counters count images, not individual animals or independent events. Mixed species is counted separately. Day/night/IR zero means no known values; see the unknown counters before interpreting it.
 
-Unknown site/camera/event/video values are never replaced with invented IDs. When a site is unknown, a known optional source_group must remain in one split. If any row from a source has both site and source_group unknown, the entire source must remain in one split, including its known-site rows. Missing both site and source fails validation. Use one stable source ID per Roboflow project across versions; keep version in provenance. A documented source_group is checked even for known-site rows. Do not create groups from the exported split names or individual filenames just to bypass checks. A successful check therefore cannot prove independence when metadata is missing. Manually review incomplete provenance, near-duplicates, annotation correctness and permissions before release. Exact hashes cannot detect recompressed/cropped versions. This tool does not download data, assign splits, infer species, or certify licensing.
+## Validate each original source
 
-The Python function `validate(root)` remains compatible with the existing training script and performs file/label checks only. Use `validate(root, manifest)` for full manifest checks. Training-script integration remains in the later training phase; run the manifest-aware CLI before training in the meantime.
+For example:
 
-## Public export intake (next phase)
+```sh
+backend/.venv/bin/python ml/scripts/validate_dataset.py ml/data/raw/roboflow/asian_african --layout roboflow --files-only --report ml/results/validation/asian_african_files.json
+backend/.venv/bin/python ml/scripts/validate_dataset.py ml/data/raw/roboflow/asian_african --layout roboflow --source achyuts-workspace-83r3p/elephants-0e4tp-vdnfo --report ml/results/validation/asian_african_manifest.json
+```
 
-All sources in [DATA_PLAN.md](../../DATA_PLAN.md) remain planned. Place the unmodified primary YOLO11 ZIP in `ml/data/raw/roboflow/primary/` (relative to repository root), preserving its filename and export README/licence. Optional species/night exports have separate `species/` and `night/` folders alongside it. Raw data is Git-ignored. Do not unzip into the curated dataset yet. Export version, class mapping, original splits and augmentation lineage will be inspected during import. The manifest remains header-only until actual assets are incorporated; its summary is still calculated from rows only. No WCS download or training is part of this step.
+Raw mode reads class IDs from the source data.yaml without renumbering them. It validates original train/valid/test paths. With a manifest, it filters the selected source and checks leakage against original splits. It does not confuse unknown final assignments with an approved split. The CLI prints up to 20 errors and saves the full list with `--report`; exit 1 indicates findings. The actual source failures are documented in the inspection report. Missing validation/test images in the night source are reported, not filled with invented records.
+
+The original Suchana layout and `validate(root)` file/label compatibility call remain supported. `validate(root, manifest)` adds inventory/group checks. For a future curated single-class release, class 0 and reviewed annotation status are required. Unknown final splits cannot pass its path/split checks. Training integration is deferred.
+
+Checks cover labels, finite normalized coordinates, positive box dimensions, image boundaries, file existence/decoding, orphan labels, duplicate paths/stems and SHA256 image duplicates. Polygon-shaped rows fail box validation and are reported; no automatic conversion/clipping occurs. The inspector additionally checks decoded pixel identity across sources and reports near-duplicate candidates (resize/brightness/flip/central-crop screens).
+
+Known site/camera/event/video/source-group IDs must stay in one split. If a source has an unknown-site row without a documented source_group, the entire source must stay in one split, including known-site rows. Unknown site plus unknown source fails. For these raw exports, source isolation violations mean independence is not demonstrated; they are not a claim that every image is a confirmed duplicate. Filename hypotheses and near-hash matches must be reviewed before establishing groups. Cross-source copies must be linked across source namespaces. No removals or final split assignments occur during this audit.

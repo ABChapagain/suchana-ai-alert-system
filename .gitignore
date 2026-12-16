@@ -32,3 +32,6 @@ node_modules/
 ml/data/raw/**
 !ml/data/raw/**/
 !ml/data/raw/**/.gitkeep
+
+# Preserve downloaded source archives locally; do not commit large ZIPs
+ml/incoming/

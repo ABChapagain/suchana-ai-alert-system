@@ -21,13 +21,19 @@ FIELDS = (
     "infrared",
     "contains_elephant",
     "split",
+    "original_class",
+    "target_class",
+    "original_split",
+    "final_split",
 )
 ENUMS = {
     "species": {"asian_elephant", "african_elephant", "mixed", "none", "unknown"},
     "time_of_day": {"day", "night", "unknown"},
     "infrared": {"true", "false", "unknown"},
     "contains_elephant": {"true", "false", "unknown"},
-    "split": {"train", "val", "test"},
+    "split": {"train", "val", "test", "unknown"},
+    "original_split": {"train", "val", "valid", "test", "unknown"},
+    "final_split": {"train", "val", "test", "unknown"},
 }
 
 
@@ -55,5 +61,7 @@ def read_manifest(path: Path) -> list[dict[str, str]]:
             for field in ("id", "file_name"):
                 if row[field] == "unknown":
                     raise ValueError(f"Manifest line {reader.line_num}: {field} must be known")
+            if row["final_split"] != "unknown" and row["split"] != row["final_split"]:
+                raise ValueError(f"Manifest line {reader.line_num}: split must match final_split")
             rows.append(row)
         return rows
