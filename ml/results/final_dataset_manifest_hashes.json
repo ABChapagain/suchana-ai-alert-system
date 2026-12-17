@@ -1,0 +1,23 @@
+{
+  "dataset_version": "elephant_v1",
+  "splits": {
+    "train": 3154,
+    "val": 559,
+    "test": 611
+  },
+  "test_roles": {
+    "african_elephant": 100,
+    "asian_elephant": 193,
+    "buffalo": 50,
+    "cattle": 70,
+    "empty": 198
+  },
+  "test_wcs_locations": 153,
+  "test_wcs_sequences": 509,
+  "manifest_sha256": {
+    "train_manifest.csv": "add734c7065188a48feb78322270e2f926184713068bc660e9bfd0a2d662e787",
+    "val_manifest.csv": "b4632a3c12775811d5c69f2b5318c8d9b95466b3c0f0a4719be37694b921c7f9",
+    "test_manifest.csv": "02ca798f499d74f1b6d090c779a7f765454b55ee5a20d4da15d7cfc778b97992",
+    "processed_manifest.csv": "fd7e783402e6314786d0f17cbf2a25fa73f3f7fbb658917661b8b821b08a9657"
+  }
+}
