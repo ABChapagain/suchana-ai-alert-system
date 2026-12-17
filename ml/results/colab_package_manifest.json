@@ -1,0 +1,13 @@
+{
+  "zip_path": "ml/exports/suchana_elephant_v1_training.zip",
+  "size_bytes": 377636329,
+  "size_mb": 360.14,
+  "sha256": "8e2d83c5aa75a0af6d7ec2f3d2a6c8583acec24adc6b08872351f2f19cbb92a0",
+  "weights_included": true,
+  "initial_weights_sha256": "0ebbc80d4a7680d14987a577cd21342b65ecfd94632bd9a8da63ae6417644ee1",
+  "train_images": 3154,
+  "val_images": 559,
+  "train_labels": 3154,
+  "val_labels": 559,
+  "total_entries": 7439
+}

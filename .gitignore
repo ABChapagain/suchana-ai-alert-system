@@ -42,3 +42,4 @@ ml/data/processed/**
 !ml/data/processed/**/data.yaml
 !ml/data/processed/**/release.json
 ml/data/external/
+ml/exports/
