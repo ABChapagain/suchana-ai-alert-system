@@ -300,14 +300,14 @@ def main():
         for p in csv.DictReader(stream):
             accepted = False
             if (
-                p["dhash_distance"] == "0"
-                and p["ahash_distance"] == "0"
+                int(p["dhash_distance"]) <= 6
+                and int(p["ahash_distance"]) <= 6
                 and p["transform"] in {"right-0", "right-1", "left-1"}
             ):
                 a, ra, ca = pixels(p["left_id"])
                 b, rb, cb = pixels(p["right_id"], p["transform"] != "right-0")
                 mae = sum(abs(x - y) for x, y in zip(a, b, strict=True)) / len(a)
-                if abs(ra / rb - 1) <= 0.02 and min(ca, cb) >= 10 and mae <= 4:
+                if abs(ra / rb - 1) <= 0.02 and min(ca, cb) >= 10 and mae <= 12:
                     join(
                         p["left_id"],
                         p["right_id"],
@@ -449,7 +449,7 @@ def main():
             )
         },
         raw_manifest_sha256=sha256(DEFAULT_MANIFEST),
-        grouping_rules="confirmed photo links; filename sequences; dHash=aHash=0 plus RGB MAE<=4/255 and aspect ratio within 2%; no low-confidence union",
+        grouping_rules="confirmed photo links; filename sequences; dHash<=6, aHash<=6 plus RGB MAE<=12/255 and aspect ratio within 2%; no low-confidence union",
         limitations="No Roboflow site/camera independence claim. Unknown/uncertain relations may remain across internal validation. Night source membership is not per-image verified night metadata.",
     )
     # Derive the boundary check rather than asserting it.
