@@ -213,3 +213,16 @@ No model training, baseline evaluation, accuracy metrics, final merge, annotatio
 - **Custom evaluation, comparison & model card:**
   - Created `ml/scripts/evaluate_custom.py` (verifying class `0 == 'elephant'`, comparing at fixed `conf=0.35` and `val`-selected threshold, reusing `evaluate_baseline.py` metrics), `ml/scripts/compare_models.py`, and `ml/models/elephant_v1/MODEL_CARD.md` (with `[PENDING]` placeholders; no fabricated metrics).
   - Local GPU training was NOT run on Mac; Colab GPU execution remains pending user run.
+
+## Phase 7 — Custom `elephant_v1` evaluation & comparison — 2026-12-17
+
+- **Training evidence extracted (`ml/models/elephant_v1/`):**
+  - Safely extracted `suchana_elephant_v1_training_results.zip` (`39` files). Verified `best.pt` (`3aa6e702...`), `last.pt` (`105b460e...`), `yolo11n.pt` (`0ebbc80d...`), `train_manifest.csv`, `val_manifest.csv`, `results.csv` (`95` epochs, early stopped with `patience=20`, best epoch `75`, `5,562.89 s` on Tesla T4), and single class `{0: 'elephant'}`.
+  - Internal Roboflow `val` (`n=559`, `1,265` instances): Precision `0.8468`, Recall `0.7549`, mAP@0.5 `0.8266`, mAP@0.5:0.95 `0.4512`.
+- **Independent WCS external test evaluation (`ml/scripts/evaluate_custom.py`, `n=611`):**
+  - At `val`-selected `conf=0.50`: Precision `0.5000`, Recall `0.3125`, F1 `0.3846`, mAP@0.5 `0.3144`, mAP@0.5:0.95 `0.1838`, Negative FPR `0.2610` (`83/318`).
+  - At fixed `conf=0.35`: Precision `0.4513`, Recall `0.3777`, F1 `0.4112`, mAP@0.5 `0.3144`, mAP@0.5:0.95 `0.1838`, Negative FPR `0.3270` (`104/318`).
+  - Subgroups (`0.35` / `0.50`): Asian recall `0.3363` / `0.2699` (mAP@0.5 `0.4901`); African recall `0.4437` / `0.3803` (mAP@0.5 `0.6157`); Empty FPR `0.1162` / `0.0606`; Cattle FPR `0.6714` / `0.6000`; Buffalo FPR `0.6800` / `0.5800`; Official WCS `test` mAP@0.5 `0.2465`; Sequence-level recall `0.4645` / `0.3981`.
+- **Comparison & recommendation (`ml/scripts/compare_models.py`, `ml/results/comparison/`, `ml/models/elephant_v1/MODEL_CARD.md`):**
+  - Generated `baseline_vs_custom.json`, `COMPARISON.md`, `overall_comparison.png`, and `subgroup_comparison.png`.
+  - **Recommendation:** Do **not** integrate `elephant_v1` into the live detector yet. While elephant-only mAP@0.5 improved (`0.5394` vs `0.4623`), training on Roboflow's indoor/human negatives caused severe false-positive regression on cattle (`60%–67%`) and buffalo (`58%–68%`). Keep COCO `yolo11n.pt` as baseline until `elephant_v2` is trained with WCS `train`-split wildlife hard negatives.

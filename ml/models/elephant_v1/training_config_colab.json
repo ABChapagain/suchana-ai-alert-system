@@ -1,0 +1,28 @@
+{
+  "train_params": {
+    "epochs": 100,
+    "patience": 20,
+    "imgsz": 640,
+    "batch": 16,
+    "optimizer": "auto",
+    "cos_lr": true,
+    "hsv_v": 0.4,
+    "fliplr": 0.5,
+    "flipud": 0.0,
+    "mosaic": 0.8,
+    "close_mosaic": 10,
+    "seed": 42,
+    "deterministic": true,
+    "amp": true,
+    "save": true,
+    "save_period": 5,
+    "workers": 2,
+    "device": 0
+  },
+  "initial_weights_sha256": "0ebbc80d4a7680d14987a577cd21342b65ecfd94632bd9a8da63ae6417644ee1",
+  "zip_sha256": "8e2d83c5aa75a0af6d7ec2f3d2a6c8583acec24adc6b08872351f2f19cbb92a0",
+  "gpu": "Tesla T4",
+  "python": "3.13.18",
+  "torch": "2.14.1+cu130",
+  "ultralytics": "8.4.151"
+}

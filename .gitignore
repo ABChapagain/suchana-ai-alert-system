@@ -43,3 +43,4 @@ ml/data/processed/**
 !ml/data/processed/**/release.json
 ml/data/external/
 ml/exports/
+ml/models/**/*.zip
