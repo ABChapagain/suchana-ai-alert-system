@@ -1,0 +1,25 @@
+{
+  "seed": 2026,
+  "downloaded_or_cached": 1254,
+  "failed_count": 36,
+  "total_downloaded_mb": 514.78,
+  "qc_excluded": [],
+  "v2_pool_counts": {
+    "african_elephant": 150,
+    "buffalo": 150,
+    "cattle": 227,
+    "confusable_eland": 38,
+    "confusable_oryx": 30,
+    "confusable_rhino": 30,
+    "empty": 246
+  },
+  "v2_holdout_counts": {
+    "african_elephant": 100,
+    "buffalo": 50,
+    "cattle": 58,
+    "confusable_eland": 26,
+    "empty": 149
+  },
+  "v2_pool_locations": 385,
+  "v2_holdout_locations": 118
+}
