@@ -226,3 +226,18 @@ No model training, baseline evaluation, accuracy metrics, final merge, annotatio
 - **Comparison & recommendation (`ml/scripts/compare_models.py`, `ml/results/comparison/`, `ml/models/elephant_v1/MODEL_CARD.md`):**
   - Generated `baseline_vs_custom.json`, `COMPARISON.md`, `overall_comparison.png`, and `subgroup_comparison.png`.
   - **Recommendation:** Do **not** integrate `elephant_v1` into the live detector yet. While elephant-only mAP@0.5 improved (`0.5394` vs `0.4623`), training on Roboflow's indoor/human negatives caused severe false-positive regression on cattle (`60%–67%`) and buffalo (`58%–68%`). Keep COCO `yolo11n.pt` as baseline until `elephant_v2` is trained with WCS `train`-split wildlife hard negatives.
+
+## Phase 8 — `elephant_v2` dataset improvement & fresh holdout — 2026-12-17
+
+- **Preserved `elephant_v1`:** All `v1` manifests, `611`-image historical `v1` benchmark, `best.pt`, and `MODEL_CARD.md` remain 100% untouched.
+- **WCS availability & holdout reservation (`ml/results/V2_DATA_PLAN.md`, `ml/scripts/prepare_v2_wcs_data.py`):**
+  - Excluded all `153` locations and `509` sequences in historical `v1` test. Remaining WCS has `0` boxed `elephas maximus` (`16` unboxed across `7` seq / `7` loc), `4,442` boxed `loxodonta africana`, `19,809` `bos taurus`, `5,108` `syncerus caffer`, and `556,615` `empty`.
+  - Reserved `118` disjoint WCS locations for the fresh `v2` holdout BEFORE selecting `v2` train/val, then downloaded `1,254` WCS images (`514.78 MB`; `36` failed HTTP fetches; `0` QC exclusions; `0` SHA256/pixel overlap with `v1`).
+- **Built `ml/data/processed/elephant_v2/` (`ml/scripts/build_v2_dataset.py`, `4,066` images):**
+  - `train` (`2,974` images): `2,293` Roboflow (`1,787` positive, `506` negative; `984`-frame broadcast sequence `g-064c4423ef2c3913` temporally subsampled `1-in-8` to `123` frames, excluding `861`) + `681` WCS (`119` `african_elephant`, `199` `empty`, `179` `cattle`, `109` `buffalo`, `29` `eland`, `25` `rhino`, `21` `oryx` across `308` locations / `679` sequences).
+  - `val` (`709` images): `519` Roboflow (`467` positive, `52` negative; `40` `val` images from the `50` cross-split uncertain pairs quarantined, reducing cross-split uncertain pairs to `0`) + `190` WCS (`31` `african_elephant`, `47` `empty`, `48` `cattle`, `41` `buffalo`, `9` `eland`, `9` `oryx`, `5` `rhino` across `77` locations / `190` sequences).
+  - `test` (`383` fresh holdout images across `118` locations / `378` sequences): `100` `african_elephant`, `149` `empty`, `58` `cattle`, `50` `buffalo`, `26` `eland`. **Blocker:** `0` boxed Asian elephants remain in WCS; fresh Asian-elephant holdout evaluation requires either annotating the `16` unboxed WCS `elephas maximus` images or acquiring an external Asian-elephant dataset.
+- **Validation & checks:**
+  - `validate_dataset.py ml/data/processed/elephant_v2 --manifest ml/data/manifests/v2_processed_manifest.csv`: **0 issues**.
+  - Zero WCS location/sequence overlap across `v1` test, `v2` train, `v2` val, and `v2` test.
+  - Proposed `v2` training config: start from COCO `yolo11n.pt` (`0ebbc80d...`) with identical hyperparameters (`epochs=100`, `patience=20`, `imgsz=640`, `batch=16`, `seed=42`, `cos_lr=True`). No `v2` training run executed yet.

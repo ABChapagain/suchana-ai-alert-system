@@ -1,0 +1,76 @@
+{
+  "dataset_version": "elephant_v2",
+  "seed": 2026,
+  "splits": {
+    "train": 2974,
+    "val": 709,
+    "test": 383
+  },
+  "exclusions": {
+    "temporal_subsample_1_of_8": 861,
+    "quarantined_cross_split_uncertain_pair": 40
+  },
+  "train_roles": {
+    "roboflow_elephant": 1787,
+    "roboflow_negative": 506,
+    "african_elephant": 119,
+    "buffalo": 109,
+    "cattle": 179,
+    "confusable_eland": 29,
+    "confusable_oryx": 21,
+    "confusable_rhino": 25,
+    "empty": 199
+  },
+  "val_roles": {
+    "roboflow_elephant": 467,
+    "roboflow_negative": 52,
+    "african_elephant": 31,
+    "buffalo": 41,
+    "cattle": 48,
+    "confusable_eland": 9,
+    "confusable_oryx": 9,
+    "confusable_rhino": 5,
+    "empty": 47
+  },
+  "test_roles": {
+    "african_elephant": 100,
+    "buffalo": 50,
+    "cattle": 58,
+    "confusable_eland": 26,
+    "empty": 149
+  },
+  "species_counts": {
+    "train": {
+      "unknown": 1491,
+      "none": 1068,
+      "african_elephant": 287,
+      "asian_elephant": 128
+    },
+    "val": {
+      "unknown": 415,
+      "none": 211,
+      "african_elephant": 60,
+      "asian_elephant": 23
+    },
+    "test": {
+      "african_elephant": 100,
+      "none": 283
+    }
+  },
+  "wcs_locations": {
+    "train": 308,
+    "val": 77,
+    "test": 118
+  },
+  "wcs_sequences": {
+    "train": 679,
+    "val": 190,
+    "test": 378
+  },
+  "manifest_sha256": {
+    "v2_train_manifest.csv": "4e719dae55a77d8f53f399655ab3702e6de91207b0c13fc1f0940e57009bac52",
+    "v2_val_manifest.csv": "1f123da06359a249afe31862e2c90fd5b5b9661b65d124501cde358e74996b8f",
+    "v2_test_manifest.csv": "ffcc31bf3ba0d00102add279325b0821906b4caacd49b56a3e9aae7d7f608828",
+    "v2_processed_manifest.csv": "57cc5df2c9a2ce9f01434a5ad51f1430d4875b67d3e31ba44769348109816e31"
+  }
+}
