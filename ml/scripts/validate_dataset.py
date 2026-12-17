@@ -70,12 +70,14 @@ def validate_manifest(
     if not rows:
         errors.append("Manifest: no records; dataset is not ready")
     identifiers, files, groups = set(), set(), {}
-    # If even one unknown-site record cannot be assigned a documented subgroup,
-    # isolate the entire source, including rows whose site happens to be known.
+    # If even one unknown-site record cannot be assigned a documented subgroup
+    # (via source_group or curated group_id), isolate the entire source.
     fallback_sources = {
         row["source"]
         for row in rows
-        if row["site"] == "unknown" and row.get("source_group", "unknown") == "unknown"
+        if row["site"] == "unknown"
+        and row.get("source_group", "unknown") == "unknown"
+        and row.get("group_id", "unknown") == "unknown"
     }
     for row in rows:
         name, split = row["file_name"], row["split"]
@@ -115,7 +117,11 @@ def validate_manifest(
             errors.append(f"{context}: negative image has elephant species")
         if row["contains_elephant"] == "true" and row["species"] == "none":
             errors.append(f"{context}: positive image has species=none")
-        if not raw and "annotation_status" in row and row["annotation_status"] != "reviewed":
+        if (
+            not raw
+            and "annotation_status" in row
+            and row["annotation_status"] not in {"reviewed", "curated"}
+        ):
             errors.append(f"{context}: annotation_status must be reviewed")
         if row["site"] == "unknown" and row["source"] == "unknown":
             errors.append(
@@ -137,16 +143,19 @@ def validate_manifest(
             "event_id",
             "video_id",
             "source_group",
+            "group_id",
             "original_sha256",
         ):
             value = row.get(field, "unknown")
             if value == "unknown":
                 continue
-            if field == "original_sha256":
-                if len(value) != 64 or any(c not in "0123456789abcdef" for c in value):
+            if field in {"original_sha256", "group_id"}:
+                if field == "original_sha256" and (
+                    len(value) != 64 or any(c not in "0123456789abcdef" for c in value)
+                ):
                     errors.append(f"{context}: invalid original_sha256")
                     continue
-                key = (field, value)  # hashes must agree even across source namespaces
+                key = (field, value)  # hashes and curated groups must agree even across sources
             else:
                 key = (field, row["source"], value)
             previous = groups.setdefault(key, split)
@@ -159,7 +168,14 @@ def validate_manifest(
     return errors
 
 
-def validate(root: Path, manifest: Path | None = None, *, raw=False, source=None) -> list[str]:
+def validate(
+    root: Path,
+    manifest: Path | None = None,
+    *,
+    raw=False,
+    source=None,
+    splits: tuple[str, ...] = SPLITS,
+) -> list[str]:
     """Keep validate(root) compatible with existing training; pass manifest for group checks."""
     root = root.resolve()
     errors, hashes, images = [], {}, {}
@@ -177,7 +193,7 @@ def validate(root: Path, manifest: Path | None = None, *, raw=False, source=None
                 raise ValueError("nc and names disagree")
         except (OSError, ValueError, TypeError, KeyError, yaml.YAMLError) as exc:
             return [f"Invalid raw data.yaml: {exc}"]
-    for split in SPLITS:
+    for split in splits:
         raw_split = "valid" if split == "val" else split
         image_dir = root / raw_split / "images" if raw else root / "images" / split
         label_dir = root / raw_split / "labels" if raw else root / "labels" / split
@@ -234,13 +250,22 @@ def main():
         action="store_true",
         help="Legacy file/label checks only; does NOT certify group isolation",
     )
+    parser.add_argument(
+        "--allow-missing-test",
+        action="store_true",
+        help="Validate train/val pool only and report missing external test split as pending",
+    )
     args = parser.parse_args()
+    selected_splits = ("train", "val") if args.allow_missing_test else SPLITS
     problems = validate(
         args.dataset,
         None if args.files_only else args.manifest,
         raw=args.layout == "roboflow",
         source=args.source,
+        splits=selected_splits,
     )
+    if args.allow_missing_test:
+        print("External test split: pending (WCS test set not yet downloaded).")
     if args.report:
         import json
 

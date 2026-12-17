@@ -90,3 +90,53 @@ def test_grouped_split_is_deterministic_and_keeps_strata():
     val = [records[members[g][0]] for g in a if a[g] == "val"]
     assert {r["species"] for r in val} == {"asian_elephant", "african_elephant"}
     assert any(r["source_root"] == "raw/night" for r in val)
+
+
+def test_curated_train_val_validation_and_group_leakage(tmp_path):
+    import csv
+
+    from PIL import Image
+
+    from ml.scripts.manifest import FIELDS
+    from ml.scripts.validate_dataset import validate
+
+    def save_csv(path, records, fieldnames):
+        with path.open("w", newline="") as stream:
+            writer = csv.DictWriter(stream, fieldnames=fieldnames, lineterminator="\n")
+            writer.writeheader()
+            writer.writerows(records)
+
+    root = tmp_path / "elephant_v1"
+    rows = []
+    for split, group in (("train", "g-1"), ("val", "g-2")):
+        (root / "images" / split).mkdir(parents=True)
+        (root / "labels" / split).mkdir(parents=True)
+        Image.new("RGB", (32, 32), color=(10 if split == "train" else 20, 0, 0)).save(
+            root / "images" / split / f"{split}.jpg"
+        )
+        (root / "labels" / split / f"{split}.txt").write_text("0 0.5 0.5 0.4 0.4\n")
+        row = {field: "unknown" for field in FIELDS}
+        row.update(
+            {
+                "id": split,
+                "file_name": f"images/{split}/{split}.jpg",
+                "source": "roboflow/test",
+                "source_url": "https://example.com",
+                "license": "CC BY 4.0",
+                "contains_elephant": "true",
+                "split": split,
+                "annotation_status": "curated",
+                "group_id": group,
+            }
+        )
+        rows.append(row)
+    manifest = tmp_path / "processed.csv"
+    save_csv(manifest, rows, (*FIELDS, "annotation_status", "group_id"))
+
+    assert validate(root, manifest, splits=("train", "val")) == []
+    assert any("test: no images" in err for err in validate(root, manifest))
+
+    rows[1]["group_id"] = "g-1"
+    save_csv(manifest, rows, (*FIELDS, "annotation_status", "group_id"))
+    leaked = validate(root, manifest, splits=("train", "val"))
+    assert any("group_id g-1 appears in multiple splits" in err for err in leaked)
