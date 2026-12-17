@@ -5,6 +5,18 @@ from ml.scripts.evaluate_baseline import (
     filter_and_remap_predictions,
     resolve_elephant_class_id,
 )
+from ml.scripts.evaluate_custom import verify_custom_single_class
+
+
+def test_verify_custom_single_class():
+    assert verify_custom_single_class({0: "elephant"}) == 0
+    assert verify_custom_single_class(["elephant"]) == 0
+    import pytest
+
+    with pytest.raises(ValueError, match="single class"):
+        verify_custom_single_class({0: "elephant", 1: "buffalo"})
+    filtered = filter_and_remap_predictions([(0, 0.85, 10, 10, 40, 40)], 0)
+    assert len(filtered) == 1 and filtered[0]["class_id"] == 0
 
 
 def test_resolve_and_filter_coco_elephant_only():

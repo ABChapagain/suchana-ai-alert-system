@@ -198,3 +198,18 @@ No model training, baseline evaluation, accuracy metrics, final merge, annotatio
   - Evaluated `detector/model/yolo11n.pt` (COCO class `20` `elephant` -> `0`) at `val`-selected `conf=0.35`, `imgsz=640` on frozen `test` (`n=611`): Precision `0.7682`, Recall `0.3152`, mAP@0.5 `0.4095`, mAP@0.5:0.95 `0.3059`, Negative FPR `0.0660` (`21/318`).
   - Subgroups: Asian (`n=193`) Recall `0.2257`, mAP@0.5 `0.3938`; African (`n=100`) Recall `0.4577`, mAP@0.5 `0.5733`; Empty (`n=198`) FPR `0.0000`; Cattle (`n=70`) FPR `0.0857`; Buffalo (`n=50`) FPR `0.3000`; Official WCS `test` subset (`n=439`) mAP@0.5 `0.4547`; WCS sequence-level recall `0.3602` (`76/211`).
 - **Disclosures:** No Nepal camera-trap images obtained; WCS Asian elephants are from Indonesia; Roboflow site/event/day/night/IR metadata unavailable; continuous-monitoring hourly/daily false-alarm rates pending video; custom YOLO11n training NOT run yet.
+
+## Phase 6 — Custom YOLO11n training preparation (Colab GPU ready) — 2026-12-17
+
+- **Training readiness check:**
+  - All 4 manifest SHA256s verified; `validate_dataset.py` 3-split validation passed with **0 issues**.
+  - Disclosed that `g-064c4423ef2c3913` (`984` frames) represents `31.20%` of `train` (`3,154` images), `50` low-similarity uncertain pairs cross `train`/`val` (`40` distinct `val` images), and visual QC of WCS/Roboflow negatives & boxes was sampled (`16` images per sheet) rather than 100% exhaustive visual review. Preserved frozen `elephant_v1` unchanged.
+- **Reproducible training script (`ml/scripts/train.py`):**
+  - Extended to validate `train`/`val` only, verify single class `{0: 'elephant'}`, reject missing weights/data or existing run directories unless `--resume`, and record `training_config.json`, dependency versions, manifest/weights SHA256s, duration, and `val` metrics (`ml/tests/test_train_script.py` added).
+- **Portable Colab package (`ml/scripts/export_colab_package.py`):**
+  - Exported `ml/exports/suchana_elephant_v1_training.zip` (`360.14 MB`, SHA256 `8e2d83c5aa75a0af6d7ec2f3d2a6c8583acec24adc6b08872351f2f19cbb92a0`) with `3,154` train + `559` val images/labels, portable `data.yaml`, manifests, scripts, configs, docs, and `yolo11n.pt` (`0ebbc80d...`). Verified zero test files, secrets, or macOS paths; added `ml/exports/` to `.gitignore`.
+- **Colab notebook & beginner guide:**
+  - Created 19-section `ml/notebooks/train_suchana_elephant_v1.ipynb` (GPU check, Drive persistence under `MyDrive/Suchana/`, checksum checks, optional smoke test, 100-epoch run, `last.pt` resume, results ZIP packaging) and `ml/COLAB_TRAINING_GUIDE.md`.
+- **Custom evaluation, comparison & model card:**
+  - Created `ml/scripts/evaluate_custom.py` (verifying class `0 == 'elephant'`, comparing at fixed `conf=0.35` and `val`-selected threshold, reusing `evaluate_baseline.py` metrics), `ml/scripts/compare_models.py`, and `ml/models/elephant_v1/MODEL_CARD.md` (with `[PENDING]` placeholders; no fabricated metrics).
+  - Local GPU training was NOT run on Mac; Colab GPU execution remains pending user run.
