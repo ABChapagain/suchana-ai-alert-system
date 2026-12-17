@@ -161,3 +161,24 @@ Verification:
 - Raw extraction checks cover path traversal, conflicting repeated ZIP entries, immutable existing files, source identity from metadata, source class preservation, decoded pixel duplicates, transformed-image hash candidates, polygon findings and unassigned final splits.
 
 No model training, baseline evaluation, accuracy metrics, final merge, annotation edits or remote push. Stop point: inspection and proposed curation/split strategy delivered for review.
+
+## Data curation, validation fix, and WCS test-set investigation — 2026-12-17
+
+- **Roboflow curation (`ml/data/processed/elephant_v1/`, `seed=42`, target 15% val):**
+  - Curated `3,713` images (`3,154` train, `559` val, `0` quarantined) across `2,268` image groups (`216` cross-source related groups, `6` visually confirmed cross-source duplicate groups, `0` groups crossing train/val boundaries; `36,692` low-confidence perceptual-hash pairs retained for reporting rather than forced into groups).
+  - Annotations (`5,037` rows): `4,934` valid, `65` polygon rows deterministically converted to enclosing YOLO boxes (primary source), `38` tiny boundary overruns (`<=0.0001` norm and `<=0.1` px: `36` species, `2` night) corrected, `0` quarantined, `0` unresolved.
+  - Species (`processed_manifest.csv`): `151` `asian_elephant` (`128` train / `23` val), `197` `african_elephant` (`168` train / `29` val), `2,807` `unknown` (`2,415` train / `392` val), `558` `none` negatives (`443` train / `115` val). Night source: `85` images (`69` train / `16` val); per-image day/night/IR and site/camera metadata are unavailable for Roboflow and are not fabricated.
+  - Frozen manifests (`train_manifest.csv`, `val_manifest.csv`, `processed_manifest.csv`, `image_groups.csv`) recorded with SHA256 hashes in `ml/results/curation_split_summary.json`.
+- **Processed dataset validation fix (`ml/scripts/validate_dataset.py`):**
+  - Previous failures on `elephant_v1` were caused by: (1) hardcoded 3-split requirement (`test: no images`) when `elephant_v1` is intentionally train/val-only; (2) `annotation_status` checking only `"reviewed"` and rejecting `"curated"`; and (3) `source-group fallback` ignoring `group_id` when `source_group` is `unknown`.
+  - Added `--allow-missing-test` (which validates `train`/`val` and reports `test` as pending without suppressing errors), accepted `annotation_status in {"reviewed", "curated"}`, and enforced cross-split isolation on `group_id`. Added regression tests in `ml/tests/test_curation.py`.
+  - Re-ran `validate_dataset.py ml/data/processed/elephant_v1 --allow-missing-test --files-only` and `--manifest ml/data/manifests/processed_manifest.csv`: both exited **0** with **0 issues** (pending external test split reported separately).
+- **WCS Camera Traps metadata investigation (`ml/results/WCS_TESTSET_PLAN.md`):**
+  - Inspected official LILA BC metadata (`1,369,991` image records, **0 images downloaded**). Found `elephas maximus` (ID `149`: `325` labelled, `193` boxed across `117` seq / `71` loc, `idn`; `21` boxed in official `test`) and `loxodonta africana` (ID `90`: `13,394` labelled, `4,744` boxed across `1,245` seq / `292` loc, `ken`/`tza`; `302` boxed in official `test`), plus `34,844` `empty` and `2,584` confusable bovid (`bos taurus`, `syncerus caffer`) official `test` candidates.
+  - Proposed external test subset (~200–250 boxed positives + ~300–400 official `test` negatives; ~75–260 MB) kept strictly out of training. WCS metadata lacks day/night/IR attributes and continuous monitoring duration, so hourly/daily false-alarm rates cannot be claimed from WCS still/burst frames.
+- **Evaluation protocol (`ml/EVALUATION_PROTOCOL.md`) & `ml/DATA_PLAN.md`:**
+  - Documented frame-level detection metrics (precision, recall, mAP@0.5, mAP@0.5:0.95, negative FPR) separately from sequence/video event metrics (event recall, false alarms per monitoring hour/day, alert latency) and fair COCO-baseline vs custom-model comparison rules.
+- **Verification:**
+  - `backend/.venv/bin/ruff check .`: **All checks passed**.
+  - `backend/.venv/bin/pytest -q`: **134 passed**, 2 existing dependency deprecation warnings; no skips.
+  - No baseline evaluation, custom YOLO training, WCS image downloads, or remote pushes performed.

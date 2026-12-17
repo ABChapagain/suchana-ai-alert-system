@@ -44,10 +44,11 @@ Every evaluation run must report exact denominators (image count, ground-truth b
 
 ## 4. Event-level and operational metrics
 
-Frame-level mAP alone does not measure alert reliability in deployment:
+Object-detection metrics above can be measured from annotated independent still images. Event-level and operational metrics require actual sequence or video evidence:
 
 - **Event recall:** Fraction of ground-truth elephant visit sequences (events) that trigger at least one confirmed alert under the detector's temporal gate (e.g., 3-of-5 frame confirmation). Requires sequence-grouped footage; cannot be measured on unrelated still photographs.
-- **False alerts per monitoring hour:** `false_alert_events / total_monitored_negative_hours`. Requires continuous or time-stamped negative monitoring sequences with known duration; **cannot be claimed from still-image counts**.
+- **False alerts per monitoring hour / day:** `false_alert_events / total_monitored_negative_hours` (or per 24-hour day). Requires continuous or time-stamped negative monitoring sequences with known monitoring duration; **cannot be claimed from still-image counts**, and artificial timestamps must **never** be assigned to unrelated still images to invent monitoring durations.
+- **Alert latency (where measurable):** Elapsed time from first visible elephant frame in a ground-truth event sequence to confirmed alert emission / backend persistence. Measurable only on timestamped video/sequence runs.
 
 ## 5. Baseline-to-custom comparison rules
 
