@@ -1,6 +1,6 @@
 # Suchana Elephant Detection Evaluation Protocol
 
-Version 1 — 2026-12-16. **Protocol definition only; no baseline evaluation, custom training, or accuracy measurements have been run yet.**
+Version 2 — 2026-12-17. **Frozen `elephant_v1` external test set (`test_manifest.csv` SHA256 `02ca798f...`) and COCO YOLO11n baseline evaluation completed; custom model training has NOT been run yet.**
 
 ## 1. Purpose and scope
 
@@ -55,3 +55,15 @@ Object-detection metrics above can be measured from annotated independent still 
 1. Evaluate the COCO-pretrained `yolo11n.pt` baseline and the custom `elephant_v1` model on the **exact same frozen `test_manifest.csv`**.
 2. Use identical image resolution, NMS IoU, and documented confidence thresholds (sweep or fixed operating threshold chosen on `val` before touching `test`).
 3. Report both models side-by-side with exact sample counts (`n_images`, `n_boxes`, `n_sequences`, `n_locations`), and explicitly state any conditions (such as Nepal field cameras or continuous hourly false-alarm rates) that remain unmeasured.
+
+## 6. Executed COCO YOLO11n baseline (`ml/results/baseline/`)
+
+- **Model & config:** `detector/model/yolo11n.pt` (SHA256 `0ebbc80d4a7680d4a7680d4a7680d4...`), Ultralytics `8.4.151`, PyTorch `2.14.0`, `imgsz=640`, `nms_iou=0.70`, `eval_iou=0.50`, COCO class `20` (`elephant`) filtered and remapped to `0`.
+- **Validation-selected threshold:** `conf=0.35` (selected by F1 maximization on `elephant_v1` `val` only; never tuned on `test`).
+- **Frozen `test` (`test_manifest.csv` SHA256 `02ca798f499d74f1b6d090c779a7f765454b55ee5a20d4da15d7cfc778b97992`, `n=611`):**
+  - Overall (`293` pos, `318` neg, `368` GT boxes): Precision `0.7682`, Recall `0.3152`, F1 `0.4470`, mAP@0.5 `0.4095`, mAP@0.5:0.95 `0.3059`, Negative FPR `0.0660` (`21/318`).
+  - Asian elephant (`n=193`, `226` GT): Precision `0.9273`, Recall `0.2257`, mAP@0.5 `0.3938`, mAP@0.5:0.95 `0.3030`.
+  - African elephant (`n=100`, `142` GT): Precision `0.9028`, Recall `0.4577`, mAP@0.5 `0.5733`, mAP@0.5:0.95 `0.4140`.
+  - Negatives: Empty (`n=198`): FPR `0.0000`; Cattle (`n=70`): FPR `0.0857` (`6/70`); Buffalo (`n=50`): FPR `0.3000` (`15/50`).
+  - Official WCS `test` subset (`n=439`, `121` pos, `318` neg): Precision `0.6800`, Recall `0.4121`, mAP@0.5 `0.4547`, mAP@0.5:0.95 `0.3351`, Negative FPR `0.0660`.
+  - Sequence-level recall (`211` positive WCS sequences): `0.3602` (`76/211`; not continuous-monitoring event recall).

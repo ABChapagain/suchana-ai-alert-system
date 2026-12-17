@@ -1,6 +1,6 @@
 # WCS Camera Traps External Test-Set Investigation & Plan
 
-Date: 2026-12-17. **Metadata-only investigation; 0 WCS images downloaded.**
+Date: 2026-12-17. **Selected subset downloaded and verified (`611` images, `272.55 MB`); expanded Suchana external test set (`611` images) is kept distinct from the official WCS `test`-split subset (`439` images).**
 
 ## 1. Official source and licensing
 
@@ -72,3 +72,12 @@ Category mappings between `wcs_camera_traps.json` and `wcs_20220205_bboxes_with_
   1. Download only the selected `file_name` paths from `ml/results/wcs_elephant_candidates.csv` and selected `test` negatives into `ml/data/external/wcs_test/`.
   2. Verify zero SHA256 and perceptual-hash overlap with `ml/data/manifests/processed_manifest.csv` (`elephant_v1`).
   3. Freeze `ml/data/manifests/test_manifest.csv` with SHA256 checksums before running COCO baseline or custom evaluation.
+
+## 4. Executed download & verification results (`ml/scripts/prepare_wcs_testset.py`, `seed=42`)
+
+- **Selected:** `618` images (`193` `elephas maximus`, `100` `loxodonta africana`, `200` `empty`, `75` `bos taurus`, `50` `syncerus caffer`).
+- **Downloaded & decoded:** `611` images (`285,794,545` bytes = `272.55 MB`); `7` failed HTTP fetches (`5` cattle, `2` empty).
+- **Annotation QC & cross-dataset leakage:** `0` QC exclusions; `0` exact SHA256, `0` pixel SHA256, and `0` perceptual-hash (`dhash<=6 and ahash<=6`) matches against all `3,713` Roboflow `train`/`val` images.
+- **Final frozen `test` split (`test_manifest.csv` SHA256 `02ca798f499d74f1b6d090c779a7f765454b55ee5a20d4da15d7cfc778b97992`):**
+  - Expanded Suchana external test set: `611` images (`193` Asian elephant, `100` African elephant, `198` empty, `70` cattle, `50` buffalo) across `153` WCS locations and `509` sequences.
+  - Official WCS `test`-split subset within it: `439` images (`21` Asian, `100` African, `198` empty, `70` cattle, `50` buffalo); remaining `172` Asian elephant images come from WCS `train` (`143`), `unknown` (`20`), and `val` (`9`) because **no WCS images are used in Suchana custom training**.

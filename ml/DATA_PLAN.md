@@ -1,7 +1,7 @@
 # Suchana elephant data plan
 
-Version 3 — 2026-12-16. **Curated `elephant_v1` training/validation pool built from the three Roboflow sources; WCS metadata investigated for external testing (no WCS images downloaded yet).**
-The originals remain untouched in `ml/incoming/` and `ml/data/raw/roboflow/`. No custom weights or measured performance exist.
+Version 4 — 2026-12-17. **Finalized `elephant_v1` dataset (`3,154` train / `559` val / `611` test) and completed COCO YOLO11n baseline evaluation; custom YOLO11n training has NOT been run yet.**
+The originals remain untouched in `ml/incoming/`, `ml/data/raw/roboflow/`, and `ml/data/raw/wcs/`. No custom weights exist yet.
 
 ## Goal
 
@@ -98,6 +98,16 @@ Before training, publish actual summary counts, exclusions, permission status, s
 
 Phase 4 will define precision, recall, mAP50, mAP50–95, event recall and false alerts per monitoring hour, plus day/night/IR/occlusion subsets. Choose measurable acceptance targets before test evaluation and report denominators and uncertainty. Until those measurements exist, avoid “very accurate.”
 
-Current status and blockers:
-- `ml/data/processed/elephant_v1/` is curated as a training/validation pool (3,154 train, 559 val across 2,268 image groups, `seed=42`, 0 groups crossing train/val). Raw Roboflow splits were not trusted; the species dataset overlaps the primary source; site/camera metadata are unavailable for Roboflow and are not fabricated.
-- **Remaining blockers before baseline evaluation and training:** (1) download and freeze the approved WCS external test subset (`ml/data/manifests/test_manifest.csv`) so an independent test set exists; (2) continuous monitoring footage/durations are unavailable, so event recall and hourly false-alarm metrics cannot be claimed from still-image counts. No training, baseline evaluation, weights, or accuracy metrics exist yet.
+Current status and disclosures:
+- **`elephant_v1` finalized (`4,324` images total, `validate_dataset.py` 3-split validation: `0` issues):**
+  - `train`: `3,154` Roboflow images (`2,789` primary, `296` species, `69` night; `506` empty-label negatives).
+  - `val`: `559` Roboflow images (`491` primary, `52` species, `16` night; `52` empty-label negatives).
+  - `test`: `611` independent WCS Camera Traps images (`193` Asian elephant, `100` African elephant, `198` empty, `70` cattle, `50` buffalo; `153` locations, `509` sequences; `0` overlap with Roboflow).
+  - Roboflow grouping (`seed=42`) uses `dHash<=6`, `aHash<=6`, and `RGB MAE<=12/255` (`2,016` groups, `0` cross-split groups, `50` low-similarity uncertain pairs crossing `train`/`val`). Note: visual QC of the `558` Roboflow empty-label negatives showed mostly indoor/human/non-wildlife background images rather than verified camera-trap forest negatives.
+- **Explicit disclosures and remaining limitations:**
+  - No Nepal-specific camera-trap images have been obtained.
+  - WCS Asian-elephant images (`elephas maximus`, `193`) are from Indonesia (`idn`), not Nepal.
+  - Roboflow site/camera/event metadata are unavailable and not fabricated; site-level leakage cannot be ruled out for unknown Roboflow provenance.
+  - Per-image day/night/IR attributes are unavailable; IR performance has not been established.
+  - Continuous monitoring durations are unavailable; event recall, alert latency, and false alarms per monitoring hour/day remain pending recorded video.
+  - **The custom YOLO11n model has not yet been trained.**

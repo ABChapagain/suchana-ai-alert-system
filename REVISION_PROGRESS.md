@@ -182,3 +182,19 @@ No model training, baseline evaluation, accuracy metrics, final merge, annotatio
   - `backend/.venv/bin/ruff check .`: **All checks passed**.
   - `backend/.venv/bin/pytest -q`: **134 passed**, 2 existing dependency deprecation warnings; no skips.
   - No baseline evaluation, custom YOLO training, WCS image downloads, or remote pushes performed.
+
+## Phase 4–5 — Final `elephant_v1` dataset, WCS download, and COCO YOLO11n baseline — 2026-12-17
+
+- **Batch A (Roboflow QC & rebuild, `ml/scripts/curate_dataset.py`):**
+  - Verified largest group (`984` images) is `frame4338_to5791_broadcast_sequence` (all in `train`).
+  - Stronger RGB check on `189` cross-split uncertain pairs found video-clip near-duplicates; relaxed grouping to `dHash<=6`, `aHash<=6`, `RGB MAE<=12/255` (`2,016` groups, `0` cross-split groups, `50` low-similarity uncertain pairs crossing `train`/`val`).
+  - Visual QC of the `558` Roboflow empty-label negatives (`506` train, `52` val) showed mostly indoor/human/non-wildlife background images rather than verified wildlife negatives.
+- **Batch B (WCS download & QC, `ml/scripts/prepare_wcs_testset.py`):**
+  - Selected `618` WCS images (`193` Asian, `100` African, `200` empty, `75` cattle, `50` buffalo; `seed=42`, `CDLA-Permissive`). Downloaded/decoded `611` (`272.55 MB`; `7` failed HTTP fetches), `0` QC exclusions, `0` exact/pixel/perceptual-hash overlap with Roboflow `train`/`val`.
+- **Batch C (Final dataset & 3-split validation, `ml/scripts/build_final_dataset.py`):**
+  - Built `ml/data/processed/elephant_v1/` (`3,154` train / `559` val / `611` test = `4,324` total) with frozen manifests (`test_manifest.csv` SHA256 `02ca798f499d74f1b6d090c779a7f765454b55ee5a20d4da15d7cfc778b97992`, `processed_manifest.csv` SHA256 `fd7e783402e6314786d0f17cbf2a25fa73f3f7fbb658917661b8b821b08a9657`).
+  - `validate_dataset.py ml/data/processed/elephant_v1 --manifest ml/data/manifests/processed_manifest.csv` (all 3 splits, no `--allow-missing-test`): **0 issues**.
+- **Batch D (COCO YOLO11n baseline, `ml/scripts/evaluate_baseline.py`):**
+  - Evaluated `detector/model/yolo11n.pt` (COCO class `20` `elephant` -> `0`) at `val`-selected `conf=0.35`, `imgsz=640` on frozen `test` (`n=611`): Precision `0.7682`, Recall `0.3152`, mAP@0.5 `0.4095`, mAP@0.5:0.95 `0.3059`, Negative FPR `0.0660` (`21/318`).
+  - Subgroups: Asian (`n=193`) Recall `0.2257`, mAP@0.5 `0.3938`; African (`n=100`) Recall `0.4577`, mAP@0.5 `0.5733`; Empty (`n=198`) FPR `0.0000`; Cattle (`n=70`) FPR `0.0857`; Buffalo (`n=50`) FPR `0.3000`; Official WCS `test` subset (`n=439`) mAP@0.5 `0.4547`; WCS sequence-level recall `0.3602` (`76/211`).
+- **Disclosures:** No Nepal camera-trap images obtained; WCS Asian elephants are from Indonesia; Roboflow site/event/day/night/IR metadata unavailable; continuous-monitoring hourly/daily false-alarm rates pending video; custom YOLO11n training NOT run yet.
