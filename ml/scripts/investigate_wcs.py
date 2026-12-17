@@ -53,10 +53,6 @@ def batches(iterable, size=5000):
 
 def main():
     db_path = FOLDER / "metadata.sqlite"
-    if db_path.exists():
-        raise SystemExit(
-            "Metadata database exists; keep it as evidence; use a new cache directory to rebuild."
-        )
     archives = {
         "wcs_camera_traps": FOLDER / "wcs_camera_traps.json.zip",
         "wcs_20220205_bboxes_with_classes": FOLDER / "wcs_20220205_bboxes_with_classes.zip",
@@ -68,7 +64,9 @@ def main():
         if derived.exists():
             paths[stem] = derived
             nan_audit = ML_DIR / "results/wcs_metadata_nan_audit.json"
-            nan[stem] = json.loads(nan_audit.read_text()).get(derived.name) if nan_audit.exists() else None
+            nan[stem] = (
+                json.loads(nan_audit.read_text()).get(derived.name) if nan_audit.exists() else None
+            )
         else:
             paths[stem], nan[stem] = sanitized_metadata(archive)
     base = paths["wcs_camera_traps"]
@@ -85,53 +83,62 @@ def main():
             for loc in locations:
                 by_location[str(loc)] = split
     db = sqlite3.connect(db_path)
-    db.executescript("""
-    CREATE TABLE images(id TEXT PRIMARY KEY, file TEXT, seq TEXT, location TEXT, country TEXT, corrupt INT, split TEXT, width INT, height INT);
-    CREATE TABLE annotations(image_id TEXT, category TEXT);
-    CREATE TABLE boxes(image_id TEXT, category TEXT, sequence_level INT, valid_box INT);
-    """)
+    existing_tables = {
+        r[0] for r in db.execute("SELECT name FROM sqlite_master WHERE type='table'")
+    }
+    if not {"images", "annotations", "boxes"}.issubset(existing_tables):
+        db.executescript("""
+        CREATE TABLE images(id TEXT PRIMARY KEY, file TEXT, seq TEXT, location TEXT, country TEXT, corrupt INT, split TEXT, width INT, height INT);
+        CREATE TABLE annotations(image_id TEXT, category TEXT);
+        CREATE TABLE boxes(image_id TEXT, category TEXT, sequence_level INT, valid_box INT);
+        """)
 
-    def images():
-        for r in items(base, "images"):
-            loc = str(r.get("location", "unknown"))
-            yield (
-                r["id"],
-                r["file_name"],
-                r.get("seq_id", "unknown"),
-                loc,
-                r.get("country_code", "unknown"),
-                int(bool(r.get("corrupt", False))),
-                by_location.get(loc, "unknown"),
-                r.get("width"),
-                r.get("height"),
-            )
+        def images():
+            for r in items(base, "images"):
+                loc = str(r.get("location", "unknown"))
+                yield (
+                    r["id"],
+                    r["file_name"],
+                    r.get("seq_id", "unknown"),
+                    loc,
+                    r.get("country_code", "unknown"),
+                    int(bool(r.get("corrupt", False))),
+                    by_location.get(loc, "unknown"),
+                    r.get("width"),
+                    r.get("height"),
+                )
 
-    print("Indexing WCS image metadata", flush=True)
-    for batch in batches(images()):
-        db.executemany("INSERT INTO images VALUES (?,?,?,?,?,?,?,?,?)", batch)
-    print("Indexing source class labels", flush=True)
-    for batch in batches(
-        (a["image_id"], categories.get(int(a["category_id"]), "unknown"))
-        for a in items(base, "annotations")
-    ):
-        db.executemany("INSERT INTO annotations VALUES (?,?)", batch)
-    print("Indexing bounding-box metadata", flush=True)
+        print("Indexing WCS image metadata", flush=True)
+        for batch in batches(images()):
+            db.executemany("INSERT INTO images VALUES (?,?,?,?,?,?,?,?,?)", batch)
+        print("Indexing source class labels", flush=True)
+        for batch in batches(
+            (a["image_id"], categories.get(int(a["category_id"]), "unknown"))
+            for a in items(base, "annotations")
+        ):
+            db.executemany("INSERT INTO annotations VALUES (?,?)", batch)
+        print("Indexing bounding-box metadata", flush=True)
 
-    def boxes():
-        for a in items(box, "annotations"):
-            b = a.get("bbox")
-            valid = isinstance(b, list) and len(b) == 4 and b[2] > 0 and b[3] > 0 and min(b) >= 0
-            yield (
-                a["image_id"],
-                box_categories.get(int(a["category_id"]), "unknown"),
-                int(bool(a.get("sequence_level_annotation", False))),
-                int(valid),
-            )
+        def boxes():
+            for a in items(box, "annotations"):
+                b = a.get("bbox")
+                valid = isinstance(b, list) and len(b) == 4 and b[2] > 0 and b[3] > 0 and min(b) >= 0
+                yield (
+                    a["image_id"],
+                    box_categories.get(int(a["category_id"]), "unknown"),
+                    int(bool(a.get("sequence_level_annotation", False))),
+                    int(valid),
+                )
 
-    for batch in batches(boxes()):
-        db.executemany("INSERT INTO boxes VALUES (?,?,?,?)", batch)
+        for batch in batches(boxes()):
+            db.executemany("INSERT INTO boxes VALUES (?,?,?,?)", batch)
     db.executescript(
-        "CREATE INDEX ann_image ON annotations(image_id); CREATE INDEX ann_cat ON annotations(category); CREATE INDEX box_image ON boxes(image_id); CREATE INDEX box_cat ON boxes(category);"
+        "CREATE INDEX IF NOT EXISTS ann_image ON annotations(image_id);"
+        "CREATE INDEX IF NOT EXISTS ann_cat ON annotations(category);"
+        "CREATE INDEX IF NOT EXISTS ann_cat_img ON annotations(category, image_id);"
+        "CREATE INDEX IF NOT EXISTS box_image ON boxes(image_id);"
+        "CREATE INDEX IF NOT EXISTS box_cat ON boxes(category);"
+        "CREATE INDEX IF NOT EXISTS box_img_cat ON boxes(image_id, category);"
     )
     db.commit()
 
