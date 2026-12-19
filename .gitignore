@@ -44,3 +44,7 @@ ml/data/processed/**
 ml/data/external/
 ml/exports/
 ml/models/**/*.zip
+
+# Local dataset review environment and human work
+ml/tools/dataset_reviewer/.venv/
+ml/data/review/human_review/
