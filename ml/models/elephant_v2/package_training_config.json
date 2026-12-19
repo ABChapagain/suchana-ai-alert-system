@@ -1,0 +1,26 @@
+{
+  "dataset_version": "elephant_v2",
+  "revision": "r1",
+  "train_manifest_sha256": "0d0807002b566e8b855ab2906ba5ed2ac560c31dfb512a17ae50cf6e83084ab8",
+  "val_manifest_sha256": "f0ff910c43ac7a0cb44523acabf2cef1e55dbe34473cd57f512960681c927243",
+  "initial_weights_sha256": "0ebbc80d4a7680d14987a577cd21342b65ecfd94632bd9a8da63ae6417644ee1",
+  "train_params": {
+    "epochs": 100,
+    "patience": 20,
+    "imgsz": 640,
+    "batch": 16,
+    "optimizer": "auto",
+    "cos_lr": true,
+    "hsv_v": 0.4,
+    "fliplr": 0.5,
+    "flipud": 0.0,
+    "mosaic": 0.8,
+    "close_mosaic": 10,
+    "seed": 42,
+    "deterministic": true,
+    "amp": true,
+    "save": true,
+    "save_period": 5,
+    "workers": 2
+  }
+}

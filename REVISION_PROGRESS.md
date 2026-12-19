@@ -289,3 +289,10 @@ No model training, baseline evaluation, accuracy metrics, final merge, annotatio
 - Updated guide, model card and protocol. Weight academic-use licensing reference verified against https://www.ultralytics.com/license; AGPL conditions apply, not unrestricted redistribution. No license purchase or publication.
 - Tests: full `backend/.venv/bin/python -m pytest -q`:151 passed,2 dependency warnings. Relevant ML suite:120 passed. `backend/.venv/bin/ruff check .`:passed.32-cell notebook JSON/code AST checks passed; v1 paths absent from code. `git diff --check`:passed. Full r1 dataset validator:0 issues. Training package CRC/content/manifests/model checks passed.
 - Training preparation locally verified; partial visual review remains a disclosed limitation. Actual dependency installation/GPU training must be verified by user in Colab. No training, final holdout evaluation, application integration or push performed.
+
+## V2 returned Colab training evidence — 2026-12-19
+
+- Safely extracted37 archive entries after CRC/path/symlink checks; no existing artifact overwritten. Both best/last SHA256s match archived validation metadata. Training package SHA256 and train/val manifest hashes match frozen r1; actual args.yaml matches all requested hyperparameters. Initial COCO weights hash verified.
+-88 completed epochs; best epoch68 by recorded mAP50–95 and checkpoint train_metrics. Best-epoch CSV: precision0.81243, recall0.74189, AP50=0.808, AP50–95=0.44988. Separate archived post-training validation: precision0.8056811661423147, recall0.747395034281878, AP50=0.8076559863281265, AP50–95=0.45064756663496874.
+-CSV final elapsed time5246.39s; validation duration field null. User-reported wall time5287.07s retained explicitly as reported, not independently verified. Tesla T4, Python3.13.18, Torch2.14.1+cu130, Ultralytics8.4.151 recorded.
+- Evaluation underway on unchanged611 historical and390 fresh holdouts with frozen697 common validation. Before-evaluation3408 file hashes captured; image/pixel hashes, all12 protected manifest hashes and all4058 r1 label checksums verified. No retraining or production integration.

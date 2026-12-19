@@ -1,0 +1,12 @@
+{
+  "split": "val",
+  "completed_epochs": 88,
+  "training_duration_seconds": null,
+  "gpu": "Tesla T4",
+  "precision": 0.8056811661423147,
+  "recall": 0.747395034281878,
+  "mAP50": 0.8076559863281265,
+  "mAP50_95": 0.45064756663496874,
+  "best_pt_sha256": "f9552c116c5cd7a3b92bf12362afa5d8518cefe85027d3d92f91bac2a7a5ab1d",
+  "last_pt_sha256": "74ff4c85f62504bb2729b74db446c74a05fa946d249a69219b1efc26d33f8e2a"
+}
