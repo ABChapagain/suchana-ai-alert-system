@@ -241,3 +241,12 @@ No model training, baseline evaluation, accuracy metrics, final merge, annotatio
   - `validate_dataset.py ml/data/processed/elephant_v2 --manifest ml/data/manifests/v2_processed_manifest.csv`: **0 issues**.
   - Zero WCS location/sequence overlap across `v1` test, `v2` train, `v2` val, and `v2` test.
   - Proposed `v2` training config: start from COCO `yolo11n.pt` (`0ebbc80d...`) with identical hyperparameters (`epochs=100`, `patience=20`, `imgsz=640`, `batch=16`, `seed=42`, `cos_lr=True`). No `v2` training run executed yet.
+
+## Codex recovery audit — 2026-12-19 (partial; training readiness blocked)
+
+- HEAD verified as `06917d5`; preceding handover commits present. Inherited exporter modifications and untracked Asian review/QC artifacts preserved. No relevant running Python preparation/export process found.
+- Existing v2 ZIP CRC verified with `ZipFile.testzip()` (no failures); actual size 582741532 bytes; SHA256 `f92c4b994ef0160b3c33239c4d0c379db57a770282b677c51c23d058d6daa272`. This verifies archive integrity, not full package/manifest consistency or licensing.
+- All 15 Asian review images decoded using Pillow and matched source_metadata.csv SHA256 values. Existing summary reports 6 locations / 6 sequences, no download failures. Annotation and independent overlap verification remain pending. Existing annotation README incorrectly says 16 images / 7 locations.
+- QC has 27 candidates: 1 Roboflow/holdout, 9 WCS train-val/historical test, 8 holdout/historical test, 9 WCS train-val/holdout. Resolution evidence not established; training integrity remains blocked pending review.
+- Corrected QC generator so list position does not confer visual-review status. Existing generated CSV is inherited evidence and has not been regenerated; its 64 sampled-review flags are unverified.
+- Recovery/Asian review/leakage investigation: partially completed. Systematic visual QC and freeze: blocked pending candidate adjudication. ZIP: exists, CRC/checksum verified, full audit pending. V2 notebook/evaluation preparation: not completed by Codex. No training, evaluation, integration, downloads or pushes performed.
