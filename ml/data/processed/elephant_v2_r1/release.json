@@ -1,0 +1,17 @@
+{
+  "version": "elephant_v2_r1",
+  "status": "frozen_for_training",
+  "counts": {
+    "train": 2971,
+    "val": 697,
+    "test": 390
+  },
+  "manifest_sha256": {
+    "v2_r1_train_manifest.csv": "0d0807002b566e8b855ab2906ba5ed2ac560c31dfb512a17ae50cf6e83084ab8",
+    "v2_r1_val_manifest.csv": "f0ff910c43ac7a0cb44523acabf2cef1e55dbe34473cd57f512960681c927243",
+    "v2_r1_test_manifest.csv": "1655dd533f64d915bfb2c31afb93171ee2c0770859cb67f49043779f6a00735d",
+    "v2_r1_processed_manifest.csv": "b2b47f1ee90b116974d26e250f8ce0ea772c671fbd18ac4b455a4294c2117856"
+  },
+  "human_review_sha256": "f17cbdadd00e809d979c347eb747461088040000fb51356f0c1fbc1b4a2f4f4f",
+  "limitation": "Partial nonrepresentative human WCS review accepted; see results/v2_r1/REVIEW_AND_FREEZE.md"
+}

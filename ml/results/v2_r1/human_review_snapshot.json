@@ -1,0 +1,547 @@
+{
+  "pairs:P03": {
+    "decision": "Different unrelated images",
+    "notes": "",
+    "reviewer": "local human",
+    "saved_at": "2026-12-19T05:31:52.842432+00:00"
+  },
+  "pairs:P04": {
+    "decision": "Same photograph or duplicate",
+    "notes": "",
+    "reviewer": "local human",
+    "saved_at": "2026-12-19T05:32:52.233835+00:00"
+  },
+  "pairs:P05": {
+    "decision": "Same photograph or duplicate",
+    "notes": "",
+    "reviewer": "local human",
+    "saved_at": "2026-12-19T05:33:06.521000+00:00"
+  },
+  "pairs:P06": {
+    "decision": "Same photograph or duplicate",
+    "notes": "",
+    "reviewer": "local human",
+    "saved_at": "2026-12-19T05:33:13.891021+00:00"
+  },
+  "pairs:P08": {
+    "decision": "Same photograph or duplicate",
+    "notes": "",
+    "reviewer": "local human",
+    "saved_at": "2026-12-19T05:33:16.238253+00:00"
+  },
+  "pairs:P09": {
+    "decision": "Same photograph or duplicate",
+    "notes": "",
+    "reviewer": "local human",
+    "saved_at": "2026-12-19T05:33:35.869287+00:00"
+  },
+  "pairs:P14": {
+    "decision": "Different unrelated images",
+    "notes": "",
+    "reviewer": "local human",
+    "saved_at": "2026-12-19T05:33:49.000672+00:00"
+  },
+  "pairs:P15": {
+    "decision": "Different unrelated images",
+    "notes": "",
+    "reviewer": "local human",
+    "saved_at": "2026-12-19T05:33:52.239101+00:00"
+  },
+  "pairs:P17": {
+    "decision": "Different unrelated images",
+    "notes": "",
+    "reviewer": "local human",
+    "saved_at": "2026-12-19T05:34:01.026116+00:00"
+  },
+  "pairs:P19": {
+    "decision": "Different unrelated images",
+    "notes": "",
+    "reviewer": "local human",
+    "saved_at": "2026-12-19T05:34:23.066663+00:00"
+  },
+  "pairs:P20": {
+    "decision": "Related frames or derivatives",
+    "notes": "",
+    "reviewer": "local human",
+    "saved_at": "2026-12-19T05:34:27.860102+00:00"
+  },
+  "pairs:P21": {
+    "decision": "Related frames or derivatives",
+    "notes": "",
+    "reviewer": "local human",
+    "saved_at": "2026-12-19T05:34:30.977266+00:00"
+  },
+  "pairs:P22": {
+    "decision": "Related frames or derivatives",
+    "notes": "",
+    "reviewer": "local human",
+    "saved_at": "2026-12-19T05:34:35.709926+00:00"
+  },
+  "pairs:P23": {
+    "decision": "Related frames or derivatives",
+    "notes": "",
+    "reviewer": "local human",
+    "saved_at": "2026-12-19T05:34:47.763218+00:00"
+  },
+  "pairs:P25": {
+    "decision": "Related frames or derivatives",
+    "notes": "",
+    "reviewer": "local human",
+    "saved_at": "2026-12-19T05:34:50.298499+00:00"
+  },
+  "pairs:P26": {
+    "decision": "Related frames or derivatives",
+    "notes": "",
+    "reviewer": "local human",
+    "saved_at": "2026-12-19T05:34:52.697535+00:00"
+  },
+  "pairs:P27": {
+    "decision": "Related frames or derivatives",
+    "notes": "",
+    "reviewer": "local human",
+    "saved_at": "2026-12-19T05:34:58.466828+00:00"
+  },
+  "pairs:EX01": {
+    "decision": "Different unrelated images",
+    "notes": "",
+    "reviewer": "local human",
+    "saved_at": "2026-12-19T05:35:32.376225+00:00"
+  },
+  "pairs:EX02": {
+    "decision": "Same photograph or duplicate",
+    "notes": "",
+    "reviewer": "local human",
+    "saved_at": "2026-12-19T05:35:35.254953+00:00"
+  },
+  "pairs:EX03": {
+    "decision": "Different unrelated images",
+    "notes": "",
+    "reviewer": "local human",
+    "saved_at": "2026-12-19T05:35:42.281871+00:00"
+  },
+  "asian:3e16f198-92d5-11e9-a641-000d3a74c7de": {
+    "decision": "Annotated",
+    "notes": "",
+    "reviewer": "local human",
+    "saved_at": "2026-12-19T05:36:28.422339+00:00",
+    "boxes": [
+      [
+        0.14980372536945813,
+        0.30787645745472586,
+        0.5135692477422003,
+        0.499020094269412
+      ]
+    ]
+  },
+  "asian:3e24fb1e-92d5-11e9-8c6e-000d3a74c7de": {
+    "decision": "Annotated",
+    "notes": "",
+    "reviewer": "local human",
+    "saved_at": "2026-12-19T05:36:40.559709+00:00",
+    "boxes": [
+      [
+        0.40154096177944865,
+        0.010617712726370628,
+        0.5984590382205514,
+        0.9054204911932523
+      ]
+    ]
+  },
+  "asian:3e24fb20-92d5-11e9-8f40-000d3a74c7de": {
+    "decision": "Annotated",
+    "notes": "",
+    "reviewer": "local human",
+    "saved_at": "2026-12-19T05:36:51.800385+00:00",
+    "boxes": [
+      [
+        0.45717941810344825,
+        0.004310344827586207,
+        0.5428205818965517,
+        0.9956896551724138
+      ]
+    ]
+  },
+  "asian:3e2744bb-92d5-11e9-bb82-000d3a74c7de": {
+    "decision": "Ambiguous or unsuitable",
+    "notes": "",
+    "reviewer": "local human",
+    "saved_at": "2026-12-19T05:53:59.879784+00:00",
+    "boxes": []
+  },
+  "asian:3e2744bd-92d5-11e9-9ab9-000d3a74c7de": {
+    "decision": "Ambiguous or unsuitable",
+    "notes": "",
+    "reviewer": "local human",
+    "saved_at": "2026-12-19T05:54:01.439757+00:00",
+    "boxes": []
+  },
+  "asian:3e2744bf-92d5-11e9-ace2-000d3a74c7de": {
+    "decision": "Ambiguous or unsuitable",
+    "notes": "",
+    "reviewer": "local human",
+    "saved_at": "2026-12-19T05:54:02.383540+00:00",
+    "boxes": []
+  },
+  "asian:3e276bf5-92d5-11e9-b51f-000d3a74c7de": {
+    "decision": "Annotated",
+    "notes": "",
+    "reviewer": "local human",
+    "saved_at": "2026-12-19T05:37:18.419034+00:00",
+    "boxes": [
+      [
+        0.3622965630199667,
+        0.3945236913917142,
+        0.6377034369800333,
+        0.6054763086082857
+      ]
+    ]
+  },
+  "asian:3e276bf7-92d5-11e9-b8c0-000d3a74c7de": {
+    "decision": "Ambiguous or unsuitable",
+    "notes": "",
+    "reviewer": "local human",
+    "saved_at": "2026-12-19T05:54:03.352132+00:00",
+    "boxes": []
+  },
+  "asian:3eedf05e-92d5-11e9-b8c8-000d3a74c7de": {
+    "decision": "Annotated",
+    "notes": "",
+    "reviewer": "local human",
+    "saved_at": "2026-12-19T05:37:49.425412+00:00",
+    "boxes": [
+      [
+        0.0006977775459098498,
+        0.0006946167204167701,
+        0.7239637677378965,
+        0.9703299429421979
+      ]
+    ]
+  },
+  "asian:3f03e955-92d5-11e9-b378-000d3a74c7de": {
+    "decision": "Ambiguous or unsuitable",
+    "notes": "",
+    "reviewer": "local human",
+    "saved_at": "2026-12-19T05:54:05.011374+00:00",
+    "boxes": []
+  },
+  "asian:3f03e959-92d5-11e9-b26c-000d3a74c7de": {
+    "decision": "Ambiguous or unsuitable",
+    "notes": "",
+    "reviewer": "local human",
+    "saved_at": "2026-12-19T05:54:06.120447+00:00",
+    "boxes": []
+  },
+  "asian:3f041066-92d5-11e9-9142-000d3a74c7de": {
+    "decision": "Ambiguous or unsuitable",
+    "notes": "",
+    "reviewer": "local human",
+    "saved_at": "2026-12-19T05:54:08.241561+00:00",
+    "boxes": []
+  },
+  "asian:3f4c3d10-92d5-11e9-8a30-000d3a74c7de": {
+    "decision": "Annotated",
+    "notes": "",
+    "reviewer": "local human",
+    "saved_at": "2026-12-19T05:38:37.880383+00:00",
+    "boxes": [
+      [
+        0.006241861979166667,
+        0,
+        0.9884928385416667,
+        0.9793650793650793
+      ]
+    ]
+  },
+  "asian:d41345be-92d4-11e9-b377-000d3a74c7de": {
+    "decision": "Annotated",
+    "notes": "",
+    "reviewer": "local human",
+    "saved_at": "2026-12-19T05:38:50.049699+00:00",
+    "boxes": [
+      [
+        0.659821521422629,
+        0.0011659637806995782,
+        0.34017847857737105,
+        0.9988340362193004
+      ]
+    ]
+  },
+  "asian:d41345c0-92d4-11e9-bba6-000d3a74c7de": {
+    "decision": "Annotated",
+    "notes": "",
+    "reviewer": "local human",
+    "saved_at": "2026-12-19T05:39:01.041688+00:00",
+    "boxes": [
+      [
+        0.48767131505972694,
+        0.0001426445050855867,
+        0.5060726855802048,
+        0.9785475068221284
+      ]
+    ]
+  },
+  "wcs:0c794068-92d5-11e9-9c03-000d3a74c7de": {
+    "decision": "Unsure",
+    "notes": "",
+    "reviewer": "local human",
+    "saved_at": "2026-12-19T05:39:59.714185+00:00"
+  },
+  "wcs:0c79406e-92d5-11e9-bf80-000d3a74c7de": {
+    "decision": "Correct",
+    "notes": "",
+    "reviewer": "local human",
+    "saved_at": "2026-12-19T05:40:04.076343+00:00"
+  },
+  "wcs:0c806c76-92d5-11e9-a185-000d3a74c7de": {
+    "decision": "Correct",
+    "notes": "",
+    "reviewer": "local human",
+    "saved_at": "2026-12-19T05:40:07.468765+00:00"
+  },
+  "wcs:0c8bde44-92d5-11e9-baea-000d3a74c7de": {
+    "decision": "Correct",
+    "notes": "",
+    "reviewer": "local human",
+    "saved_at": "2026-12-19T05:40:10.317531+00:00"
+  },
+  "wcs:0c8ca1a0-92d5-11e9-8794-000d3a74c7de": {
+    "decision": "Correct",
+    "notes": "",
+    "reviewer": "local human",
+    "saved_at": "2026-12-19T05:40:15.434225+00:00"
+  },
+  "wcs:0c8d3d66-92d5-11e9-8467-000d3a74c7de": {
+    "decision": "Ambiguous or unsuitable",
+    "notes": "",
+    "reviewer": "local human",
+    "saved_at": "2026-12-19T05:40:45.080294+00:00"
+  },
+  "wcs:0c8d8b7a-92d5-11e9-8c5d-000d3a74c7de": {
+    "decision": "Correct",
+    "notes": "",
+    "reviewer": "local human",
+    "saved_at": "2026-12-19T05:40:48.829321+00:00"
+  },
+  "wcs:0c8f87b6-92d5-11e9-9e81-000d3a74c7de": {
+    "decision": "Correct",
+    "notes": "",
+    "reviewer": "local human",
+    "saved_at": "2026-12-19T05:40:50.880483+00:00"
+  },
+  "wcs:0c93581c-92d5-11e9-9f77-000d3a74c7de": {
+    "decision": "Correct",
+    "notes": "",
+    "reviewer": "local human",
+    "saved_at": "2026-12-19T05:40:52.913960+00:00"
+  },
+  "wcs:0db0af2a-92d5-11e9-8d49-000d3a74c7de": {
+    "decision": "Correct",
+    "notes": "",
+    "reviewer": "local human",
+    "saved_at": "2026-12-19T05:40:55.632920+00:00"
+  },
+  "wcs:0db12428-92d5-11e9-869d-000d3a74c7de": {
+    "decision": "Correct",
+    "notes": "",
+    "reviewer": "local human",
+    "saved_at": "2026-12-19T05:40:58.864348+00:00"
+  },
+  "wcs:0db4cdbd-92d5-11e9-9b12-000d3a74c7de": {
+    "decision": "Ambiguous or unsuitable",
+    "notes": "",
+    "reviewer": "local human",
+    "saved_at": "2026-12-19T05:41:22.737357+00:00"
+  },
+  "wcs:0db9d69d-92d5-11e9-b2c3-000d3a74c7de": {
+    "decision": "Correct",
+    "notes": "",
+    "reviewer": "local human",
+    "saved_at": "2026-12-19T05:41:25.041597+00:00"
+  },
+  "wcs:0dba24f0-92d5-11e9-8d0c-000d3a74c7de": {
+    "decision": "Correct",
+    "notes": "",
+    "reviewer": "local human",
+    "saved_at": "2026-12-19T05:41:27.397887+00:00"
+  },
+  "wcs:0f0edfa4-92d5-11e9-9b92-000d3a74c7de": {
+    "decision": "Correct",
+    "notes": "",
+    "reviewer": "local human",
+    "saved_at": "2026-12-19T05:41:30.078147+00:00"
+  },
+  "wcs:10f1825b-92d5-11e9-a270-000d3a74c7de": {
+    "decision": "Correct",
+    "notes": "",
+    "reviewer": "local human",
+    "saved_at": "2026-12-19T05:41:33.366723+00:00"
+  },
+  "wcs:10f2935a-92d5-11e9-9c6e-000d3a74c7de": {
+    "decision": "Correct",
+    "notes": "",
+    "reviewer": "local human",
+    "saved_at": "2026-12-19T05:41:35.924534+00:00"
+  },
+  "wcs:10f32f9a-92d5-11e9-8729-000d3a74c7de": {
+    "decision": "Correct",
+    "notes": "",
+    "reviewer": "local human",
+    "saved_at": "2026-12-19T05:41:38.181597+00:00"
+  },
+  "wcs:10f32f9e-92d5-11e9-bcf1-000d3a74c7de": {
+    "decision": "Correct",
+    "notes": "",
+    "reviewer": "local human",
+    "saved_at": "2026-12-19T05:41:40.547148+00:00"
+  },
+  "wcs:110a614d-92d5-11e9-b918-000d3a74c7de": {
+    "decision": "Correct",
+    "notes": "",
+    "reviewer": "local human",
+    "saved_at": "2026-12-19T05:41:42.801462+00:00"
+  },
+  "wcs:110e5904-92d5-11e9-ae74-000d3a74c7de": {
+    "decision": "Correct",
+    "notes": "",
+    "reviewer": "local human",
+    "saved_at": "2026-12-19T05:41:46.016778+00:00"
+  },
+  "wcs:11118d10-92d5-11e9-80e1-000d3a74c7de": {
+    "decision": "Correct",
+    "notes": "",
+    "reviewer": "local human",
+    "saved_at": "2026-12-19T05:41:48.771429+00:00"
+  },
+  "wcs:11149a4a-92d5-11e9-b7cb-000d3a74c7de": {
+    "decision": "Correct",
+    "notes": "",
+    "reviewer": "local human",
+    "saved_at": "2026-12-19T05:41:52.080433+00:00"
+  },
+  "wcs:124d1aa4-92d5-11e9-bc6e-000d3a74c7de": {
+    "decision": "Correct",
+    "notes": "",
+    "reviewer": "local human",
+    "saved_at": "2026-12-19T05:41:54.960256+00:00"
+  },
+  "wcs:124e79d2-92d5-11e9-acca-000d3a74c7de": {
+    "decision": "Correct",
+    "notes": "",
+    "reviewer": "local human",
+    "saved_at": "2026-12-19T05:41:58.508985+00:00"
+  },
+  "wcs:124fb25d-92d5-11e9-84da-000d3a74c7de": {
+    "decision": "Correct",
+    "notes": "",
+    "reviewer": "local human",
+    "saved_at": "2026-12-19T05:42:01.380311+00:00"
+  },
+  "wcs:1251601f-92d5-11e9-adfa-000d3a74c7de": {
+    "decision": "Correct",
+    "notes": "",
+    "reviewer": "local human",
+    "saved_at": "2026-12-19T05:42:03.719893+00:00"
+  },
+  "wcs:1251fc72-92d5-11e9-b2a4-000d3a74c7de": {
+    "decision": "Correct",
+    "notes": "",
+    "reviewer": "local human",
+    "saved_at": "2026-12-19T05:42:06.397464+00:00"
+  },
+  "wcs:1252c008-92d5-11e9-b8f7-000d3a74c7de": {
+    "decision": "Correct",
+    "notes": "",
+    "reviewer": "local human",
+    "saved_at": "2026-12-19T05:42:09.990558+00:00"
+  },
+  "wcs:163bf069-92d5-11e9-b6ea-000d3a74c7de": {
+    "decision": "Ambiguous or unsuitable",
+    "notes": "",
+    "reviewer": "local human",
+    "saved_at": "2026-12-19T05:42:19.313420+00:00"
+  },
+  "wcs:167ddb0d-92d5-11e9-91bc-000d3a74c7de": {
+    "decision": "Correct",
+    "notes": "",
+    "reviewer": "local human",
+    "saved_at": "2026-12-19T05:42:21.194199+00:00"
+  },
+  "wcs:19520533-92d5-11e9-b36a-000d3a74c7de": {
+    "decision": "Correct",
+    "notes": "",
+    "reviewer": "local human",
+    "saved_at": "2026-12-19T05:42:23.167405+00:00"
+  },
+  "wcs:19ed3584-92d5-11e9-aee8-000d3a74c7de": {
+    "decision": "Correct",
+    "notes": "",
+    "reviewer": "local human",
+    "saved_at": "2026-12-19T05:42:27.383049+00:00"
+  },
+  "wcs:1b74beac-92d5-11e9-814d-000d3a74c7de": {
+    "decision": "Correct",
+    "notes": "",
+    "reviewer": "local human",
+    "saved_at": "2026-12-19T05:42:29.830240+00:00"
+  },
+  "wcs:1d2b1f44-92d5-11e9-a47f-000d3a74c7de": {
+    "decision": "Correct",
+    "notes": "",
+    "reviewer": "local human",
+    "saved_at": "2026-12-19T05:42:31.787170+00:00"
+  },
+  "wcs:1d2c57cf-92d5-11e9-8b77-000d3a74c7de": {
+    "decision": "Correct",
+    "notes": "",
+    "reviewer": "local human",
+    "saved_at": "2026-12-19T05:42:33.727839+00:00"
+  },
+  "wcs:1d35cdb1-92d5-11e9-9124-000d3a74c7de": {
+    "decision": "Correct",
+    "notes": "",
+    "reviewer": "local human",
+    "saved_at": "2026-12-19T05:42:43.446902+00:00"
+  },
+  "wcs:1d37a265-92d5-11e9-9ecc-000d3a74c7de": {
+    "decision": "Correct",
+    "notes": "",
+    "reviewer": "local human",
+    "saved_at": "2026-12-19T05:42:45.675071+00:00"
+  },
+  "wcs:1d39ec58-92d5-11e9-9f30-000d3a74c7de": {
+    "decision": "Incorrect bounding box",
+    "notes": "Zebra is marked as an elephant",
+    "reviewer": "local human",
+    "saved_at": "2026-12-19T05:43:24.007879+00:00"
+  },
+  "wcs:1d3a3a7a-92d5-11e9-ac09-000d3a74c7de": {
+    "decision": "Correct",
+    "notes": "",
+    "reviewer": "local human",
+    "saved_at": "2026-12-19T05:43:26.755311+00:00"
+  },
+  "wcs:1d3dbcee-92d5-11e9-8610-000d3a74c7de": {
+    "decision": "Correct",
+    "notes": "",
+    "reviewer": "local human",
+    "saved_at": "2026-12-19T05:43:29.661086+00:00"
+  },
+  "wcs:234180ae-92d5-11e9-a1f2-000d3a74c7de": {
+    "decision": "Correct",
+    "notes": "",
+    "reviewer": "local human",
+    "saved_at": "2026-12-19T05:43:31.372001+00:00"
+  },
+  "wcs:2341ced8-92d5-11e9-9b41-000d3a74c7de": {
+    "decision": "Correct",
+    "notes": "",
+    "reviewer": "local human",
+    "saved_at": "2026-12-19T05:43:33.076860+00:00"
+  },
+  "wcs:2345ed88-92d5-11e9-b515-000d3a74c7de": {
+    "decision": "Correct",
+    "notes": "",
+    "reviewer": "local human",
+    "saved_at": "2026-12-19T05:43:34.837279+00:00"
+  }
+}

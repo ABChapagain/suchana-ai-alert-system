@@ -1,0 +1,12 @@
+{
+  "image_and_pixel_checksums_verified": 4058,
+  "label_checksums_recorded": 4058,
+  "original_manifest_hashes_verified": 8,
+  "historical_git_artifacts_verified": 74,
+  "cross_boundary_exact_pixel_location_sequence_intersections": 0,
+  "asian_vs_existing_holdout_perceptual_candidates": 0,
+  "v1_best_last_match_original_training_archive": true,
+  "package_image_label_entries_byte_verified": 7336,
+  "package_crc_verified": true,
+  "initial_weights_sha256": "0ebbc80d4a7680d14987a577cd21342b65ecfd94632bd9a8da63ae6417644ee1"
+}

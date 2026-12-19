@@ -1,0 +1,1536 @@
+[
+  {
+    "image_id": "0c794068-92d5-11e9-9c03-000d3a74c7de",
+    "split": "test",
+    "wcs_role": "african_elephant",
+    "site": "wcs-loc-1187",
+    "sequence_id": "ken-008-d0004-15",
+    "contains_elephant": "true",
+    "annotation_count": "1",
+    "automated_format_status": "valid_yolo_and_bounds",
+    "visual_review_status": "pending_human_review",
+    "holdout_contact_sheet": "holdout_sheet_01.jpg",
+    "notes": "Inherited sample-review claim not independently substantiated.",
+    "id": "0c794068-92d5-11e9-9c03-000d3a74c7de",
+    "images": [
+      "ml/data/processed/elephant_v2/images/test/0c794068-92d5-11e9-9c03-000d3a74c7de.jpg"
+    ],
+    "boxes": [
+      [
+        0.0020509999999999973,
+        0.5,
+        0.08,
+        0.1666
+      ]
+    ],
+    "category": "Fresh holdout",
+    "human_review": {
+      "decision": "Unsure",
+      "notes": "",
+      "reviewer": "local human",
+      "saved_at": "2026-12-19T05:39:59.714185+00:00"
+    }
+  },
+  {
+    "image_id": "0c79406e-92d5-11e9-bf80-000d3a74c7de",
+    "split": "test",
+    "wcs_role": "african_elephant",
+    "site": "wcs-loc-1187",
+    "sequence_id": "ken-008-d0004-16",
+    "contains_elephant": "true",
+    "annotation_count": "1",
+    "automated_format_status": "valid_yolo_and_bounds",
+    "visual_review_status": "pending_human_review",
+    "holdout_contact_sheet": "holdout_sheet_01.jpg",
+    "notes": "Inherited sample-review claim not independently substantiated.",
+    "id": "0c79406e-92d5-11e9-bf80-000d3a74c7de",
+    "images": [
+      "ml/data/processed/elephant_v2/images/test/0c79406e-92d5-11e9-bf80-000d3a74c7de.jpg"
+    ],
+    "boxes": [
+      [
+        0.2881,
+        0.014019999999999977,
+        0.7118,
+        0.9698
+      ]
+    ],
+    "category": "Fresh holdout",
+    "human_review": {
+      "decision": "Correct",
+      "notes": "",
+      "reviewer": "local human",
+      "saved_at": "2026-12-19T05:40:04.076343+00:00"
+    }
+  },
+  {
+    "image_id": "0c806c76-92d5-11e9-a185-000d3a74c7de",
+    "split": "test",
+    "wcs_role": "african_elephant",
+    "site": "wcs-loc-1187",
+    "sequence_id": "ken-008-d0004-48",
+    "contains_elephant": "true",
+    "annotation_count": "1",
+    "automated_format_status": "valid_yolo_and_bounds",
+    "visual_review_status": "pending_human_review",
+    "holdout_contact_sheet": "holdout_sheet_01.jpg",
+    "notes": "Inherited sample-review claim not independently substantiated.",
+    "id": "0c806c76-92d5-11e9-a185-000d3a74c7de",
+    "images": [
+      "ml/data/processed/elephant_v2/images/test/0c806c76-92d5-11e9-a185-000d3a74c7de.jpg"
+    ],
+    "boxes": [
+      [
+        0.03262999999999999,
+        0.16610000000000003,
+        0.3905,
+        0.7988
+      ]
+    ],
+    "category": "Fresh holdout",
+    "human_review": {
+      "decision": "Correct",
+      "notes": "",
+      "reviewer": "local human",
+      "saved_at": "2026-12-19T05:40:07.468765+00:00"
+    }
+  },
+  {
+    "image_id": "0c8bde44-92d5-11e9-baea-000d3a74c7de",
+    "split": "test",
+    "wcs_role": "african_elephant",
+    "site": "wcs-loc-1189",
+    "sequence_id": "ken-008-d0006-4",
+    "contains_elephant": "true",
+    "annotation_count": "1",
+    "automated_format_status": "valid_yolo_and_bounds",
+    "visual_review_status": "pending_human_review",
+    "holdout_contact_sheet": "holdout_sheet_01.jpg",
+    "notes": "Inherited sample-review claim not independently substantiated.",
+    "id": "0c8bde44-92d5-11e9-baea-000d3a74c7de",
+    "images": [
+      "ml/data/processed/elephant_v2/images/test/0c8bde44-92d5-11e9-baea-000d3a74c7de.jpg"
+    ],
+    "boxes": [
+      [
+        0.21949999999999997,
+        0.01712000000000008,
+        0.7777,
+        0.9692
+      ]
+    ],
+    "category": "Fresh holdout",
+    "human_review": {
+      "decision": "Correct",
+      "notes": "",
+      "reviewer": "local human",
+      "saved_at": "2026-12-19T05:40:10.317531+00:00"
+    }
+  },
+  {
+    "image_id": "0c8ca1a0-92d5-11e9-8794-000d3a74c7de",
+    "split": "test",
+    "wcs_role": "african_elephant",
+    "site": "wcs-loc-1189",
+    "sequence_id": "ken-008-d0006-7",
+    "contains_elephant": "true",
+    "annotation_count": "3",
+    "automated_format_status": "valid_yolo_and_bounds",
+    "visual_review_status": "pending_human_review",
+    "holdout_contact_sheet": "holdout_sheet_01.jpg",
+    "notes": "Inherited sample-review claim not independently substantiated.",
+    "id": "0c8ca1a0-92d5-11e9-8794-000d3a74c7de",
+    "images": [
+      "ml/data/processed/elephant_v2/images/test/0c8ca1a0-92d5-11e9-8794-000d3a74c7de.jpg"
+    ],
+    "boxes": [
+      [
+        0.0,
+        0.01419999999999999,
+        0.6121,
+        0.9684
+      ],
+      [
+        0.44520000000000004,
+        0.2775000000000001,
+        0.1734,
+        0.4622
+      ],
+      [
+        0.6804999999999999,
+        0.34030000000000005,
+        0.3194,
+        0.4134
+      ]
+    ],
+    "category": "Fresh holdout",
+    "human_review": {
+      "decision": "Correct",
+      "notes": "",
+      "reviewer": "local human",
+      "saved_at": "2026-12-19T05:40:15.434225+00:00"
+    }
+  },
+  {
+    "image_id": "0c8d3d66-92d5-11e9-8467-000d3a74c7de",
+    "split": "test",
+    "wcs_role": "african_elephant",
+    "site": "wcs-loc-1189",
+    "sequence_id": "ken-008-d0006-11",
+    "contains_elephant": "true",
+    "annotation_count": "1",
+    "automated_format_status": "valid_yolo_and_bounds",
+    "visual_review_status": "pending_human_review",
+    "holdout_contact_sheet": "holdout_sheet_01.jpg",
+    "notes": "Inherited sample-review claim not independently substantiated.",
+    "id": "0c8d3d66-92d5-11e9-8467-000d3a74c7de",
+    "images": [
+      "ml/data/processed/elephant_v2/images/test/0c8d3d66-92d5-11e9-8467-000d3a74c7de.jpg"
+    ],
+    "boxes": [
+      [
+        0.21519999999999997,
+        0.4558,
+        0.2716,
+        0.1977
+      ]
+    ],
+    "category": "Fresh holdout",
+    "human_review": {
+      "decision": "Ambiguous or unsuitable",
+      "notes": "",
+      "reviewer": "local human",
+      "saved_at": "2026-12-19T05:40:45.080294+00:00"
+    }
+  },
+  {
+    "image_id": "0c8d8b7a-92d5-11e9-8c5d-000d3a74c7de",
+    "split": "test",
+    "wcs_role": "african_elephant",
+    "site": "wcs-loc-1189",
+    "sequence_id": "ken-008-d0006-12",
+    "contains_elephant": "true",
+    "annotation_count": "2",
+    "automated_format_status": "valid_yolo_and_bounds",
+    "visual_review_status": "pending_human_review",
+    "holdout_contact_sheet": "holdout_sheet_01.jpg",
+    "notes": "Inherited sample-review claim not independently substantiated.",
+    "id": "0c8d8b7a-92d5-11e9-8c5d-000d3a74c7de",
+    "images": [
+      "ml/data/processed/elephant_v2/images/test/0c8d8b7a-92d5-11e9-8c5d-000d3a74c7de.jpg"
+    ],
+    "boxes": [
+      [
+        0.12430000000000002,
+        0.014039999999999997,
+        0.8756,
+        0.9685
+      ],
+      [
+        0.7332,
+        0.4793,
+        0.2077,
+        0.2066
+      ]
+    ],
+    "category": "Fresh holdout",
+    "human_review": {
+      "decision": "Correct",
+      "notes": "",
+      "reviewer": "local human",
+      "saved_at": "2026-12-19T05:40:48.829321+00:00"
+    }
+  },
+  {
+    "image_id": "0c8f87b6-92d5-11e9-9e81-000d3a74c7de",
+    "split": "test",
+    "wcs_role": "african_elephant",
+    "site": "wcs-loc-1189",
+    "sequence_id": "ken-008-d0006-22",
+    "contains_elephant": "true",
+    "annotation_count": "1",
+    "automated_format_status": "valid_yolo_and_bounds",
+    "visual_review_status": "pending_human_review",
+    "holdout_contact_sheet": "holdout_sheet_01.jpg",
+    "notes": "Inherited sample-review claim not independently substantiated.",
+    "id": "0c8f87b6-92d5-11e9-9e81-000d3a74c7de",
+    "images": [
+      "ml/data/processed/elephant_v2/images/test/0c8f87b6-92d5-11e9-9e81-000d3a74c7de.jpg"
+    ],
+    "boxes": [
+      [
+        0.0,
+        0.013950000000000018,
+        0.4826,
+        0.9706
+      ]
+    ],
+    "category": "Fresh holdout",
+    "human_review": {
+      "decision": "Correct",
+      "notes": "",
+      "reviewer": "local human",
+      "saved_at": "2026-12-19T05:40:50.880483+00:00"
+    }
+  },
+  {
+    "image_id": "0c93581c-92d5-11e9-9f77-000d3a74c7de",
+    "split": "test",
+    "wcs_role": "african_elephant",
+    "site": "wcs-loc-1189",
+    "sequence_id": "ken-008-d0006-39",
+    "contains_elephant": "true",
+    "annotation_count": "1",
+    "automated_format_status": "valid_yolo_and_bounds",
+    "visual_review_status": "pending_human_review",
+    "holdout_contact_sheet": "holdout_sheet_01.jpg",
+    "notes": "Inherited sample-review claim not independently substantiated.",
+    "id": "0c93581c-92d5-11e9-9f77-000d3a74c7de",
+    "images": [
+      "ml/data/processed/elephant_v2/images/test/0c93581c-92d5-11e9-9f77-000d3a74c7de.jpg"
+    ],
+    "boxes": [
+      [
+        0.0,
+        0.013950000000000018,
+        0.9974,
+        0.9258
+      ]
+    ],
+    "category": "Fresh holdout",
+    "human_review": {
+      "decision": "Correct",
+      "notes": "",
+      "reviewer": "local human",
+      "saved_at": "2026-12-19T05:40:52.913960+00:00"
+    }
+  },
+  {
+    "image_id": "0db0af2a-92d5-11e9-8d49-000d3a74c7de",
+    "split": "test",
+    "wcs_role": "african_elephant",
+    "site": "wcs-loc-1214",
+    "sequence_id": "ken-008-d0032-72",
+    "contains_elephant": "true",
+    "annotation_count": "1",
+    "automated_format_status": "valid_yolo_and_bounds",
+    "visual_review_status": "pending_human_review",
+    "holdout_contact_sheet": "holdout_sheet_01.jpg",
+    "notes": "Inherited sample-review claim not independently substantiated.",
+    "id": "0db0af2a-92d5-11e9-8d49-000d3a74c7de",
+    "images": [
+      "ml/data/processed/elephant_v2/images/test/0db0af2a-92d5-11e9-8d49-000d3a74c7de.jpg"
+    ],
+    "boxes": [
+      [
+        0.0,
+        0.017949999999999966,
+        0.4975,
+        0.5017
+      ]
+    ],
+    "category": "Fresh holdout",
+    "human_review": {
+      "decision": "Correct",
+      "notes": "",
+      "reviewer": "local human",
+      "saved_at": "2026-12-19T05:40:55.632920+00:00"
+    }
+  },
+  {
+    "image_id": "0db12428-92d5-11e9-869d-000d3a74c7de",
+    "split": "test",
+    "wcs_role": "african_elephant",
+    "site": "wcs-loc-1214",
+    "sequence_id": "ken-008-d0032-80",
+    "contains_elephant": "true",
+    "annotation_count": "1",
+    "automated_format_status": "valid_yolo_and_bounds",
+    "visual_review_status": "pending_human_review",
+    "holdout_contact_sheet": "holdout_sheet_01.jpg",
+    "notes": "Inherited sample-review claim not independently substantiated.",
+    "id": "0db12428-92d5-11e9-869d-000d3a74c7de",
+    "images": [
+      "ml/data/processed/elephant_v2/images/test/0db12428-92d5-11e9-869d-000d3a74c7de.jpg"
+    ],
+    "boxes": [
+      [
+        0.7807,
+        0.3386,
+        0.2178,
+        0.1978
+      ]
+    ],
+    "category": "Fresh holdout",
+    "human_review": {
+      "decision": "Correct",
+      "notes": "",
+      "reviewer": "local human",
+      "saved_at": "2026-12-19T05:40:58.864348+00:00"
+    }
+  },
+  {
+    "image_id": "0db4cdbd-92d5-11e9-9b12-000d3a74c7de",
+    "split": "test",
+    "wcs_role": "african_elephant",
+    "site": "wcs-loc-1215",
+    "sequence_id": "ken-008-d0033-12",
+    "contains_elephant": "true",
+    "annotation_count": "1",
+    "automated_format_status": "valid_yolo_and_bounds",
+    "visual_review_status": "pending_human_review",
+    "holdout_contact_sheet": "holdout_sheet_01.jpg",
+    "notes": "Inherited sample-review claim not independently substantiated.",
+    "id": "0db4cdbd-92d5-11e9-9b12-000d3a74c7de",
+    "images": [
+      "ml/data/processed/elephant_v2/images/test/0db4cdbd-92d5-11e9-9b12-000d3a74c7de.jpg"
+    ],
+    "boxes": [
+      [
+        0.1004,
+        0.4062,
+        0.1852,
+        0.1678
+      ]
+    ],
+    "category": "Fresh holdout",
+    "human_review": {
+      "decision": "Ambiguous or unsuitable",
+      "notes": "",
+      "reviewer": "local human",
+      "saved_at": "2026-12-19T05:41:22.737357+00:00"
+    }
+  },
+  {
+    "image_id": "0db9d69d-92d5-11e9-b2c3-000d3a74c7de",
+    "split": "test",
+    "wcs_role": "african_elephant",
+    "site": "wcs-loc-1215",
+    "sequence_id": "ken-008-d0033-43",
+    "contains_elephant": "true",
+    "annotation_count": "2",
+    "automated_format_status": "valid_yolo_and_bounds",
+    "visual_review_status": "pending_human_review",
+    "holdout_contact_sheet": "holdout_sheet_01.jpg",
+    "notes": "Inherited sample-review claim not independently substantiated.",
+    "id": "0db9d69d-92d5-11e9-b2c3-000d3a74c7de",
+    "images": [
+      "ml/data/processed/elephant_v2/images/test/0db9d69d-92d5-11e9-b2c3-000d3a74c7de.jpg"
+    ],
+    "boxes": [
+      [
+        0.5703,
+        0.017689999999999984,
+        0.4261,
+        0.8699
+      ],
+      [
+        0.003141000000000005,
+        0.01815,
+        0.7093,
+        0.7323
+      ]
+    ],
+    "category": "Fresh holdout",
+    "human_review": {
+      "decision": "Correct",
+      "notes": "",
+      "reviewer": "local human",
+      "saved_at": "2026-12-19T05:41:25.041597+00:00"
+    }
+  },
+  {
+    "image_id": "0dba24f0-92d5-11e9-8d0c-000d3a74c7de",
+    "split": "test",
+    "wcs_role": "african_elephant",
+    "site": "wcs-loc-1215",
+    "sequence_id": "ken-008-d0033-45",
+    "contains_elephant": "true",
+    "annotation_count": "1",
+    "automated_format_status": "valid_yolo_and_bounds",
+    "visual_review_status": "pending_human_review",
+    "holdout_contact_sheet": "holdout_sheet_01.jpg",
+    "notes": "Inherited sample-review claim not independently substantiated.",
+    "id": "0dba24f0-92d5-11e9-8d0c-000d3a74c7de",
+    "images": [
+      "ml/data/processed/elephant_v2/images/test/0dba24f0-92d5-11e9-8d0c-000d3a74c7de.jpg"
+    ],
+    "boxes": [
+      [
+        0.08313999999999999,
+        0.011160000000000003,
+        0.9151,
+        0.5901
+      ]
+    ],
+    "category": "Fresh holdout",
+    "human_review": {
+      "decision": "Correct",
+      "notes": "",
+      "reviewer": "local human",
+      "saved_at": "2026-12-19T05:41:27.397887+00:00"
+    }
+  },
+  {
+    "image_id": "0f0edfa4-92d5-11e9-9b92-000d3a74c7de",
+    "split": "test",
+    "wcs_role": "african_elephant",
+    "site": "wcs-loc-1255",
+    "sequence_id": "ken-007-d0036-20",
+    "contains_elephant": "true",
+    "annotation_count": "2",
+    "automated_format_status": "valid_yolo_and_bounds",
+    "visual_review_status": "pending_human_review",
+    "holdout_contact_sheet": "holdout_sheet_01.jpg",
+    "notes": "Inherited sample-review claim not independently substantiated.",
+    "id": "0f0edfa4-92d5-11e9-9b92-000d3a74c7de",
+    "images": [
+      "ml/data/processed/elephant_v2/images/test/0f0edfa4-92d5-11e9-9b92-000d3a74c7de.jpg"
+    ],
+    "boxes": [
+      [
+        0.8747,
+        0.046750000000000014,
+        0.1207,
+        0.7051
+      ],
+      [
+        0.384,
+        0.30179999999999996,
+        0.1211,
+        0.3585
+      ]
+    ],
+    "category": "Fresh holdout",
+    "human_review": {
+      "decision": "Correct",
+      "notes": "",
+      "reviewer": "local human",
+      "saved_at": "2026-12-19T05:41:30.078147+00:00"
+    }
+  },
+  {
+    "image_id": "10f1825b-92d5-11e9-a270-000d3a74c7de",
+    "split": "test",
+    "wcs_role": "african_elephant",
+    "site": "wcs-loc-1257",
+    "sequence_id": "ken-007-d0038-37",
+    "contains_elephant": "true",
+    "annotation_count": "3",
+    "automated_format_status": "valid_yolo_and_bounds",
+    "visual_review_status": "pending_human_review",
+    "holdout_contact_sheet": "holdout_sheet_01.jpg",
+    "notes": "Inherited sample-review claim not independently substantiated.",
+    "id": "10f1825b-92d5-11e9-a270-000d3a74c7de",
+    "images": [
+      "ml/data/processed/elephant_v2/images/test/10f1825b-92d5-11e9-a270-000d3a74c7de.jpg"
+    ],
+    "boxes": [
+      [
+        0.6687000000000001,
+        0.02348,
+        0.3312,
+        0.6736
+      ],
+      [
+        0.42419999999999997,
+        0.2153,
+        0.243,
+        0.5112
+      ],
+      [
+        0.0,
+        0.028859999999999997,
+        0.4204,
+        0.7447
+      ]
+    ],
+    "category": "Fresh holdout",
+    "human_review": {
+      "decision": "Correct",
+      "notes": "",
+      "reviewer": "local human",
+      "saved_at": "2026-12-19T05:41:33.366723+00:00"
+    }
+  },
+  {
+    "image_id": "10f2935a-92d5-11e9-9c6e-000d3a74c7de",
+    "split": "test",
+    "wcs_role": "african_elephant",
+    "site": "wcs-loc-1257",
+    "sequence_id": "ken-007-d0038-38",
+    "contains_elephant": "true",
+    "annotation_count": "2",
+    "automated_format_status": "valid_yolo_and_bounds",
+    "visual_review_status": "pending_human_review",
+    "holdout_contact_sheet": "holdout_sheet_02.jpg",
+    "notes": "Inherited sample-review claim not independently substantiated.",
+    "id": "10f2935a-92d5-11e9-9c6e-000d3a74c7de",
+    "images": [
+      "ml/data/processed/elephant_v2/images/test/10f2935a-92d5-11e9-9c6e-000d3a74c7de.jpg"
+    ],
+    "boxes": [
+      [
+        0.6974,
+        0.028849999999999987,
+        0.3025,
+        0.6723
+      ],
+      [
+        0.0007549999999999987,
+        0.027500000000000024,
+        0.07623,
+        0.6897
+      ]
+    ],
+    "category": "Fresh holdout",
+    "human_review": {
+      "decision": "Correct",
+      "notes": "",
+      "reviewer": "local human",
+      "saved_at": "2026-12-19T05:41:35.924534+00:00"
+    }
+  },
+  {
+    "image_id": "10f32f9a-92d5-11e9-8729-000d3a74c7de",
+    "split": "test",
+    "wcs_role": "african_elephant",
+    "site": "wcs-loc-1257",
+    "sequence_id": "ken-007-d0038-39",
+    "contains_elephant": "true",
+    "annotation_count": "1",
+    "automated_format_status": "valid_yolo_and_bounds",
+    "visual_review_status": "pending_human_review",
+    "holdout_contact_sheet": "holdout_sheet_02.jpg",
+    "notes": "Inherited sample-review claim not independently substantiated.",
+    "id": "10f32f9a-92d5-11e9-8729-000d3a74c7de",
+    "images": [
+      "ml/data/processed/elephant_v2/images/test/10f32f9a-92d5-11e9-8729-000d3a74c7de.jpg"
+    ],
+    "boxes": [
+      [
+        0.0,
+        0.027500000000000024,
+        0.4264,
+        0.7461
+      ]
+    ],
+    "category": "Fresh holdout",
+    "human_review": {
+      "decision": "Correct",
+      "notes": "",
+      "reviewer": "local human",
+      "saved_at": "2026-12-19T05:41:38.181597+00:00"
+    }
+  },
+  {
+    "image_id": "10f32f9e-92d5-11e9-bcf1-000d3a74c7de",
+    "split": "test",
+    "wcs_role": "african_elephant",
+    "site": "wcs-loc-1257",
+    "sequence_id": "ken-007-d0038-39",
+    "contains_elephant": "true",
+    "annotation_count": "1",
+    "automated_format_status": "valid_yolo_and_bounds",
+    "visual_review_status": "pending_human_review",
+    "holdout_contact_sheet": "holdout_sheet_02.jpg",
+    "notes": "Inherited sample-review claim not independently substantiated.",
+    "id": "10f32f9e-92d5-11e9-bcf1-000d3a74c7de",
+    "images": [
+      "ml/data/processed/elephant_v2/images/test/10f32f9e-92d5-11e9-bcf1-000d3a74c7de.jpg"
+    ],
+    "boxes": [
+      [
+        0.08755999999999997,
+        0.027500000000000024,
+        0.7548,
+        0.7313
+      ]
+    ],
+    "category": "Fresh holdout",
+    "human_review": {
+      "decision": "Correct",
+      "notes": "",
+      "reviewer": "local human",
+      "saved_at": "2026-12-19T05:41:40.547148+00:00"
+    }
+  },
+  {
+    "image_id": "110a614d-92d5-11e9-b918-000d3a74c7de",
+    "split": "test",
+    "wcs_role": "african_elephant",
+    "site": "wcs-loc-1257",
+    "sequence_id": "ken-007-d0038-99",
+    "contains_elephant": "true",
+    "annotation_count": "1",
+    "automated_format_status": "valid_yolo_and_bounds",
+    "visual_review_status": "pending_human_review",
+    "holdout_contact_sheet": "holdout_sheet_02.jpg",
+    "notes": "Inherited sample-review claim not independently substantiated.",
+    "id": "110a614d-92d5-11e9-b918-000d3a74c7de",
+    "images": [
+      "ml/data/processed/elephant_v2/images/test/110a614d-92d5-11e9-b918-000d3a74c7de.jpg"
+    ],
+    "boxes": [
+      [
+        0.0007550000000000057,
+        0.02482000000000001,
+        0.5849,
+        0.946
+      ]
+    ],
+    "category": "Fresh holdout",
+    "human_review": {
+      "decision": "Correct",
+      "notes": "",
+      "reviewer": "local human",
+      "saved_at": "2026-12-19T05:41:42.801462+00:00"
+    }
+  },
+  {
+    "image_id": "110e5904-92d5-11e9-ae74-000d3a74c7de",
+    "split": "test",
+    "wcs_role": "african_elephant",
+    "site": "wcs-loc-1257",
+    "sequence_id": "ken-007-d0038-104",
+    "contains_elephant": "true",
+    "annotation_count": "1",
+    "automated_format_status": "valid_yolo_and_bounds",
+    "visual_review_status": "pending_human_review",
+    "holdout_contact_sheet": "holdout_sheet_02.jpg",
+    "notes": "Inherited sample-review claim not independently substantiated.",
+    "id": "110e5904-92d5-11e9-ae74-000d3a74c7de",
+    "images": [
+      "ml/data/processed/elephant_v2/images/test/110e5904-92d5-11e9-ae74-000d3a74c7de.jpg"
+    ],
+    "boxes": [
+      [
+        0.5652999999999999,
+        0.028200000000000003,
+        0.4346,
+        0.7653
+      ]
+    ],
+    "category": "Fresh holdout",
+    "human_review": {
+      "decision": "Correct",
+      "notes": "",
+      "reviewer": "local human",
+      "saved_at": "2026-12-19T05:41:46.016778+00:00"
+    }
+  },
+  {
+    "image_id": "11118d10-92d5-11e9-80e1-000d3a74c7de",
+    "split": "test",
+    "wcs_role": "african_elephant",
+    "site": "wcs-loc-1257",
+    "sequence_id": "ken-007-d0038-110",
+    "contains_elephant": "true",
+    "annotation_count": "1",
+    "automated_format_status": "valid_yolo_and_bounds",
+    "visual_review_status": "pending_human_review",
+    "holdout_contact_sheet": "holdout_sheet_02.jpg",
+    "notes": "Inherited sample-review claim not independently substantiated.",
+    "id": "11118d10-92d5-11e9-80e1-000d3a74c7de",
+    "images": [
+      "ml/data/processed/elephant_v2/images/test/11118d10-92d5-11e9-80e1-000d3a74c7de.jpg"
+    ],
+    "boxes": [
+      [
+        0.8363,
+        0.028830000000000022,
+        0.1622,
+        0.9407
+      ]
+    ],
+    "category": "Fresh holdout",
+    "human_review": {
+      "decision": "Correct",
+      "notes": "",
+      "reviewer": "local human",
+      "saved_at": "2026-12-19T05:41:48.771429+00:00"
+    }
+  },
+  {
+    "image_id": "11149a4a-92d5-11e9-b7cb-000d3a74c7de",
+    "split": "test",
+    "wcs_role": "african_elephant",
+    "site": "wcs-loc-1257",
+    "sequence_id": "ken-007-d0038-121",
+    "contains_elephant": "true",
+    "annotation_count": "1",
+    "automated_format_status": "valid_yolo_and_bounds",
+    "visual_review_status": "pending_human_review",
+    "holdout_contact_sheet": "holdout_sheet_02.jpg",
+    "notes": "Inherited sample-review claim not independently substantiated.",
+    "id": "11149a4a-92d5-11e9-b7cb-000d3a74c7de",
+    "images": [
+      "ml/data/processed/elephant_v2/images/test/11149a4a-92d5-11e9-b7cb-000d3a74c7de.jpg"
+    ],
+    "boxes": [
+      [
+        0.5797,
+        0.02750999999999998,
+        0.4166,
+        0.6803
+      ]
+    ],
+    "category": "Fresh holdout",
+    "human_review": {
+      "decision": "Correct",
+      "notes": "",
+      "reviewer": "local human",
+      "saved_at": "2026-12-19T05:41:52.080433+00:00"
+    }
+  },
+  {
+    "image_id": "124d1aa4-92d5-11e9-bc6e-000d3a74c7de",
+    "split": "test",
+    "wcs_role": "african_elephant",
+    "site": "wcs-loc-1285",
+    "sequence_id": "ken-007-d0064-517",
+    "contains_elephant": "true",
+    "annotation_count": "1",
+    "automated_format_status": "valid_yolo_and_bounds",
+    "visual_review_status": "pending_human_review",
+    "holdout_contact_sheet": "holdout_sheet_02.jpg",
+    "notes": "Inherited sample-review claim not independently substantiated.",
+    "id": "124d1aa4-92d5-11e9-bc6e-000d3a74c7de",
+    "images": [
+      "ml/data/processed/elephant_v2/images/test/124d1aa4-92d5-11e9-bc6e-000d3a74c7de.jpg"
+    ],
+    "boxes": [
+      [
+        0.050559999999999994,
+        0.029490000000000016,
+        0.9488,
+        0.938
+      ]
+    ],
+    "category": "Fresh holdout",
+    "human_review": {
+      "decision": "Correct",
+      "notes": "",
+      "reviewer": "local human",
+      "saved_at": "2026-12-19T05:41:54.960256+00:00"
+    }
+  },
+  {
+    "image_id": "124e79d2-92d5-11e9-acca-000d3a74c7de",
+    "split": "test",
+    "wcs_role": "african_elephant",
+    "site": "wcs-loc-1285",
+    "sequence_id": "ken-007-d0064-522",
+    "contains_elephant": "true",
+    "annotation_count": "1",
+    "automated_format_status": "valid_yolo_and_bounds",
+    "visual_review_status": "pending_human_review",
+    "holdout_contact_sheet": "holdout_sheet_02.jpg",
+    "notes": "Inherited sample-review claim not independently substantiated.",
+    "id": "124e79d2-92d5-11e9-acca-000d3a74c7de",
+    "images": [
+      "ml/data/processed/elephant_v2/images/test/124e79d2-92d5-11e9-acca-000d3a74c7de.jpg"
+    ],
+    "boxes": [
+      [
+        0.0,
+        0.02862999999999999,
+        0.865,
+        0.9415
+      ]
+    ],
+    "category": "Fresh holdout",
+    "human_review": {
+      "decision": "Correct",
+      "notes": "",
+      "reviewer": "local human",
+      "saved_at": "2026-12-19T05:41:58.508985+00:00"
+    }
+  },
+  {
+    "image_id": "124fb25d-92d5-11e9-84da-000d3a74c7de",
+    "split": "test",
+    "wcs_role": "african_elephant",
+    "site": "wcs-loc-1285",
+    "sequence_id": "ken-007-d0064-523",
+    "contains_elephant": "true",
+    "annotation_count": "1",
+    "automated_format_status": "valid_yolo_and_bounds",
+    "visual_review_status": "pending_human_review",
+    "holdout_contact_sheet": "holdout_sheet_02.jpg",
+    "notes": "Inherited sample-review claim not independently substantiated.",
+    "id": "124fb25d-92d5-11e9-84da-000d3a74c7de",
+    "images": [
+      "ml/data/processed/elephant_v2/images/test/124fb25d-92d5-11e9-84da-000d3a74c7de.jpg"
+    ],
+    "boxes": [
+      [
+        0.363,
+        0.029669999999999974,
+        0.6187,
+        0.5129
+      ]
+    ],
+    "category": "Fresh holdout",
+    "human_review": {
+      "decision": "Correct",
+      "notes": "",
+      "reviewer": "local human",
+      "saved_at": "2026-12-19T05:42:01.380311+00:00"
+    }
+  },
+  {
+    "image_id": "1251601f-92d5-11e9-adfa-000d3a74c7de",
+    "split": "test",
+    "wcs_role": "african_elephant",
+    "site": "wcs-loc-1285",
+    "sequence_id": "ken-007-d0064-529",
+    "contains_elephant": "true",
+    "annotation_count": "1",
+    "automated_format_status": "valid_yolo_and_bounds",
+    "visual_review_status": "pending_human_review",
+    "holdout_contact_sheet": "holdout_sheet_02.jpg",
+    "notes": "Inherited sample-review claim not independently substantiated.",
+    "id": "1251601f-92d5-11e9-adfa-000d3a74c7de",
+    "images": [
+      "ml/data/processed/elephant_v2/images/test/1251601f-92d5-11e9-adfa-000d3a74c7de.jpg"
+    ],
+    "boxes": [
+      [
+        0.30290000000000006,
+        0.029990000000000017,
+        0.44,
+        0.5151
+      ]
+    ],
+    "category": "Fresh holdout",
+    "human_review": {
+      "decision": "Correct",
+      "notes": "",
+      "reviewer": "local human",
+      "saved_at": "2026-12-19T05:42:03.719893+00:00"
+    }
+  },
+  {
+    "image_id": "1251fc72-92d5-11e9-b2a4-000d3a74c7de",
+    "split": "test",
+    "wcs_role": "african_elephant",
+    "site": "wcs-loc-1285",
+    "sequence_id": "ken-007-d0064-530",
+    "contains_elephant": "true",
+    "annotation_count": "2",
+    "automated_format_status": "valid_yolo_and_bounds",
+    "visual_review_status": "pending_human_review",
+    "holdout_contact_sheet": "holdout_sheet_02.jpg",
+    "notes": "Inherited sample-review claim not independently substantiated.",
+    "id": "1251fc72-92d5-11e9-b2a4-000d3a74c7de",
+    "images": [
+      "ml/data/processed/elephant_v2/images/test/1251fc72-92d5-11e9-b2a4-000d3a74c7de.jpg"
+    ],
+    "boxes": [
+      [
+        0.09817999999999999,
+        0.02362000000000003,
+        0.9018,
+        0.6553
+      ],
+      [
+        0.0,
+        0.028789999999999982,
+        0.5061,
+        0.9373
+      ]
+    ],
+    "category": "Fresh holdout",
+    "human_review": {
+      "decision": "Correct",
+      "notes": "",
+      "reviewer": "local human",
+      "saved_at": "2026-12-19T05:42:06.397464+00:00"
+    }
+  },
+  {
+    "image_id": "1252c008-92d5-11e9-b8f7-000d3a74c7de",
+    "split": "test",
+    "wcs_role": "african_elephant",
+    "site": "wcs-loc-1285",
+    "sequence_id": "ken-007-d0064-531",
+    "contains_elephant": "true",
+    "annotation_count": "2",
+    "automated_format_status": "valid_yolo_and_bounds",
+    "visual_review_status": "pending_human_review",
+    "holdout_contact_sheet": "holdout_sheet_02.jpg",
+    "notes": "Inherited sample-review claim not independently substantiated.",
+    "id": "1252c008-92d5-11e9-b8f7-000d3a74c7de",
+    "images": [
+      "ml/data/processed/elephant_v2/images/test/1252c008-92d5-11e9-b8f7-000d3a74c7de.jpg"
+    ],
+    "boxes": [
+      [
+        0.2655,
+        0.07197999999999999,
+        0.3479,
+        0.4548
+      ],
+      [
+        0.9029,
+        0.026130000000000014,
+        0.097,
+        0.4852
+      ]
+    ],
+    "category": "Fresh holdout",
+    "human_review": {
+      "decision": "Correct",
+      "notes": "",
+      "reviewer": "local human",
+      "saved_at": "2026-12-19T05:42:09.990558+00:00"
+    }
+  },
+  {
+    "image_id": "163bf069-92d5-11e9-b6ea-000d3a74c7de",
+    "split": "test",
+    "wcs_role": "african_elephant",
+    "site": "wcs-loc-1293",
+    "sequence_id": "ken-007-d0071-37",
+    "contains_elephant": "true",
+    "annotation_count": "1",
+    "automated_format_status": "valid_yolo_and_bounds",
+    "visual_review_status": "pending_human_review",
+    "holdout_contact_sheet": "holdout_sheet_02.jpg",
+    "notes": "Inherited sample-review claim not independently substantiated.",
+    "id": "163bf069-92d5-11e9-b6ea-000d3a74c7de",
+    "images": [
+      "ml/data/processed/elephant_v2/images/test/163bf069-92d5-11e9-b6ea-000d3a74c7de.jpg"
+    ],
+    "boxes": [
+      [
+        0.0,
+        0.0,
+        0.9968,
+        0.9925
+      ]
+    ],
+    "category": "Fresh holdout",
+    "human_review": {
+      "decision": "Ambiguous or unsuitable",
+      "notes": "",
+      "reviewer": "local human",
+      "saved_at": "2026-12-19T05:42:19.313420+00:00"
+    }
+  },
+  {
+    "image_id": "167ddb0d-92d5-11e9-91bc-000d3a74c7de",
+    "split": "test",
+    "wcs_role": "african_elephant",
+    "site": "wcs-loc-1293",
+    "sequence_id": "ken-007-d0071-3",
+    "contains_elephant": "true",
+    "annotation_count": "1",
+    "automated_format_status": "valid_yolo_and_bounds",
+    "visual_review_status": "pending_human_review",
+    "holdout_contact_sheet": "holdout_sheet_02.jpg",
+    "notes": "Inherited sample-review claim not independently substantiated.",
+    "id": "167ddb0d-92d5-11e9-91bc-000d3a74c7de",
+    "images": [
+      "ml/data/processed/elephant_v2/images/test/167ddb0d-92d5-11e9-91bc-000d3a74c7de.jpg"
+    ],
+    "boxes": [
+      [
+        0.42439999999999994,
+        0.029329999999999967,
+        0.5755,
+        0.911
+      ]
+    ],
+    "category": "Fresh holdout",
+    "human_review": {
+      "decision": "Correct",
+      "notes": "",
+      "reviewer": "local human",
+      "saved_at": "2026-12-19T05:42:21.194199+00:00"
+    }
+  },
+  {
+    "image_id": "19520533-92d5-11e9-b36a-000d3a74c7de",
+    "split": "test",
+    "wcs_role": "african_elephant",
+    "site": "wcs-loc-1311",
+    "sequence_id": "ken-007-d0088-29",
+    "contains_elephant": "true",
+    "annotation_count": "1",
+    "automated_format_status": "valid_yolo_and_bounds",
+    "visual_review_status": "pending_human_review",
+    "holdout_contact_sheet": "holdout_sheet_02.jpg",
+    "notes": "Inherited sample-review claim not independently substantiated.",
+    "id": "19520533-92d5-11e9-b36a-000d3a74c7de",
+    "images": [
+      "ml/data/processed/elephant_v2/images/test/19520533-92d5-11e9-b36a-000d3a74c7de.jpg"
+    ],
+    "boxes": [
+      [
+        0.0,
+        0.018510000000000026,
+        0.4463,
+        0.8018
+      ]
+    ],
+    "category": "Fresh holdout",
+    "human_review": {
+      "decision": "Correct",
+      "notes": "",
+      "reviewer": "local human",
+      "saved_at": "2026-12-19T05:42:23.167405+00:00"
+    }
+  },
+  {
+    "image_id": "19ed3584-92d5-11e9-aee8-000d3a74c7de",
+    "split": "test",
+    "wcs_role": "african_elephant",
+    "site": "wcs-loc-1322",
+    "sequence_id": "ken-010-d0001-2",
+    "contains_elephant": "true",
+    "annotation_count": "1",
+    "automated_format_status": "valid_yolo_and_bounds",
+    "visual_review_status": "pending_human_review",
+    "holdout_contact_sheet": "holdout_sheet_03.jpg",
+    "notes": "Inherited sample-review claim not independently substantiated.",
+    "id": "19ed3584-92d5-11e9-aee8-000d3a74c7de",
+    "images": [
+      "ml/data/processed/elephant_v2/images/test/19ed3584-92d5-11e9-aee8-000d3a74c7de.jpg"
+    ],
+    "boxes": [
+      [
+        0.0017690000000000206,
+        0.015620000000000023,
+        0.5326,
+        0.9688
+      ]
+    ],
+    "category": "Fresh holdout",
+    "human_review": {
+      "decision": "Correct",
+      "notes": "",
+      "reviewer": "local human",
+      "saved_at": "2026-12-19T05:42:27.383049+00:00"
+    }
+  },
+  {
+    "image_id": "1b74beac-92d5-11e9-814d-000d3a74c7de",
+    "split": "test",
+    "wcs_role": "african_elephant",
+    "site": "wcs-loc-1329",
+    "sequence_id": "ken-010-d0008-1",
+    "contains_elephant": "true",
+    "annotation_count": "1",
+    "automated_format_status": "valid_yolo_and_bounds",
+    "visual_review_status": "pending_human_review",
+    "holdout_contact_sheet": "holdout_sheet_03.jpg",
+    "notes": "Inherited sample-review claim not independently substantiated.",
+    "id": "1b74beac-92d5-11e9-814d-000d3a74c7de",
+    "images": [
+      "ml/data/processed/elephant_v2/images/test/1b74beac-92d5-11e9-814d-000d3a74c7de.jpg"
+    ],
+    "boxes": [
+      [
+        0.865,
+        0.010120000000000018,
+        0.131,
+        0.9128
+      ]
+    ],
+    "category": "Fresh holdout",
+    "human_review": {
+      "decision": "Correct",
+      "notes": "",
+      "reviewer": "local human",
+      "saved_at": "2026-12-19T05:42:29.830240+00:00"
+    }
+  },
+  {
+    "image_id": "1d2b1f44-92d5-11e9-a47f-000d3a74c7de",
+    "split": "test",
+    "wcs_role": "african_elephant",
+    "site": "wcs-loc-1354",
+    "sequence_id": "ken-010-d0037-4",
+    "contains_elephant": "true",
+    "annotation_count": "2",
+    "automated_format_status": "valid_yolo_and_bounds",
+    "visual_review_status": "pending_human_review",
+    "holdout_contact_sheet": "holdout_sheet_03.jpg",
+    "notes": "Inherited sample-review claim not independently substantiated.",
+    "id": "1d2b1f44-92d5-11e9-a47f-000d3a74c7de",
+    "images": [
+      "ml/data/processed/elephant_v2/images/test/1d2b1f44-92d5-11e9-a47f-000d3a74c7de.jpg"
+    ],
+    "boxes": [
+      [
+        0.3232,
+        0.4983,
+        0.1605,
+        0.1805
+      ],
+      [
+        0.5647,
+        0.32320000000000004,
+        0.3235,
+        0.29
+      ]
+    ],
+    "category": "Fresh holdout",
+    "human_review": {
+      "decision": "Correct",
+      "notes": "",
+      "reviewer": "local human",
+      "saved_at": "2026-12-19T05:42:31.787170+00:00"
+    }
+  },
+  {
+    "image_id": "1d2c57cf-92d5-11e9-8b77-000d3a74c7de",
+    "split": "test",
+    "wcs_role": "african_elephant",
+    "site": "wcs-loc-1354",
+    "sequence_id": "ken-010-d0037-10",
+    "contains_elephant": "true",
+    "annotation_count": "1",
+    "automated_format_status": "valid_yolo_and_bounds",
+    "visual_review_status": "pending_human_review",
+    "holdout_contact_sheet": "holdout_sheet_03.jpg",
+    "notes": "Inherited sample-review claim not independently substantiated.",
+    "id": "1d2c57cf-92d5-11e9-8b77-000d3a74c7de",
+    "images": [
+      "ml/data/processed/elephant_v2/images/test/1d2c57cf-92d5-11e9-8b77-000d3a74c7de.jpg"
+    ],
+    "boxes": [
+      [
+        0.3447,
+        0.3284,
+        0.338,
+        0.305
+      ]
+    ],
+    "category": "Fresh holdout",
+    "human_review": {
+      "decision": "Correct",
+      "notes": "",
+      "reviewer": "local human",
+      "saved_at": "2026-12-19T05:42:33.727839+00:00"
+    }
+  },
+  {
+    "image_id": "1d35cdb1-92d5-11e9-9124-000d3a74c7de",
+    "split": "test",
+    "wcs_role": "african_elephant",
+    "site": "wcs-loc-1354",
+    "sequence_id": "ken-010-d0037-62",
+    "contains_elephant": "true",
+    "annotation_count": "3",
+    "automated_format_status": "valid_yolo_and_bounds",
+    "visual_review_status": "pending_human_review",
+    "holdout_contact_sheet": "holdout_sheet_03.jpg",
+    "notes": "Inherited sample-review claim not independently substantiated.",
+    "id": "1d35cdb1-92d5-11e9-9124-000d3a74c7de",
+    "images": [
+      "ml/data/processed/elephant_v2/images/test/1d35cdb1-92d5-11e9-9124-000d3a74c7de.jpg"
+    ],
+    "boxes": [
+      [
+        0.0010699999999999876,
+        0.3029,
+        0.2515,
+        0.3518
+      ],
+      [
+        0.31889999999999996,
+        0.36979999999999996,
+        0.09203,
+        0.09899
+      ],
+      [
+        0.2645,
+        0.46399999999999997,
+        0.02267,
+        0.03236
+      ]
+    ],
+    "category": "Fresh holdout",
+    "human_review": {
+      "decision": "Correct",
+      "notes": "",
+      "reviewer": "local human",
+      "saved_at": "2026-12-19T05:42:43.446902+00:00"
+    }
+  },
+  {
+    "image_id": "1d37a265-92d5-11e9-9ecc-000d3a74c7de",
+    "split": "test",
+    "wcs_role": "african_elephant",
+    "site": "wcs-loc-1354",
+    "sequence_id": "ken-010-d0037-73",
+    "contains_elephant": "true",
+    "annotation_count": "1",
+    "automated_format_status": "valid_yolo_and_bounds",
+    "visual_review_status": "pending_human_review",
+    "holdout_contact_sheet": "holdout_sheet_03.jpg",
+    "notes": "Inherited sample-review claim not independently substantiated.",
+    "id": "1d37a265-92d5-11e9-9ecc-000d3a74c7de",
+    "images": [
+      "ml/data/processed/elephant_v2/images/test/1d37a265-92d5-11e9-9ecc-000d3a74c7de.jpg"
+    ],
+    "boxes": [
+      [
+        0.0,
+        0.015380000000000005,
+        0.4184,
+        0.7973
+      ]
+    ],
+    "category": "Fresh holdout",
+    "human_review": {
+      "decision": "Correct",
+      "notes": "",
+      "reviewer": "local human",
+      "saved_at": "2026-12-19T05:42:45.675071+00:00"
+    }
+  },
+  {
+    "image_id": "1d39ec58-92d5-11e9-9f30-000d3a74c7de",
+    "split": "test",
+    "wcs_role": "african_elephant",
+    "site": "wcs-loc-1354",
+    "sequence_id": "ken-010-d0037-80",
+    "contains_elephant": "true",
+    "annotation_count": "4",
+    "automated_format_status": "valid_yolo_and_bounds",
+    "visual_review_status": "pending_human_review",
+    "holdout_contact_sheet": "holdout_sheet_03.jpg",
+    "notes": "Inherited sample-review claim not independently substantiated.",
+    "id": "1d39ec58-92d5-11e9-9f30-000d3a74c7de",
+    "images": [
+      "ml/data/processed/elephant_v2/images/test/1d39ec58-92d5-11e9-9f30-000d3a74c7de.jpg"
+    ],
+    "boxes": [
+      [
+        0.2036,
+        0.4499,
+        0.09039,
+        0.08926
+      ],
+      [
+        0.1657,
+        0.4987,
+        0.03292,
+        0.04394
+      ],
+      [
+        0.7819,
+        0.2195,
+        0.05771,
+        0.0459
+      ],
+      [
+        0.2622,
+        0.015250000000000041,
+        0.382,
+        0.6636
+      ]
+    ],
+    "category": "Fresh holdout",
+    "human_review": {
+      "decision": "Incorrect bounding box",
+      "notes": "Zebra is marked as an elephant",
+      "reviewer": "local human",
+      "saved_at": "2026-12-19T05:43:24.007879+00:00"
+    }
+  },
+  {
+    "image_id": "1d3a3a7a-92d5-11e9-ac09-000d3a74c7de",
+    "split": "test",
+    "wcs_role": "african_elephant",
+    "site": "wcs-loc-1354",
+    "sequence_id": "ken-010-d0037-81",
+    "contains_elephant": "true",
+    "annotation_count": "1",
+    "automated_format_status": "valid_yolo_and_bounds",
+    "visual_review_status": "pending_human_review",
+    "holdout_contact_sheet": "holdout_sheet_03.jpg",
+    "notes": "Inherited sample-review claim not independently substantiated.",
+    "id": "1d3a3a7a-92d5-11e9-ac09-000d3a74c7de",
+    "images": [
+      "ml/data/processed/elephant_v2/images/test/1d3a3a7a-92d5-11e9-ac09-000d3a74c7de.jpg"
+    ],
+    "boxes": [
+      [
+        0.0,
+        0.016159999999999952,
+        0.9952,
+        0.9678
+      ]
+    ],
+    "category": "Fresh holdout",
+    "human_review": {
+      "decision": "Correct",
+      "notes": "",
+      "reviewer": "local human",
+      "saved_at": "2026-12-19T05:43:26.755311+00:00"
+    }
+  },
+  {
+    "image_id": "1d3dbcee-92d5-11e9-8610-000d3a74c7de",
+    "split": "test",
+    "wcs_role": "african_elephant",
+    "site": "wcs-loc-1354",
+    "sequence_id": "ken-010-d0037-97",
+    "contains_elephant": "true",
+    "annotation_count": "4",
+    "automated_format_status": "valid_yolo_and_bounds",
+    "visual_review_status": "pending_human_review",
+    "holdout_contact_sheet": "holdout_sheet_03.jpg",
+    "notes": "Inherited sample-review claim not independently substantiated.",
+    "id": "1d3dbcee-92d5-11e9-8610-000d3a74c7de",
+    "images": [
+      "ml/data/processed/elephant_v2/images/test/1d3dbcee-92d5-11e9-8610-000d3a74c7de.jpg"
+    ],
+    "boxes": [
+      [
+        0.2406,
+        0.4083,
+        0.1144,
+        0.1154
+      ],
+      [
+        0.2717,
+        0.28290000000000004,
+        0.2508,
+        0.198
+      ],
+      [
+        0.6387,
+        0.15489999999999998,
+        0.2007,
+        0.1722
+      ],
+      [
+        0.10179999999999999,
+        0.4931,
+        0.09944,
+        0.09935
+      ]
+    ],
+    "category": "Fresh holdout",
+    "human_review": {
+      "decision": "Correct",
+      "notes": "",
+      "reviewer": "local human",
+      "saved_at": "2026-12-19T05:43:29.661086+00:00"
+    }
+  },
+  {
+    "image_id": "234180ae-92d5-11e9-a1f2-000d3a74c7de",
+    "split": "test",
+    "wcs_role": "african_elephant",
+    "site": "wcs-loc-1362",
+    "sequence_id": "ken-010-d0046-5",
+    "contains_elephant": "true",
+    "annotation_count": "1",
+    "automated_format_status": "valid_yolo_and_bounds",
+    "visual_review_status": "pending_human_review",
+    "holdout_contact_sheet": "holdout_sheet_03.jpg",
+    "notes": "Inherited sample-review claim not independently substantiated.",
+    "id": "234180ae-92d5-11e9-a1f2-000d3a74c7de",
+    "images": [
+      "ml/data/processed/elephant_v2/images/test/234180ae-92d5-11e9-a1f2-000d3a74c7de.jpg"
+    ],
+    "boxes": [
+      [
+        0.27030000000000004,
+        0.1597,
+        0.7128,
+        0.6059
+      ]
+    ],
+    "category": "Fresh holdout",
+    "human_review": {
+      "decision": "Correct",
+      "notes": "",
+      "reviewer": "local human",
+      "saved_at": "2026-12-19T05:43:31.372001+00:00"
+    }
+  },
+  {
+    "image_id": "2341ced8-92d5-11e9-9b41-000d3a74c7de",
+    "split": "test",
+    "wcs_role": "african_elephant",
+    "site": "wcs-loc-1362",
+    "sequence_id": "ken-010-d0046-8",
+    "contains_elephant": "true",
+    "annotation_count": "2",
+    "automated_format_status": "valid_yolo_and_bounds",
+    "visual_review_status": "pending_human_review",
+    "holdout_contact_sheet": "holdout_sheet_03.jpg",
+    "notes": "Inherited sample-review claim not independently substantiated.",
+    "id": "2341ced8-92d5-11e9-9b41-000d3a74c7de",
+    "images": [
+      "ml/data/processed/elephant_v2/images/test/2341ced8-92d5-11e9-9b41-000d3a74c7de.jpg"
+    ],
+    "boxes": [
+      [
+        0.28459999999999996,
+        0.29810000000000003,
+        0.395,
+        0.3723
+      ],
+      [
+        0.9085,
+        0.012700000000000003,
+        0.09141,
+        0.2448
+      ]
+    ],
+    "category": "Fresh holdout",
+    "human_review": {
+      "decision": "Correct",
+      "notes": "",
+      "reviewer": "local human",
+      "saved_at": "2026-12-19T05:43:33.076860+00:00"
+    }
+  },
+  {
+    "image_id": "2345ed88-92d5-11e9-b515-000d3a74c7de",
+    "split": "test",
+    "wcs_role": "african_elephant",
+    "site": "wcs-loc-1362",
+    "sequence_id": "ken-010-d0046-20",
+    "contains_elephant": "true",
+    "annotation_count": "2",
+    "automated_format_status": "valid_yolo_and_bounds",
+    "visual_review_status": "pending_human_review",
+    "holdout_contact_sheet": "holdout_sheet_03.jpg",
+    "notes": "Inherited sample-review claim not independently substantiated.",
+    "id": "2345ed88-92d5-11e9-b515-000d3a74c7de",
+    "images": [
+      "ml/data/processed/elephant_v2/images/test/2345ed88-92d5-11e9-b515-000d3a74c7de.jpg"
+    ],
+    "boxes": [
+      [
+        0.6231000000000001,
+        0.49160000000000004,
+        0.1057,
+        0.1146
+      ],
+      [
+        0.961,
+        0.45360000000000006,
+        0.03895,
+        0.1182
+      ]
+    ],
+    "category": "Fresh holdout",
+    "human_review": {
+      "decision": "Correct",
+      "notes": "",
+      "reviewer": "local human",
+      "saved_at": "2026-12-19T05:43:34.837279+00:00"
+    }
+  }
+]
