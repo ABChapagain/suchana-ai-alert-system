@@ -1,0 +1,149 @@
+{
+  "manifest_checks": {
+    "train_manifest.csv": true,
+    "val_manifest.csv": true,
+    "test_manifest.csv": true,
+    "processed_manifest.csv": true,
+    "v2_train_manifest.csv": true,
+    "v2_val_manifest.csv": true,
+    "v2_test_manifest.csv": true,
+    "v2_processed_manifest.csv": true
+  },
+  "splits": {
+    "train": {
+      "manifest_images": 2974,
+      "disk_images": 2974,
+      "disk_labels": 2974,
+      "positive": 1906,
+      "negative": 1068,
+      "source": {
+        "achyuts-workspace-83r3p/elephant-detection-cxnt1-s0fqn": 1928,
+        "achyuts-workspace-83r3p/elephants-0e4tp-vdnfo": 296,
+        "achyuts-workspace-83r3p/elephant-in-night-uebd3": 69,
+        "lila/wcs-camera-traps": 681
+      },
+      "species": {
+        "unknown": 1491,
+        "none": 1068,
+        "african_elephant": 287,
+        "asian_elephant": 128
+      },
+      "wcs_role": {
+        "roboflow_elephant": 1787,
+        "roboflow_negative": 506,
+        "african_elephant": 119,
+        "buffalo": 109,
+        "cattle": 179,
+        "confusable_eland": 29,
+        "confusable_oryx": 21,
+        "confusable_rhino": 25,
+        "empty": 199
+      },
+      "known_locations": 308,
+      "known_sequences": 679
+    },
+    "val": {
+      "manifest_images": 709,
+      "disk_images": 709,
+      "disk_labels": 709,
+      "positive": 498,
+      "negative": 211,
+      "source": {
+        "achyuts-workspace-83r3p/elephant-detection-cxnt1-s0fqn": 451,
+        "achyuts-workspace-83r3p/elephants-0e4tp-vdnfo": 52,
+        "achyuts-workspace-83r3p/elephant-in-night-uebd3": 16,
+        "lila/wcs-camera-traps": 190
+      },
+      "species": {
+        "unknown": 415,
+        "none": 211,
+        "african_elephant": 60,
+        "asian_elephant": 23
+      },
+      "wcs_role": {
+        "roboflow_elephant": 467,
+        "roboflow_negative": 52,
+        "african_elephant": 31,
+        "buffalo": 41,
+        "cattle": 48,
+        "confusable_eland": 9,
+        "confusable_oryx": 9,
+        "confusable_rhino": 5,
+        "empty": 47
+      },
+      "known_locations": 77,
+      "known_sequences": 190
+    },
+    "test": {
+      "manifest_images": 383,
+      "disk_images": 383,
+      "disk_labels": 383,
+      "positive": 100,
+      "negative": 283,
+      "source": {
+        "lila/wcs-camera-traps": 383
+      },
+      "species": {
+        "african_elephant": 100,
+        "none": 283
+      },
+      "wcs_role": {
+        "african_elephant": 100,
+        "buffalo": 50,
+        "cattle": 58,
+        "confusable_eland": 26,
+        "empty": 149
+      },
+      "known_locations": 118,
+      "known_sequences": 377
+    }
+  },
+  "image_checksum_mismatches": [],
+  "pixel_checksum_mismatches": [],
+  "excluded_this_batch": 0,
+  "cross_boundary_intersections": {
+    "train__val": {
+      "sha256": 0,
+      "pixel_sha256": 0,
+      "site": 0,
+      "event_id": 0
+    },
+    "train__test": {
+      "sha256": 0,
+      "pixel_sha256": 0,
+      "site": 0,
+      "event_id": 0
+    },
+    "train__historical_test": {
+      "sha256": 0,
+      "pixel_sha256": 0,
+      "site": 0,
+      "event_id": 0
+    },
+    "val__test": {
+      "sha256": 0,
+      "pixel_sha256": 0,
+      "site": 0,
+      "event_id": 0
+    },
+    "val__historical_test": {
+      "sha256": 0,
+      "pixel_sha256": 0,
+      "site": 0,
+      "event_id": 0
+    },
+    "test__historical_test": {
+      "sha256": 0,
+      "pixel_sha256": 0,
+      "site": 0,
+      "event_id": 0
+    }
+  },
+  "historical_git_artifacts_checked": 73,
+  "historical_git_artifact_mismatches": [],
+  "pixel_method": "Roboflow dimensions:RGB prefix; WCS raw RGB bytes, matching original generators",
+  "v1_weights_vs_returned_archive": {
+    "ml/models/elephant_v1/weights/last.pt": true,
+    "ml/models/elephant_v1/weights/best.pt": true
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "cross_source_perceptual_matches_total": 27,
+  "matches_by_type": {
+    "v2_rf_vs_v2_holdout": 1,
+    "v2_wcs_tv_vs_v1_test": 9,
+    "v2_holdout_vs_v1_test": 8,
+    "v2_wcs_tv_vs_v2_holdout": 9
+  },
+  "holdout_sheets_generated": 24,
+  "systematic_review_rows": 1254,
+  "visual_review_status_counts": {
+    "pending_human_review": 1254
+  }
+}

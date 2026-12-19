@@ -1,0 +1,148 @@
+{
+  "scope": "All v2 cross-split pairs; dHash<=6 AND aHash<=6; candidates are not adjudicated duplicates",
+  "candidates": [
+    {
+      "pair_type": "train_vs_val",
+      "id_a": "0dcdacd4-92d5-11e9-ab63-000d3a74c7de",
+      "split_a": "train",
+      "source_a": "lila/wcs-camera-traps",
+      "id_b": "4d9bd8af-92d5-11e9-b95d-000d3a74c7de",
+      "split_b": "val",
+      "source_b": "lila/wcs-camera-traps",
+      "dhash_dist": 6,
+      "ahash_dist": 2
+    },
+    {
+      "pair_type": "train_vs_val",
+      "id_a": "324fdd40-92d5-11e9-b845-000d3a74c7de",
+      "split_a": "train",
+      "source_a": "lila/wcs-camera-traps",
+      "id_b": "41f9d332-92d5-11e9-9ae5-000d3a74c7de",
+      "split_b": "val",
+      "source_b": "lila/wcs-camera-traps",
+      "dhash_dist": 5,
+      "ahash_dist": 2
+    },
+    {
+      "pair_type": "train_vs_val",
+      "id_a": "7143a360-92d5-11e9-ad3c-000d3a74c7de",
+      "split_a": "train",
+      "source_a": "lila/wcs-camera-traps",
+      "id_b": "50d861a7-92d5-11e9-bab0-000d3a74c7de",
+      "split_b": "val",
+      "source_b": "lila/wcs-camera-traps",
+      "dhash_dist": 6,
+      "ahash_dist": 6
+    },
+    {
+      "pair_type": "train_vs_test",
+      "id_a": "6f34b462f483a04eade173d4",
+      "split_a": "train",
+      "source_a": "achyuts-workspace-83r3p/elephant-detection-cxnt1-s0fqn",
+      "id_b": "712ce5b3-92d5-11e9-a575-000d3a74c7de",
+      "split_b": "test",
+      "source_b": "lila/wcs-camera-traps",
+      "dhash_dist": 6,
+      "ahash_dist": 5
+    },
+    {
+      "pair_type": "train_vs_test",
+      "id_a": "3c096fc2-92d5-11e9-90fe-000d3a74c7de",
+      "split_a": "train",
+      "source_a": "lila/wcs-camera-traps",
+      "id_b": "3dcd6524-92d5-11e9-b166-000d3a74c7de",
+      "split_b": "test",
+      "source_b": "lila/wcs-camera-traps",
+      "dhash_dist": 3,
+      "ahash_dist": 3
+    },
+    {
+      "pair_type": "train_vs_test",
+      "id_a": "7143a360-92d5-11e9-ad3c-000d3a74c7de",
+      "split_a": "train",
+      "source_a": "lila/wcs-camera-traps",
+      "id_b": "6ed27a9e-92d5-11e9-87b6-000d3a74c7de",
+      "split_b": "test",
+      "source_b": "lila/wcs-camera-traps",
+      "dhash_dist": 5,
+      "ahash_dist": 6
+    },
+    {
+      "pair_type": "train_vs_test",
+      "id_a": "7143a360-92d5-11e9-ad3c-000d3a74c7de",
+      "split_a": "train",
+      "source_a": "lila/wcs-camera-traps",
+      "id_b": "712c4ac0-92d5-11e9-ac0f-000d3a74c7de",
+      "split_b": "test",
+      "source_b": "lila/wcs-camera-traps",
+      "dhash_dist": 4,
+      "ahash_dist": 2
+    },
+    {
+      "pair_type": "train_vs_test",
+      "id_a": "7143a360-92d5-11e9-ad3c-000d3a74c7de",
+      "split_a": "train",
+      "source_a": "lila/wcs-camera-traps",
+      "id_b": "712ce5b3-92d5-11e9-a575-000d3a74c7de",
+      "split_b": "test",
+      "source_b": "lila/wcs-camera-traps",
+      "dhash_dist": 5,
+      "ahash_dist": 3
+    },
+    {
+      "pair_type": "train_vs_test",
+      "id_a": "7143a360-92d5-11e9-ad3c-000d3a74c7de",
+      "split_a": "train",
+      "source_a": "lila/wcs-camera-traps",
+      "id_b": "712dcff6-92d5-11e9-9aa3-000d3a74c7de",
+      "split_b": "test",
+      "source_b": "lila/wcs-camera-traps",
+      "dhash_dist": 5,
+      "ahash_dist": 3
+    },
+    {
+      "pair_type": "val_vs_test",
+      "id_a": "50d861a7-92d5-11e9-bab0-000d3a74c7de",
+      "split_a": "val",
+      "source_a": "lila/wcs-camera-traps",
+      "id_b": "6ed27a9e-92d5-11e9-87b6-000d3a74c7de",
+      "split_b": "test",
+      "source_b": "lila/wcs-camera-traps",
+      "dhash_dist": 5,
+      "ahash_dist": 4
+    },
+    {
+      "pair_type": "val_vs_test",
+      "id_a": "6e020baf-92d5-11e9-99dd-000d3a74c7de",
+      "split_a": "val",
+      "source_a": "lila/wcs-camera-traps",
+      "id_b": "6ed4c4c4-92d5-11e9-a9ad-000d3a74c7de",
+      "split_b": "test",
+      "source_b": "lila/wcs-camera-traps",
+      "dhash_dist": 2,
+      "ahash_dist": 6
+    },
+    {
+      "pair_type": "val_vs_test",
+      "id_a": "6e020baf-92d5-11e9-99dd-000d3a74c7de",
+      "split_a": "val",
+      "source_a": "lila/wcs-camera-traps",
+      "id_b": "6ed5144e-92d5-11e9-99a1-000d3a74c7de",
+      "split_b": "test",
+      "source_b": "lila/wcs-camera-traps",
+      "dhash_dist": 1,
+      "ahash_dist": 6
+    },
+    {
+      "pair_type": "val_vs_test",
+      "id_a": "6e020baf-92d5-11e9-99dd-000d3a74c7de",
+      "split_a": "val",
+      "source_a": "lila/wcs-camera-traps",
+      "id_b": "6ed70e8a-92d5-11e9-961e-000d3a74c7de",
+      "split_b": "test",
+      "source_b": "lila/wcs-camera-traps",
+      "dhash_dist": 3,
+      "ahash_dist": 3
+    }
+  ]
+}
