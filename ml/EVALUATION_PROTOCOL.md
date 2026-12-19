@@ -67,3 +67,9 @@ Object-detection metrics above can be measured from annotated independent still 
   - Negatives: Empty (`n=198`): FPR `0.0000`; Cattle (`n=70`): FPR `0.0857` (`6/70`); Buffalo (`n=50`): FPR `0.3000` (`15/50`).
   - Official WCS `test` subset (`n=439`, `121` pos, `318` neg): Precision `0.6800`, Recall `0.4121`, mAP@0.5 `0.4547`, mAP@0.5:0.95 `0.3351`, Negative FPR `0.0660`.
   - Sequence-level recall (`211` positive WCS sequences): `0.3602` (`76/211`; not continuous-monitoring event recall).
+
+## V2 r1 three-model comparison (prepared, not executed)
+
+Run `python -m ml.scripts.evaluate_three_models --benchmark historical|fresh --v2-weights PATH --out-dir NEW_DIRECTORY` only after v2 training completes. Existing outputs cannot be overwritten. Models are COCO class 20 mapped to target 0, v1 target 0, and v2 target 0. Both benchmarks use common v2_r1 validation for each model's operating threshold with the existing F1-maximization grid/tie rule, plus fixed 0.35. Validation is development data, not independent test evidence. The 611-image historical benchmark informed v2 development. Fresh benchmark is frozen r1 (390 images), preserving original 383-image reference separately.
+
+All models share 640 image size, inference NMS IoU 0.70, matching IoU 0.50, and existing confidence-ranked AP implementation with inference confidence floor 0.001, independent of operating threshold. Missing subgroups return null metrics with zero sample count. Sequence recall describes sampled bursts, not continuous events. No false alarms/day or alert latency claims. Dataset annotation review is partial and nonrepresentative; see V2_DATA_PLAN.md. Four uncertain original holdout images remain included to avoid removal based on difficulty; results should disclose this annotation uncertainty.

@@ -1,0 +1,15 @@
+{
+  "dataset_version": "elephant_v2",
+  "revision": "r1",
+  "zip_path": "ml/exports/suchana_elephant_v2_training.zip",
+  "size_bytes": 580107411,
+  "size_mb": 553.23,
+  "sha256": "c53cae4c382593088a22bb252a9718f4e04e29d11563bfcf4a2f6d9bc88af1c8",
+  "weights_included": true,
+  "initial_weights_sha256": "0ebbc80d4a7680d14987a577cd21342b65ecfd94632bd9a8da63ae6417644ee1",
+  "train_images": 2971,
+  "val_images": 697,
+  "train_labels": 2971,
+  "val_labels": 697,
+  "total_entries": 7350
+}
