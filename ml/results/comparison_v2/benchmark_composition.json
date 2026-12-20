@@ -1,0 +1,72 @@
+{
+  "historical": {
+    "african_elephant": {
+      "images": 100,
+      "boxes": 142,
+      "locations": 27,
+      "sequences": 94
+    },
+    "asian_elephant": {
+      "images": 193,
+      "boxes": 226,
+      "locations": 71,
+      "sequences": 117
+    },
+    "buffalo": {
+      "images": 50,
+      "boxes": 0,
+      "locations": 10,
+      "sequences": 32
+    },
+    "cattle": {
+      "images": 70,
+      "boxes": 0,
+      "locations": 18,
+      "sequences": 70
+    },
+    "empty": {
+      "images": 198,
+      "boxes": 0,
+      "locations": 59,
+      "sequences": 198
+    }
+  },
+  "fresh": {
+    "african_elephant": {
+      "images": 99,
+      "boxes": 133,
+      "locations": 29,
+      "sequences": 94
+    },
+    "asian_elephant": {
+      "images": 8,
+      "boxes": 8,
+      "locations": 5,
+      "sequences": 5
+    },
+    "buffalo": {
+      "images": 50,
+      "boxes": 0,
+      "locations": 19,
+      "sequences": 50
+    },
+    "cattle": {
+      "images": 58,
+      "boxes": 0,
+      "locations": 15,
+      "sequences": 58
+    },
+    "confusable_eland": {
+      "images": 26,
+      "boxes": 0,
+      "locations": 13,
+      "sequences": 26
+    },
+    "empty": {
+      "images": 149,
+      "boxes": 0,
+      "locations": 42,
+      "sequences": 149
+    }
+  }
+}
