@@ -1,0 +1,40 @@
+{
+  "profile": "elephant_v2",
+  "sha256": "f9552c116c5cd7a3b92bf12362afa5d8518cefe85027d3d92f91bac2a7a5ab1d",
+  "names": {
+    "0": "elephant"
+  },
+  "class_ids": [
+    0
+  ],
+  "imgsz": 640,
+  "threshold": 0.35,
+  "smoke_only_not_new_evaluation": true,
+  "images": [
+    {
+      "image_id": "3e16f198-92d5-11e9-a641-000d3a74c7de",
+      "role": "asian_elephant",
+      "detections": 1,
+      "classes": [
+        0.0
+      ],
+      "confidences": [
+        0.7995081543922424
+      ]
+    },
+    {
+      "image_id": "0c794068-92d5-11e9-9c03-000d3a74c7de",
+      "role": "african_elephant",
+      "detections": 0,
+      "classes": [],
+      "confidences": []
+    },
+    {
+      "image_id": "0b2f346c-92d5-11e9-898a-000d3a74c7de",
+      "role": "cattle",
+      "detections": 0,
+      "classes": [],
+      "confidences": []
+    }
+  ]
+}

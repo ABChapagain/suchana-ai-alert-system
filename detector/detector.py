@@ -1,14 +1,15 @@
 """Run from the monorepo root: python -m detector.detector."""
 
+import hashlib
 import json
 import logging
 import time
 from datetime import UTC, datetime
-from pathlib import Path
 from uuid import uuid4
 
 from detector.config import DetectorConfig
-from detector.logic import EventGate, elephant_class_ids
+from detector.logic import ConfirmationWindow, EventGate
+from detector.models import load_model
 from detector.preview import Preview
 from detector.worker import NetworkWorker
 
@@ -17,35 +18,43 @@ logger = logging.getLogger(__name__)
 
 def main():
     import cv2
-    from ultralytics import YOLO
 
     config = DetectorConfig()
-    model_path, pretrained = config.model_path()
-    logger.info(
-        "detector_starting mode=%s",
-        "pretrained-development" if pretrained else "configured-weights",
-    )
-    model = YOLO(model_path)
-    ids = elephant_class_ids(model.names)
-    model_name = (
-        f"{Path(model_path).name} ({'pretrained COCO' if pretrained else 'configured weights'})"
-    )
-    logger.info("model_loaded name=%s elephant_class_ids=%s", model_name, ids)
+    model_name = f'{config.model_profile} YOLO11n; {config.confirmation_hits}/{config.confirmation_window} observations; age={config.confirmation_max_age_seconds}s'
+    try:
+        model, ids, checksum = load_model(config)
+    except Exception:
+        from detector.api_client import ApiClient
+        client = ApiClient(config)
+        try:
+            client.heartbeat(False, f'{config.model_profile}: model load failed', config.camera_source)
+        except Exception:
+            logger.warning('Unable to report inactive status; backend heartbeat expiry applies')
+        finally:
+            client.close()
+        raise
+    logger.info('model_loaded profile=%s sha256=%s classes=%s imgsz=640', config.model_profile, checksum, ids)
     camera = None
     worker = NetworkWorker(config, model_name)
     preview = Preview(config)
     gate = EventGate()
+    confirmation = ConfirmationWindow(config.confirmation_hits, config.confirmation_window, config.confirmation_max_age_seconds, config.observation_interval_seconds)
+    previous_capture = None
+    next_observation = 0.0
     try:
         worker.start()
         preview.start()
         while True:
             if time.monotonic() >= preview.enabled_until:
+                confirmation.reset()
+                previous_capture = None
                 if camera is not None:
                     camera.release()
                     camera = None
                     preview.latest = None
                     worker.active = False
-                    cv2.destroyAllWindows()
+                    if config.show_preview:
+                        cv2.destroyAllWindows()
                     logger.info("camera_released")
                 time.sleep(0.1)
                 continue
@@ -53,6 +62,8 @@ def main():
                 camera = cv2.VideoCapture(config.camera_index)
             ok, frame = camera.read()
             if not ok:
+                confirmation.reset()
+                previous_capture = None
                 camera.release()
                 camera = None
                 preview.latest = None
@@ -65,7 +76,18 @@ def main():
             worker.active = True
             worker.last_frame = time.monotonic()
             threshold, cooldown = worker.settings
-            results = model.predict(frame, classes=ids, conf=threshold, verbose=False)[0]
+            captured_at = time.monotonic()
+            if captured_at < next_observation:
+                time.sleep(0.005)
+                continue
+            next_observation = captured_at + config.observation_interval_seconds
+            # Identical capture bytes are conservatively not independent evidence.
+            frame_id = hashlib.sha256(frame.tobytes()).digest()
+            if frame_id == previous_capture:
+                confirmation.observe(frame_id, False, captured_at, (threshold, cooldown))
+                continue
+            previous_capture = frame_id
+            results = model.predict(frame, classes=ids, conf=threshold, imgsz=640, verbose=False)[0]
             annotated = frame.copy()
             elephants = []
             for box in results.boxes:
@@ -106,7 +128,9 @@ def main():
             )
             confidence = max((item["confidence"] for item in elephants), default=0.0)
             now = time.monotonic()
-            if gate.eligible("elephant", confidence, threshold, cooldown, now):
+            confirmed = confirmation.observe(frame_id, bool(elephants), captured_at, (threshold, cooldown))
+            # An observation that became stale during inference cannot create an event.
+            if confirmed and now - captured_at < config.confirmation_max_age_seconds and gate.eligible("elephant", confidence, threshold, cooldown, now):
                 ok, encoded = cv2.imencode(".jpg", annotated)
                 if ok:
                     metadata = {
@@ -144,7 +168,8 @@ def main():
         preview.done.set()
         if camera is not None:
             camera.release()
-        cv2.destroyAllWindows()
+        if config.show_preview:
+            cv2.destroyAllWindows()
         if worker.is_alive():
             worker.stop()
         logger.info("detector_stopped")

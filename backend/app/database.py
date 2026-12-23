@@ -26,7 +26,7 @@ async def connect(config):
             {"_id": "global"},
             {
                 "$setOnInsert": {
-                    "confidence_threshold": 0.60,
+                    "confidence_threshold": 0.35,
                     "alert_cooldown_seconds": 30,
                     "updated_at": utcnow(),
                     "updated_by": None,

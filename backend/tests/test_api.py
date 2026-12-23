@@ -86,6 +86,8 @@ def test_cooldown_and_idempotency(client, auth, upload):
 
 
 def test_invalid_detection(client, auth, upload):
+    # Preserve rejection coverage for an explicitly saved 0.60 threshold.
+    client.test_db.settings.update_one({}, {"$set": {"confidence_threshold": 0.60}})
     for fields in [
         {"confidence": "0.5"},
         {"confidence": "nan"},
@@ -182,3 +184,9 @@ def test_websocket_rejects_invalid_token(client):
             raise AssertionError("Invalid socket was accepted")
         except WebSocketDisconnect as exc:
             assert exc.code == 4401
+
+
+def test_prototype_threshold_default(client, upload):
+    assert client.test_db.settings.find_one({})['confidence_threshold'] == 0.35
+    assert upload(confidence='0.34').status_code == 422
+    assert upload(confidence='0.40').status_code == 201

@@ -1,6 +1,7 @@
 from pathlib import Path
+from typing import Literal
 
-from pydantic import Field, SecretStr
+from pydantic import Field, SecretStr, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 DETECTOR_DIR = Path(__file__).resolve().parent
@@ -11,9 +12,13 @@ class DetectorConfig(BaseSettings):
     backend_url: str = "http://127.0.0.1:8000"
     detector_api_key: SecretStr
     camera_index: int = 0
-    yolo_model_path: str = "model/best.pt"
-    allow_pretrained_fallback: bool = True
-    confidence_threshold: float = Field(default=0.60, ge=0.10, le=0.99)
+    model_profile: Literal['elephant_v2', 'coco'] = 'elephant_v2'
+    yolo_model_path: str = ''
+    confirmation_hits: int = Field(default=3, ge=1, le=100)
+    confirmation_window: int = Field(default=5, ge=1, le=100)
+    observation_interval_seconds: float = Field(default=0.5, gt=0, le=30)
+    confirmation_max_age_seconds: float = Field(default=5, gt=0, le=300)
+    confidence_threshold: float = Field(default=0.35, ge=0.10, le=0.99)
     alert_cooldown_seconds: int = Field(default=30, ge=1, le=3600)
     heartbeat_seconds: int = Field(default=10, ge=1, le=30)
     settings_poll_seconds: int = Field(default=15, ge=1)
@@ -23,14 +28,20 @@ class DetectorConfig(BaseSettings):
     def camera_source(self):
         return f"laptop-webcam-{self.camera_index}"
 
+    @model_validator(mode='after')
+    def validate_confirmation(self):
+        if self.confirmation_hits > self.confirmation_window:
+            raise ValueError('CONFIRMATION_HITS must not exceed CONFIRMATION_WINDOW')
+        if self.confirmation_max_age_seconds <= (self.confirmation_hits - 1) * self.observation_interval_seconds:
+            raise ValueError('Confirmation age must allow the required observations')
+        return self
+
     def model_path(self) -> tuple[str, bool]:
-        path = Path(self.yolo_model_path) if self.yolo_model_path else None
-        if path is not None and not path.is_absolute():
+        default = '../ml/models/elephant_v2/weights/best.pt' if self.model_profile == 'elephant_v2' else 'model/yolo11n.pt'
+        path = Path(self.yolo_model_path or default)
+        if not path.is_absolute():
             path = DETECTOR_DIR / path
-        if path is not None and path.is_file():
-            return str(path), False
-        if not self.allow_pretrained_fallback:
-            raise FileNotFoundError(
-                "Configured YOLO model missing and pretrained fallback disabled"
-            )
-        return str(DETECTOR_DIR / "model/yolo11n.pt"), True
+        path = path.resolve()
+        if not path.is_file():
+            raise FileNotFoundError(f'Missing {self.model_profile} weights: {path}. See detector/README.md artifact restoration; no fallback is permitted.')
+        return str(path), self.model_profile == 'coco'
