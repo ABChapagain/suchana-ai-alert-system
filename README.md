@@ -136,3 +136,7 @@ Use localhost for desktop development. Phones require a trusted HTTPS origin ser
 Sign in, expand Background notifications under Camera monitor and enable notifications. Allow the browser prompt. Use the browser install menu if available. On iOS/iPadOS 16.4+ first use Safari Share → Add to Home Screen, then launch that icon and enable notifications. Close the dashboard and trigger a controlled detection to verify delivery. Notifications show time, count if known and confidence on the lock screen. Tapping opens Alerts and may require login. Explicit sign-out removes the device subscription. Closing the tab preserves it.
 
 The detector and backend must stay running with internet access. Web Push uses browser providers and a two-minute expiry. Delivery depends on browser and OS policies. Device settings control notification sound. The custom MP3 plays only in an open dashboard. The worker caches no camera frames or authenticated responses.
+
+### Controlled elephant_v2 prototype
+
+The detector now defaults to checksum-verified elephant_v2 (class0, confidence0.35, imgsz640) with provisional3-of-5 timed observation confirmation. Existing backend saved thresholds remain authoritative; select0.35 in dashboard Settings for the recommended experiment. Explicit COCO baseline mode remains available. See [detector configuration, artifact restoration and commands](detector/README.md). This remains an academic prototype, not a validated standalone safety system.
