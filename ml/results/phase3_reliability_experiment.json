@@ -1,0 +1,14 @@
+{
+  "kind": "isolated local integration, failure injection; not field measurement",
+  "test": "backend/tests/test_delivery_reliability.py::test_local_outage_restart_and_lost_ack_experiment",
+  "accepted": 3,
+  "pending_during_outage": 3,
+  "delivered_after_recovery": 3,
+  "pending_after_recovery": 0,
+  "rejected": 0,
+  "duplicate_acknowledgements": 1,
+  "mongo_detection_records": 3,
+  "mongo_alert_records": 3,
+  "external_notifications": "mocked",
+  "timestamp_check": "original timestamp text preserved; Mongo datetime has millisecond precision"
+}

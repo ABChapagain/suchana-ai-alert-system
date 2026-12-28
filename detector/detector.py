@@ -37,6 +37,7 @@ def main():
     camera = None
     worker = NetworkWorker(config, model_name)
     preview = Preview(config)
+    preview.cache = getattr(worker, "cache", None)
     gate = EventGate()
     confirmation = ConfirmationWindow(config.confirmation_hits, config.confirmation_window, config.confirmation_max_age_seconds, config.observation_interval_seconds)
     previous_capture = None

@@ -73,8 +73,9 @@ def test_detection_lifecycle(client, auth, upload):
 
 def test_cooldown_and_idempotency(client, auth, upload):
     event_id = str(uuid4())
-    first = upload(event_id=event_id)
-    retry = upload(event_id=event_id)
+    original_time = utcnow().isoformat()
+    first = upload(event_id=event_id, detected_at=original_time)
+    retry = upload(event_id=event_id, detected_at=original_time)
     assert first.status_code == 201 and retry.status_code == 200
     assert first.json()["id"] == retry.json()["id"]
     assert upload().status_code == 429

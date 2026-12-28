@@ -1,3 +1,5 @@
+import hashlib
+import json
 import logging
 from datetime import UTC, timedelta
 
@@ -5,24 +7,46 @@ from app.services.images import save_image
 from app.utils.documents import public, utcnow
 from bson import ObjectId
 from fastapi import HTTPException
+from pymongo.errors import DuplicateKeyError
 
 logger = logging.getLogger(__name__)
 
 
 async def create_detection(app, body, event_id, image):
     db = app.state.db
+    raw = image  # Already validated and normalized bytes from the route.
+    canonical = body.model_dump(mode='json')
+    canonical['detected_at'] = body.detected_at.astimezone(UTC).isoformat()
+    fingerprint = hashlib.sha256(json.dumps(canonical, sort_keys=True).encode() + raw).hexdigest()
+
+    async def acknowledge(existing):
+        if existing.get('payload_sha256') and existing['payload_sha256'] != fingerprint:
+            raise HTTPException(409, 'Event UUID reused with conflicting payload')
+        if not existing.get('payload_sha256'):
+            for key, value in body.model_dump().items():
+                if key == 'detected_at':
+                    value = value.replace(microsecond=(value.microsecond // 1000) * 1000)
+                if existing.get(key) != value:
+                    raise HTTPException(409, 'Legacy event UUID conflicts with stored data')
+        # Repair the persistence crash window without replaying downstream notifications.
+        try:
+            await db.alerts.update_one({'detection_id': existing['_id']}, {'$setOnInsert': {
+            '_id': ObjectId(), 'detection_id': existing['_id'], 'message': 'Warning: Elephant detected!',
+            'status': 'unread', 'created_at': existing['created_at'],
+            'acknowledged_at': None, 'acknowledged_by': None}}, upsert=True)
+        except DuplicateKeyError:
+            pass  # Concurrent idempotent repair already inserted the unique alert.
+        return public(existing), False
     # One worker serializes create/delete operations. The unique event ID also makes retries safe.
     async with app.state.event_lock:
         existing = await db.detections.find_one({"event_id": str(event_id)})
         if existing:
-            return public(existing), False
+            return await acknowledge(existing)
         settings = await db.settings.find_one({"_id": "global"})
         now = utcnow()
-        if body.detected_at > now + timedelta(minutes=2) or body.detected_at < now - timedelta(
-            days=1
-        ):
+        if body.detected_at > now + timedelta(minutes=2):
             raise HTTPException(
-                422, "Detection timestamp must be within the past day (2 minute clock tolerance)"
+                422, "Detection timestamp must not be in the future (2 minute clock tolerance)"
             )
         if not settings.get("camera_enabled", True):
             raise HTTPException(409, "Camera disabled")
@@ -39,6 +63,8 @@ async def create_detection(app, body, event_id, image):
             }
         )
         if recent:
+            if recent.get("event_id") == str(event_id):
+                return await acknowledge(recent)
             raise HTTPException(
                 429,
                 "Alert cooldown active",
@@ -50,7 +76,9 @@ async def create_detection(app, body, event_id, image):
             **body.model_dump(),
             "elephant_count": len(body.elephants) if body.elephants else None,
             "event_id": str(event_id),
+            "payload_sha256": fingerprint,
             "detected_at": body.detected_at.astimezone(UTC),
+            "detected_at_original": body.detected_at.isoformat(),
             "image_url": f"/api/v1/media/{filename}",
             "alert_generated": True,
             "created_at": now,
@@ -64,16 +92,22 @@ async def create_detection(app, body, event_id, image):
             "acknowledged_at": None,
             "acknowledged_by": None,
         }
+        inserted = False
         try:
             await db.detections.insert_one(detection)
+            inserted = True
             await db.alerts.insert_one(alert)
-        except Exception:
-            # Standalone MongoDB has no transactions. Best-effort compensation is documented.
-            try:
-                await db.alerts.delete_one({"_id": alert["_id"]})
-                await db.detections.delete_one({"_id": detection["_id"]})
-            finally:
+        except DuplicateKeyError:
+            if not inserted:
                 (app.state.config.upload_dir / filename).unlink(missing_ok=True)
+            existing = await db.detections.find_one({'event_id': str(event_id)})
+            if existing:
+                return await acknowledge(existing)
+            raise
+        except Exception:
+            # An insert timeout can mean committed-but-unacknowledged. Retain evidence
+            # rather than deleting a file that a durable document may reference.
+            # A genuinely failed insert can leave an orphan for operator cleanup.
             raise
         logger.info(
             "alert_generated detection_id=%s confidence=%.3f", detection["_id"], body.confidence

@@ -20,7 +20,7 @@ def public(document: dict | None) -> dict | None:
     result = {
         ("id" if key == "_id" else key): value
         for key, value in document.items()
-        if key not in {"password_hash", "event_id"}
+        if key not in {"password_hash", "event_id", "payload_sha256"}
     }
     return {
         key: str(value) if isinstance(value, ObjectId) else value for key, value in result.items()

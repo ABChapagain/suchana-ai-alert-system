@@ -18,7 +18,7 @@ def test_api_failure_is_retryable():
 
 
 @pytest.mark.parametrize(
-    "status,retryable", [(401, False), (422, False), (429, False), (503, True)]
+    "status,retryable", [(401, True), (422, False), (429, True), (503, True)]
 )
 def test_http_rejection(status, retryable):
     with httpx.Client(

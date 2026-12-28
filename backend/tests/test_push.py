@@ -15,8 +15,10 @@ def test_push(client, auth, upload, monkeypatch):
     sub["endpoint"] = "https://fcm.googleapis.com/fcm/send/test"
     identifier = client.put(path, json=sub, headers=auth).json()["id"]
     event = str(uuid4())
-    assert upload(event_id=event).status_code == 201
-    assert upload(event_id=event).status_code == 200
+    from app.utils.documents import utcnow
+    timestamp = utcnow().isoformat()
+    assert upload(event_id=event, detected_at=timestamp).status_code == 201
+    assert upload(event_id=event, detected_at=timestamp).status_code == 200
     send.assert_called_once()
     assert client.delete(path + "/" + identifier, headers=auth).status_code == 204
     assert upload(camera_source="other").status_code == 201

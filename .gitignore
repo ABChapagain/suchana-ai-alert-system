@@ -54,3 +54,6 @@ ml/data/manifests/v2_r1_attempt1_*
 ml/data/processed/elephant_v2_r1_attempt1/
 ml/data/review/v2_asian_elephants/images/
 ml/data/review/v2_asian_elephants/labels_pending/
+
+# Durable detector runtime queue, locks and settings (never commit evidence payloads)
+detector/runtime/

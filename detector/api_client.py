@@ -19,6 +19,11 @@ class ApiClient:
             timeout=httpx.Timeout(8, connect=3),
         )
 
+    def settings_document(self):
+        response = self.client.get("/api/v1/detector/settings")
+        response.raise_for_status()
+        return response.json()
+
     def settings(self) -> tuple[float, int]:
         response = self.client.get("/api/v1/detector/settings")
         response.raise_for_status()
@@ -50,12 +55,15 @@ class ApiClient:
                 files={"image": ("capture.jpg", jpeg, "image/jpeg")},
             )
             response.raise_for_status()
-            return response.json()
+            data = response.json()
+            if not isinstance(data, dict) or not data.get('id'):
+                raise ValueError('Missing durable acceptance acknowledgement')
+            return data
         except httpx.HTTPStatusError as exc:
-            # 4xx rejections require changed settings/credentials, not repeated uploads.
+            # Keep auth/throttle failures pending; quarantine other permanent rejections.
             raise DeliveryError(
                 f"Backend rejected event: HTTP {exc.response.status_code}",
-                retryable=exc.response.status_code >= 500,
+                retryable=exc.response.status_code >= 500 or exc.response.status_code in (401, 403, 408, 429),
             ) from exc
         except (httpx.RequestError, ValueError) as exc:
             raise DeliveryError("Backend unreachable or response malformed") from exc

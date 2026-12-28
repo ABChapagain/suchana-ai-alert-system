@@ -36,17 +36,22 @@ def test_database_outage_returns_structured_503(client, monkeypatch):
     assert response.json()["error"]["message"] == "Database unavailable; retry shortly"
 
 
-def test_failed_alert_write_compensates_detection_and_image(client, upload, monkeypatch):
+def test_failed_alert_write_retains_durable_detection_for_repair(client, upload, monkeypatch):
     alerts = client.app.state.db.alerts
     monkeypatch.setattr(
         alerts, "insert_one", AsyncMock(side_effect=ServerSelectionTimeoutError("test failure"))
     )
     monkeypatch.setattr(client.app.state.db, "alerts", alerts, raising=False)
-    response = upload()
+    from uuid import uuid4
+    identifier, timestamp = str(uuid4()), utcnow().isoformat()
+    response = upload(event_id=identifier, detected_at=timestamp)
     assert response.status_code == 503
-    assert client.test_db.detections.count_documents({}) == 0
+    assert client.test_db.detections.count_documents({}) == 1
     assert client.test_db.alerts.count_documents({}) == 0
-    assert list(client.app.state.config.upload_dir.glob("*.jpg")) == []
+    assert len(list(client.app.state.config.upload_dir.glob("*.jpg"))) == 1
+    assert upload(event_id=identifier, detected_at=timestamp).status_code == 200
+    assert client.test_db.detections.count_documents({}) == 1
+    assert client.test_db.alerts.count_documents({}) == 1
 
 
 def test_concurrent_events_enforce_cooldown(client, upload):

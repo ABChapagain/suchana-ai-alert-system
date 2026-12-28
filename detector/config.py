@@ -23,6 +23,10 @@ class DetectorConfig(BaseSettings):
     heartbeat_seconds: int = Field(default=10, ge=1, le=30)
     settings_poll_seconds: int = Field(default=15, ge=1)
     show_preview: bool = True
+    queue_path: Path = DETECTOR_DIR / 'runtime/events.sqlite3'
+    settings_cache_path: Path = DETECTOR_DIR / 'runtime/settings.json'
+    queue_max_events: int = Field(default=1000, ge=1)
+    queue_max_bytes: int = Field(default=268435456, ge=1048576)
 
     @property
     def camera_source(self):
@@ -30,6 +34,9 @@ class DetectorConfig(BaseSettings):
 
     @model_validator(mode='after')
     def validate_confirmation(self):
+        for name in ("queue_path", "settings_cache_path"):
+            value = getattr(self, name)
+            setattr(self, name, (value if value.is_absolute() else DETECTOR_DIR / value).resolve())
         if self.confirmation_hits > self.confirmation_window:
             raise ValueError('CONFIRMATION_HITS must not exceed CONFIRMATION_WINDOW')
         if self.confirmation_max_age_seconds <= (self.confirmation_hits - 1) * self.observation_interval_seconds:

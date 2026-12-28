@@ -32,7 +32,9 @@ async def status_data(db, config):
 @router.get("/settings", dependencies=[Depends(current_user)])
 @router.get("/detector/settings", dependencies=[Depends(detector_key)])
 async def settings(db=Depends(database)):
-    return public(await db.settings.find_one({"_id": "global"}))
+    value = public(await db.settings.find_one({"_id": "global"}))
+    value.setdefault("camera_enabled", True)
+    return value
 
 
 @router.patch("/settings")
