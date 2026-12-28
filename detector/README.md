@@ -69,3 +69,69 @@ backend/.venv/bin/ruff check .
 ```
 
 Actual model-load and three-image smoke evidence is saved in `ml/results/v2_integration_smoke.json`. This reuses existing images and is not an independent evaluation. Webcam operation and real video confirmation accuracy/latency still need a controlled manual run. Partial WCS annotation review, only8 fresh Asian images, missing Nepal data and unknown capture conditions remain limitations. Never use this academic prototype as a standalone wildlife safety system.
+
+## Phase 3: durable acceptance and offline operation
+
+This section supersedes the earlier in-memory queue and six-second permission-expiry descriptions.
+
+Capture/confirmation remains separate from acceptance and delivery. The capture loop performs a short local SQLite transaction; network requests run only in background threads. Atomic acceptance uses a Python lock plus SQLite `BEGIN IMMEDIATE`: inspect UUID/capacity/camera cooldown, insert metadata and JPEG BLOB, update persisted cooldown, commit, then advance monotonic in-process cooldown. Failed storage does not consume cooldown; it logs `durable_enqueue_failed event_not_accepted`. Synchronous disk work can still delay capture during slow/full disk conditions.
+
+Default database: `detector/runtime/events.sqlite3`; settings cache: `detector/runtime/settings.json`. Optional QUEUE_PATH and SETTINGS_CACHE_PATH resolve relative to detector/ unless absolute. Runtime data is Git-ignored. JPEG evidence is inside the transaction (no orphan snapshot-file window). Events retain UUID, original timestamp, confidence/model/camera/boxes, evidence hash, pending/delivered/rejected status, attempts, retry time and last error. Credentials are not queued. SQLite uses FULL synchronization. Never edit or delete the queue while the detector runs.
+
+Limits:1000 pending+rejected events and256MiB logical queued data by default; configurable QUEUE_MAX_EVENTS/QUEUE_MAX_BYTES. SQLite database pages are also capped approximately to the byte limit plus256KiB, with minimum256KiB. Rollback journals can temporarily require additional disk space (budget roughly twice the database limit). Delivered JPEGs are cleared only after acknowledgement; the latest1000 delivered metadata rows remain. Disk exhaustion/saturation rejects new acceptance visibly, without discarding accepted events. Rejected events retain evidence and consume capacity until investigated. No automatic retention deletion of undelivered records.
+
+In-process cooldown uses monotonic elapsed time; restart uses persisted wall-clock acceptance time (backward wall-clock jumps conservatively delay acceptance). Restart cannot guarantee elapsed real time under arbitrary clock changes. Multiple SQLite connections serialize acceptance; one POSIX file-lock owner performs network delivery per queue. Supported runtime platforms for this lock are macOS/Linux. Run one detector process per camera/settings cache.
+
+At-least-once delivery attempts use bounded8s HTTP timeouts (3s connect), capped exponential backoff with75–100% jitter (maximum256s with current exponent cap). Timeouts/refusal,401/403,408/429 and5xx remain pending without an attempt-count drop limit. Authentication errors require operator correction. Other4xx become visible rejected records; malformed success acknowledgements retry. Shutdown stops new work, waits up to20s and retains all unacknowledged events. Status logs show connectivity, cache retrieval time, queue counts/oldest age and retry errors. A queued event is NOT an alert delivered to users.
+
+Backend event UUID and alert detection-ID unique indexes already existed and are preserved; no destructive index migration is performed. New normalized payload/evidence fingerprints reject conflicting UUID reuse with409. Legacy records compare available semantic metadata (legacy evidence hash cannot be reconstructed exactly). Duplicate acceptance returns200 and does not reschedule notifications. If detection persistence succeeds but alert persistence fails, retry repairs the missing unique alert. Events older than one day are now accepted with original timestamps; future timestamp validation remains. `detected_at_original` preserves microsecond timestamp text alongside MongoDB's millisecond datetime.
+
+Backend camera-disable/threshold checks remain authoritative for first ingestion. Delayed events rejected by changed policy remain quarantined locally; restoring connectivity does not override administrator decisions. Backend receipt-time cooldown can return429 during backlog recovery; these now retry rather than disappear. The application's in-process lock serializes distinct-event cooldown for its supported single backend worker; distributed multi-worker cooldown is NOT guaranteed by this phase. UUID uniqueness itself remains database-enforced.
+
+There is still a crash window after MongoDB persistence and before WebSocket/BackgroundTasks push dispatch. Retry repairs storage, but does not replay these notifications. Notification delivery is best effort, not exactly once or durably guaranteed. Standalone MongoDB and image storage are not one atomic transaction; a crash can leave an unreferenced backend image. These are explicit remaining limitations.
+
+### Settings authority
+
+Validated backend settings are atomically written (fsync+replace) with schema1 and retrieval time. Cache includes confidence/cooldown and explicit camera_enabled. Invalid responses leave a valid cache intact. With a valid enabled cache, capture/inference/confirmation continue during outages and enqueue locally; a disabled cache stays disabled. First offline startup with no valid cache stays paused until authorized settings arrive. Local threshold defaults do NOT authorize unknown camera state. Settings have no automatic offline expiration in this phase: last authorization persists, including across restart; remote changes cannot be learned while disconnected. Timestamp/freshness is logged. Timed administrative pause is deferred to Phase4.
+
+### Inspect and recover
+
+From repository root:
+
+```sh
+sqlite3 detector/runtime/events.sqlite3 "SELECT status,count(*),min(accepted) FROM events GROUP BY status;"
+sqlite3 detector/runtime/events.sqlite3 "SELECT id,status,attempts,retry_at,error FROM events WHERE status!='delivered';"
+```
+
+Stop detector before backups: copy the entire runtime directory to a safe location. Investigate rejected payload/policy first. After correcting the cause, requeue a specifically approved ID (retain its payload/UUID):
+
+```sh
+sqlite3 detector/runtime/events.sqlite3 "UPDATE events SET status='pending',retry_at=0 WHERE id='REPLACE_WITH_REVIEWED_UUID' AND status='rejected';"
+```
+
+Do not delete undelivered rows to free space. Back up, investigate and increase limits/disk capacity where appropriate. At-cap SQLite may require extra headroom to update delivery status; retain backup before changing limits. The cache contains no credentials but queue images may contain sensitive camera evidence; restrict access to the runtime directory.
+
+### Controlled outage test, without external notifications
+
+The automated experiment uses isolated temporary MongoDB, mocked notifications and HTTP failure injection:
+
+```sh
+backend/.venv/bin/python -m pytest backend/tests/test_delivery_reliability.py::test_local_outage_restart_and_lost_ack_experiment -q
+backend/.venv/bin/python -m pytest detector/tests/test_reliability.py -q
+```
+
+For a manual camera experiment, use a disposable backend database with no Push subscriptions. Start backend with the root README command, start detector, enable camera and verify authorized settings were cached. Stop only that backend process with Control+C; leave detector running. Observe disconnected/cache/queue logs and use the SQLite count query above. Restart the same backend command; pending records should drain while original timestamps remain. Do not perform this experiment against real subscribers. Lack of elephant detections yields zero queue events; do not fabricate observations. These are local engineering tests, not field-reliability or latency measurements.
+
+Exact local backend restart command (repository root, disposable test configuration and MongoDB already running):
+
+```sh
+(cd backend && .venv/bin/python -m uvicorn app.main:app --host 127.0.0.1 --port 8000 --workers 1)
+```
+
+In another terminal:
+
+```sh
+detector/.venv/bin/python -m detector.detector
+```
+
+Use Control+C in the backend terminal only to simulate outage, then repeat its command to recover. Do not enable real external notification subscriptions in this test environment.

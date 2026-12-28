@@ -140,3 +140,5 @@ The detector and backend must stay running with internet access. Web Push uses b
 ### Controlled elephant_v2 prototype
 
 The detector now defaults to checksum-verified elephant_v2 (class0, confidence0.35, imgsz640) with provisional3-of-5 timed observation confirmation. Existing backend saved thresholds remain authoritative; select0.35 in dashboard Settings for the recommended experiment. Explicit COCO baseline mode remains available. See [detector configuration, artifact restoration and commands](detector/README.md). This remains an academic prototype, not a validated standalone safety system.
+
+Phase3 adds a SQLite detector outbox and persisted authorized settings. Offline detection continues only with a valid enabled cache; unknown authorization stays paused. See [durable delivery and recovery](detector/README.md#phase-3-durable-acceptance-and-offline-operation). Locally queued events are not confirmed remote notifications.
