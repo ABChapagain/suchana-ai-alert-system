@@ -1,0 +1,8 @@
+video_id,category,species,duration_seconds,frames_read,inference_observations,wall_seconds,processing_fps,gt_events,confirmed_events,matched_events,missed_events,false_alarms,duplicate_alerts,confirmation_latency_s
+african_day_001,positive,african_elephant,21.288,638,40,4.4022,144.929,1,1,1,0,0,0,1.001
+asian_day_001,positive,unknown,6.473,194,13,1.2923,150.122,1,1,1,0,0,0,1.001
+asian_day_002,positive,asian_elephant,9.84,246,19,2.591,94.945,1,1,1,0,0,0,1.04
+buffalo_001,negative_buffalo,none,18.48,462,36,3.9635,116.563,0,1,0,0,1,0,
+cattle_001,negative_cattle,none,18.2,546,37,2.0436,267.176,0,1,0,0,1,0,
+empty_001,negative_empty,none,35.302,1058,71,2.7337,387.017,0,0,0,0,0,0,
+wildlife_001,negative_other_wildlife,none,29.16,729,57,5.3287,136.805,0,1,0,0,1,0,

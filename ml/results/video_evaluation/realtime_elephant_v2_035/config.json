@@ -1,0 +1,11 @@
+{
+  "model_profile": "elephant_v2",
+  "model_sha256": "f9552c116c5cd7a3b92bf12362afa5d8518cefe85027d3d92f91bac2a7a5ab1d",
+  "confidence_threshold": 0.35,
+  "realtime": true,
+  "confirmation_hits": 3,
+  "confirmation_window": 5,
+  "observation_interval_seconds": 0.5,
+  "confirmation_max_age_seconds": 5.0,
+  "alert_cooldown_seconds": 30
+}

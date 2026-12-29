@@ -1,0 +1,11 @@
+{
+  "model_profile": "coco",
+  "model_sha256": "0ebbc80d4a7680d14987a577cd21342b65ecfd94632bd9a8da63ae6417644ee1",
+  "confidence_threshold": 0.35,
+  "realtime": false,
+  "confirmation_hits": 3,
+  "confirmation_window": 5,
+  "observation_interval_seconds": 0.5,
+  "confirmation_max_age_seconds": 5.0,
+  "alert_cooldown_seconds": 30
+}

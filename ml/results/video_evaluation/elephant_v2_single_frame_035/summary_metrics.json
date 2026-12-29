@@ -1,0 +1,46 @@
+{
+  "gt_events": 3,
+  "confirmed_events": 6,
+  "matched_events": 3,
+  "missed_events": 0,
+  "false_alarm_events": 3,
+  "duplicate_alerts": 0,
+  "ignored_predictions": 0,
+  "event_recall": 1.0,
+  "event_precision": 0.5,
+  "event_f1": 0.6667,
+  "total_duration_seconds": 138.743,
+  "eligible_negative_seconds": 101.142,
+  "false_alarms_per_hour": 106.7806,
+  "confirmation_latency_seconds": {
+    "n": 3,
+    "min": 0.0,
+    "median": 0.0,
+    "mean": 0.0,
+    "p90": 0.0,
+    "max": 0.0
+  },
+  "strict_within_event_sensitivity": {
+    "gt_events": 3,
+    "confirmed_events": 6,
+    "matched_events": 3,
+    "missed_events": 0,
+    "false_alarm_events": 3,
+    "duplicate_alerts": 0,
+    "ignored_predictions": 0,
+    "event_recall": 1.0,
+    "event_precision": 0.5,
+    "event_f1": 0.6667,
+    "total_duration_seconds": 138.743,
+    "eligible_negative_seconds": 101.142,
+    "false_alarms_per_hour": 106.7806,
+    "confirmation_latency_seconds": {
+      "n": 3,
+      "min": 0.0,
+      "median": 0.0,
+      "mean": 0.0,
+      "p90": 0.0,
+      "max": 0.0
+    }
+  }
+}

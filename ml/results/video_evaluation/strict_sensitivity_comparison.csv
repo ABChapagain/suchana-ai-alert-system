@@ -1,0 +1,6 @@
+experiment_id,name,tol5_matched,strict0_matched,tol5_missed,strict0_missed,tol5_fa,strict0_fa,tol5_recall,strict0_recall,tol5_precision,strict0_precision
+E1,coco_baseline_035,3,3,0,0,1,1,1.0,1.0,0.75,0.75
+E2,elephant_v1_selected_050,3,3,0,0,3,3,1.0,1.0,0.5,0.5
+E3,elephant_v1_common_035,3,3,0,0,3,3,1.0,1.0,0.5,0.5
+E4,elephant_v2_confirmed_035,3,3,0,0,3,3,1.0,1.0,0.5,0.5
+E5,elephant_v2_single_frame_035,3,3,0,0,3,3,1.0,1.0,0.5,0.5

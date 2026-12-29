@@ -1,0 +1,15 @@
+{
+  "video_id": "asian_day_002",
+  "detector_stdout": "DETECTOR_ACCEPTED 1 bd51db95-d863-41bd-96c6-0eceb77d44f8",
+  "detector_returncode": 0,
+  "persisted_detections": 1,
+  "persisted_alerts": 1,
+  "notification_jobs": 1,
+  "completed_mocked_jobs": 1,
+  "pending_jobs": 0,
+  "rejected_jobs": 0,
+  "event_id": "bd51db95-d863-41bd-96c6-0eceb77d44f8",
+  "mocked_push_calls": 1,
+  "alert_to_job_ms": 0.0,
+  "job_to_mocked_push_ms": 8.0
+}

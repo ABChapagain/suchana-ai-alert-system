@@ -1,0 +1,7 @@
+video_id,pred_event_id,pred_time_seconds,confidence,inference_ms,end_to_end_ms,outcome,matched_gt_event_id,confirmation_latency_seconds
+african_day_001,african_day_001_pred_001,0.0,0.8102,689.353,738.835,matched,african_day_001_ev001,0.0
+asian_day_001,asian_day_001_pred_001,0.0,0.8919,21.771,69.611,matched,asian_day_001_ev001,0.0
+asian_day_002,asian_day_002_pred_001,0.0,0.9057,25.47,139.211,matched,asian_day_002_ev001,0.0
+buffalo_001,buffalo_001_pred_001,0.0,0.8136,21.338,115.893,false_alarm,,
+empty_001,empty_001_pred_001,7.5075,0.6138,21.092,25.151,false_alarm,,
+wildlife_001,wildlife_001_pred_001,0.0,0.7779,21.041,109.829,false_alarm,,

@@ -1,0 +1,5 @@
+video_id,pred_event_id,pred_time_seconds,confidence,inference_ms,end_to_end_ms,outcome,matched_gt_event_id,confirmation_latency_seconds
+african_day_001,african_day_001_pred_001,1.001,0.8951,20.689,36.039,matched,african_day_001_ev001,1.001
+asian_day_001,asian_day_001_pred_001,1.001,0.952,21.636,36.998,matched,asian_day_001_ev001,1.001
+asian_day_002,asian_day_002_pred_001,1.04,0.9103,26.575,39.661,matched,asian_day_002_ev001,1.04
+wildlife_001,wildlife_001_pred_001,1.56,0.6142,24.355,38.084,false_alarm,,
