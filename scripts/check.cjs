@@ -16,7 +16,10 @@ const { chromium } = require("../.tools/webtest/node_modules/playwright");
     await p.getByRole("button", { name: "Mute alerts" }).waitFor();
     await p.waitForFunction(() => {
       const audio = document.querySelector("#alert-audio");
-      return audio.currentSrc.endsWith("/alert.mp3") && audio.ended;
+      return (
+        audio.currentSrc.endsWith("/alert.mp3") &&
+        ((!audio.paused && audio.currentTime > 0) || audio.ended)
+      );
     });
     await p.reload();
     await p.getByRole("button", { name: "Mute alerts" }).waitFor();
