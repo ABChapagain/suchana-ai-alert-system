@@ -26,10 +26,15 @@ self.addEventListener("push", (event) => {
   const label = data.count
     ? data.count + " elephant" + (data.count === 1 ? "" : "s") + " detected"
     : "Elephant detected";
+  const prefix = data.delayed ? "Delayed alert · Detected " : "";
   event.waitUntil(
     self.registration.showNotification(label, {
       body:
-        time + " · " + Math.round(data.confidence * 100) + "% peak confidence",
+        prefix +
+        time +
+        " · " +
+        Math.round(data.confidence * 100) +
+        "% peak confidence",
       icon: "/icon-192.png",
       tag: "suchana-" + data.id,
     }),

@@ -5,6 +5,16 @@ const button = document.querySelector("#push"),
 let registration,
   key,
   active = false;
+
+export function urlBase64ToUint8Array(base64String) {
+  const padding = "=".repeat((4 - (base64String.length % 4)) % 4);
+  const base64 = (base64String + padding).replaceAll("-", "+").replaceAll("_", "/");
+  const raw = atob(base64);
+  const out = new Uint8Array(raw.length);
+  for (let i = 0; i < raw.length; i++) out[i] = raw.charCodeAt(i);
+  return out;
+}
+
 window.addEventListener("beforeinstallprompt", (event) => {
   event.preventDefault();
   install.hidden = false;
@@ -54,23 +64,33 @@ export async function initPush() {
     const sub = await registration.pushManager.getSubscription();
     if (sub && localStorage.getItem("suchanaPush")) await save(sub);
     else render(false);
-  } catch {
-    status.textContent = "Could not prepare notifications. Reload to retry.";
+  } catch (err) {
+    status.textContent =
+      "Could not prepare notifications: " + (err?.message || "Reload to retry.");
   }
 }
 button.onclick = async () => {
   button.disabled = true;
   try {
     if (active) return await stopPush();
-    if ((await Notification.requestPermission()) !== "granted") throw Error();
+    if (!registration) throw Error("Service worker is not ready yet.");
+    const permission = await Notification.requestPermission();
+    if (permission !== "granted") {
+      throw Error(
+        permission === "denied"
+          ? "Notifications are blocked in browser site settings."
+          : "Notification permission was dismissed.",
+      );
+    }
     const sub = await registration.pushManager.subscribe({
       userVisibleOnly: true,
-      applicationServerKey: key,
+      applicationServerKey: urlBase64ToUint8Array(key),
     });
     await save(sub);
-  } catch {
+  } catch (err) {
     status.textContent =
-      "Could not change notifications. Check site permissions and your connection, then retry.";
+      "Could not change notifications: " +
+      (err?.message || "Check site permissions and connection, then retry.");
   } finally {
     button.disabled = false;
   }
