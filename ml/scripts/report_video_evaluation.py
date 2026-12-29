@@ -16,38 +16,95 @@ EXPERIMENTS = [
 ]
 
 
-def _clopper_pearson_ci(k: int, n: int, alpha: float = 0.05) -> tuple[float, float]:
+def wilson_binomial_ci(k: int, n: int, z: float = 1.959963984540054) -> tuple[float, float]:
     if n <= 0:
         return (0.0, 1.0)
-    # Exact Beta quantiles via scipy if available, else Wilson-score fallback
-    try:
-        from scipy.stats import beta
-
-        lo = 0.0 if k == 0 else float(beta.ppf(alpha / 2, k, n - k + 1))
-        hi = 1.0 if k == n else float(beta.ppf(1 - alpha / 2, k + 1, n - k))
-        return round(lo, 4), round(hi, 4)
-    except ImportError:
-        z = 1.959964
-        p = k / n
-        denom = 1 + z**2 / n
-        center = (p + z**2 / (2 * n)) / denom
-        half = z * math.sqrt((p * (1 - p) + z**2 / (4 * n)) / n) / denom
-        return round(max(0.0, center - half), 4), round(min(1.0, center + half), 4)
+    p = k / n
+    denom = 1.0 + (z * z) / n
+    center = (p + (z * z) / (2.0 * n)) / denom
+    half = (z * math.sqrt((p * (1.0 - p) + (z * z) / (4.0 * n)) / n)) / denom
+    return round(max(0.0, center - half), 4), round(min(1.0, center + half), 4)
 
 
-def _poisson_rate_ci(events: int, exposure_hours: float, alpha: float = 0.05) -> tuple[float, float]:
+def _binomial_upper_tail(k: int, n: int, p: float) -> float:
+    return sum(math.comb(n, j) * (p**j) * ((1.0 - p) ** (n - j)) for j in range(k, n + 1))
+
+
+def _binomial_lower_tail(k: int, n: int, p: float) -> float:
+    return sum(math.comb(n, j) * (p**j) * ((1.0 - p) ** (n - j)) for j in range(0, k + 1))
+
+
+def clopper_pearson_ci(k: int, n: int, alpha: float = 0.05) -> tuple[float, float]:
+    """Exact two-sided Clopper-Pearson binomial confidence interval."""
+    if n <= 0:
+        return (0.0, 1.0)
+    target = alpha / 2.0
+    if k <= 0:
+        lo = 0.0
+    else:
+        a, b = 0.0, k / n
+        for _ in range(80):
+            mid = 0.5 * (a + b)
+            if _binomial_upper_tail(k, n, mid) < target:
+                a = mid
+            else:
+                b = mid
+        lo = 0.5 * (a + b)
+
+    if k >= n:
+        hi = 1.0
+    else:
+        a, b = k / n, 1.0
+        for _ in range(80):
+            mid = 0.5 * (a + b)
+            if _binomial_lower_tail(k, n, mid) > target:
+                a = mid
+            else:
+                b = mid
+        hi = 0.5 * (a + b)
+    return round(lo, 4), round(hi, 4)
+
+
+def _poisson_cdf(k: int, mu: float) -> float:
+    if mu <= 0.0:
+        return 1.0
+    term = math.exp(-mu)
+    total = term
+    for j in range(1, k + 1):
+        term *= mu / j
+        total += term
+    return total
+
+
+def poisson_exact_rate_ci(events: int, exposure_hours: float, alpha: float = 0.05) -> tuple[float, float]:
+    """Exact two-sided Poisson rate confidence interval (equivalent to chi-square quantiles)."""
     if exposure_hours <= 0:
         return (0.0, float("inf"))
-    try:
-        from scipy.stats import chi2
+    target = alpha / 2.0
+    if events <= 0:
+        mu_lo = 0.0
+    else:
+        a, b = 0.0, float(events)
+        for _ in range(80):
+            mid = 0.5 * (a + b)
+            # P(X >= k | mid) = 1 - P(X <= k-1 | mid)
+            if (1.0 - _poisson_cdf(events - 1, mid)) < target:
+                a = mid
+            else:
+                b = mid
+        mu_lo = 0.5 * (a + b)
 
-        lo = 0.0 if events == 0 else float(chi2.ppf(alpha / 2, 2 * events) / (2 * exposure_hours))
-        hi = float(chi2.ppf(1 - alpha / 2, 2 * (events + 1)) / (2 * exposure_hours))
-        return round(lo, 4), round(hi, 4)
-    except ImportError:
-        rate = events / exposure_hours
-        se = math.sqrt(max(events, 1)) / exposure_hours
-        return round(max(0.0, rate - 1.96 * se), 4), round(rate + 1.96 * se, 4)
+    a, b = float(events), max(10.0, float(events) * 5.0 + 30.0)
+    while _poisson_cdf(events, b) > target:
+        b *= 2.0
+    for _ in range(80):
+        mid = 0.5 * (a + b)
+        if _poisson_cdf(events, mid) > target:
+            a = mid
+        else:
+            b = mid
+    mu_hi = 0.5 * (a + b)
+    return round(mu_lo / exposure_hours, 4), round(mu_hi / exposure_hours, 4)
 
 
 def build_all():
@@ -58,8 +115,9 @@ def build_all():
     for exp_id, folder, label in EXPERIMENTS:
         s = json.loads((EVAL_DIR / folder / "summary_metrics.json").read_text())
         neg_hr = s["eligible_negative_seconds"] / 3600.0
-        rec_lo, rec_hi = _clopper_pearson_ci(s["matched_events"], s["gt_events"])
-        fa_lo, fa_hi = _poisson_rate_ci(s["false_alarm_events"], neg_hr)
+        w_lo, w_hi = wilson_binomial_ci(s["matched_events"], s["gt_events"])
+        cp_lo, cp_hi = clopper_pearson_ci(s["matched_events"], s["gt_events"])
+        fa_lo, fa_hi = poisson_exact_rate_ci(s["false_alarm_events"], neg_hr)
         lat = s["confirmation_latency_seconds"]
         overall_rows.append(
             {
@@ -73,14 +131,16 @@ def build_all():
                 "false_alarm_events": s["false_alarm_events"],
                 "duplicate_alerts": s["duplicate_alerts"],
                 "event_recall": s["event_recall"],
-                "recall_ci95_low": rec_lo,
-                "recall_ci95_high": rec_hi,
+                "recall_wilson_ci95_low": w_lo,
+                "recall_wilson_ci95_high": w_hi,
+                "recall_clopper_pearson_ci95_low": cp_lo,
+                "recall_clopper_pearson_ci95_high": cp_hi,
                 "event_precision": s["event_precision"],
                 "event_f1": s["event_f1"],
                 "eligible_negative_seconds": s["eligible_negative_seconds"],
                 "false_alarms_per_hour": s["false_alarms_per_hour"],
-                "fa_hr_ci95_low": fa_lo,
-                "fa_hr_ci95_high": fa_hi,
+                "fa_hr_poisson_ci95_low": fa_lo,
+                "fa_hr_poisson_ci95_high": fa_hi,
                 "lat_n": lat["n"],
                 "lat_min_s": lat["min"],
                 "lat_median_s": lat["median"],

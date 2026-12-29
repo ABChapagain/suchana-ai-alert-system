@@ -243,3 +243,26 @@ def test_finalize_video_dataset_validation_and_freeze(tmp_path):
     )
     with pytest.raises(ValueError, match="Negative video v1 has active elephant interval"):
         validate_and_freeze(man, ann, inv, f_man, f_ann, summary_p, root=tmp_path)
+
+
+def test_statistical_confidence_intervals():
+    from ml.scripts.report_video_evaluation import (
+        clopper_pearson_ci,
+        poisson_exact_rate_ci,
+        wilson_binomial_ci,
+    )
+
+    # 3/3 recall: Wilson [0.4385, 1.0] vs exact Clopper-Pearson [0.2924, 1.0] (0.025^(1/3))
+    assert wilson_binomial_ci(3, 3) == (0.4385, 1.0)
+    assert clopper_pearson_ci(3, 3) == (0.2924, 1.0)
+    assert clopper_pearson_ci(0, 3) == (0.0, 0.7076)
+
+    # Exact Poisson exposure-based 95% CI for 1 and 3 events in 101.142s (0.028095 hr)
+    neg_hr = 101.142 / 3600.0
+    lo1, hi1 = poisson_exact_rate_ci(1, neg_hr)
+    lo3, hi3 = poisson_exact_rate_ci(3, neg_hr)
+    assert lo1 == pytest.approx(0.9012, abs=1e-3)
+    assert hi1 == pytest.approx(198.3144, abs=1e-2)
+    assert lo3 == pytest.approx(22.0209, abs=1e-2)
+    assert hi3 == pytest.approx(312.0497, abs=1e-2)
+    assert poisson_exact_rate_ci(0, neg_hr)[0] == 0.0

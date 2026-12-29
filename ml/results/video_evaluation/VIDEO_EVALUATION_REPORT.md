@@ -5,13 +5,16 @@
 
 ## 1. Overall Experiment Comparison (`E1`–`E5`)
 
-| Exp | Model & Settings | GT | Confirmed | Matched | Missed | FA | Dups | Recall (95% CI) | Precision | F1 | FA/hr (95% Poisson CI) | Mean Latency (s) |
-|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| **E1** | COCO YOLO11n (`0.35`, `3/5`) | 3 | 4 | 3 | 0 | 1 | 0 | 1.0000 `[0.4385, 1.0000]` | 0.7500 | 0.8571 | 35.59 `[0.00, 105.36]` | 1.014 |
-| **E2** | Elephant v1 (`0.50`, `3/5`) | 3 | 6 | 3 | 0 | 3 | 0 | 1.0000 `[0.4385, 1.0000]` | 0.5000 | 0.6667 | 106.78 `[0.00, 227.61]` | 1.014 |
-| **E3** | Elephant v1 (`0.35`, `3/5`) | 3 | 6 | 3 | 0 | 3 | 0 | 1.0000 `[0.4385, 1.0000]` | 0.5000 | 0.6667 | 106.78 `[0.00, 227.61]` | 1.014 |
-| **E4** | Elephant v2 (`0.35`, `3/5`) | 3 | 6 | 3 | 0 | 3 | 0 | 1.0000 `[0.4385, 1.0000]` | 0.5000 | 0.6667 | 106.78 `[0.00, 227.61]` | 1.014 |
-| **E5** | Elephant v2 (`0.35`, `1/1`) | 3 | 6 | 3 | 0 | 3 | 0 | 1.0000 `[0.4385, 1.0000]` | 0.5000 | 0.6667 | 106.78 `[0.00, 227.61]` | 0.000 |
+| Exp | Model & Settings | GT | Confirmed | Matched | Missed | FA | Dups | Recall | Wilson 95% CI | Clopper-Pearson 95% CI | Precision | F1 | FA/hr (Exact Poisson 95% CI) | Mean Latency (s) |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---|---|---:|---:|---:|---:|
+| **E1** | COCO YOLO11n (`0.35`, `3/5`) | 3 | 4 | 3 | 0 | 1 | 0 | 1.0000 | `[0.4385, 1.0000]` | `[0.2924, 1.0000]` | 0.7500 | 0.8571 | 35.59 `[0.9012, 198.3144]` | 1.014 |
+| **E2** | Elephant v1 (`0.50`, `3/5`) | 3 | 6 | 3 | 0 | 3 | 0 | 1.0000 | `[0.4385, 1.0000]` | `[0.2924, 1.0000]` | 0.5000 | 0.6667 | 106.78 `[22.0209, 312.0497]` | 1.014 |
+| **E3** | Elephant v1 (`0.35`, `3/5`) | 3 | 6 | 3 | 0 | 3 | 0 | 1.0000 | `[0.4385, 1.0000]` | `[0.2924, 1.0000]` | 0.5000 | 0.6667 | 106.78 `[22.0209, 312.0497]` | 1.014 |
+| **E4** | Elephant v2 (`0.35`, `3/5`) | 3 | 6 | 3 | 0 | 3 | 0 | 1.0000 | `[0.4385, 1.0000]` | `[0.2924, 1.0000]` | 0.5000 | 0.6667 | 106.78 `[22.0209, 312.0497]` | 1.014 |
+| **E5** | Elephant v2 (`0.35`, `1/1`) | 3 | 6 | 3 | 0 | 3 | 0 | 1.0000 | `[0.4385, 1.0000]` | `[0.2924, 1.0000]` | 0.5000 | 0.6667 | 106.78 `[22.0209, 312.0497]` | 0.000 |
+
+> [!NOTE]
+> **Statistical Reporting Correction (Phase 7):** Phase 6C initially fell back to Wilson (`[0.4385, 1.0000]`) and normal-approximation (`[0.00, 105.36]` / `[0.00, 227.61]`) intervals because `scipy` was not installed. Exact Clopper-Pearson (`[0.2924, 1.0000]`) and exact two-sided Poisson exposure-based intervals (`[0.9012, 198.3144]` and `[22.0209, 312.0497]`) are now computed directly without changing any observed counts or point estimates. Both intervals assume independent events/exposure and do not establish population-level field reliability from this small exploratory sample.
 
 - **Strict within-event matching (`0.0s` tolerance):** Identical to `5.0s` tolerance across all five experiments because all 3 positive clips confirmed within `1.001s`–`1.040s` of clip start.
 
