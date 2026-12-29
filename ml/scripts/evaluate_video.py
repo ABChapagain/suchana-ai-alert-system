@@ -160,12 +160,14 @@ def _percentile(values: list[float], pct: float) -> float | None:
 
 def summarize_latency(values: list[float]) -> dict:
     if not values:
-        return {"n": 0, "median": None, "mean": None, "p90": None}
+        return {"n": 0, "min": None, "median": None, "mean": None, "p90": None, "max": None}
     return {
         "n": len(values),
+        "min": round(min(values), 4),
         "median": round(statistics.median(values), 4),
         "mean": round(statistics.fmean(values), 4),
         "p90": round(_percentile(values, 90.0), 4),
+        "max": round(max(values), 4),
     }
 
 
@@ -191,6 +193,7 @@ def aggregate_metrics(video_outcomes: list[dict]) -> dict:
 
     return {
         "gt_events": gt_total,
+        "confirmed_events": matched + fa + dups + ignored,
         "matched_events": matched,
         "missed_events": missed,
         "false_alarm_events": fa,
@@ -225,7 +228,7 @@ def evaluate_single_video(
         video_loop=False,
         video_realtime=realtime,
         allow_video_alerts=False,
-        model_profile=config.model_profile,
+        model_profile="elephant_v2" if config.model_profile == "elephant_v1" else config.model_profile,
         confidence_threshold=config.confidence_threshold,
         alert_cooldown_seconds=config.alert_cooldown_seconds,
         confirmation_hits=config.confirmation_hits,
@@ -320,6 +323,7 @@ def evaluate_single_video(
     wall_elapsed = max(1e-6, time.monotonic() - wall_start)
     return predictions, {
         "frames_read": frames_read,
+        "inference_observations": len(latency_rows),
         "duration_seconds": last_media_s,
         "wall_seconds": round(wall_elapsed, 4),
         "processing_fps": round(frames_read / wall_elapsed, 3),
@@ -327,23 +331,43 @@ def evaluate_single_video(
     }
 
 
+def load_eval_model(profile: str, cfg: DetectorConfig):
+    if profile == "elephant_v1":
+        from ultralytics import YOLO
+
+        from detector.models import validate_classes
+
+        v1_path = Path(__file__).resolve().parents[1] / "models/elephant_v1/weights/best.pt"
+        expected_v1 = "3aa6e702e3c5ea248d7ea177f0cba2baffe0400350267ce92029ed75cd8d7bc6"
+        actual = hashlib.sha256(v1_path.read_bytes()).hexdigest()
+        if actual != expected_v1:
+            raise ValueError(f"elephant_v1 checksum mismatch: {actual}")
+        model = YOLO(str(v1_path))
+        return model, validate_classes("elephant_v2", model.names), actual
+    return load_model(cfg)
+
+
 def main():
     parser = argparse.ArgumentParser(description="Evaluate Suchana detector on continuous video manifest.")
     parser.add_argument("--manifest", type=Path, required=True)
     parser.add_argument("--annotations", type=Path, required=True)
     parser.add_argument("--out-dir", type=Path, required=True)
-    parser.add_argument("--profile", choices=["elephant_v2", "coco"], default="elephant_v2")
+    parser.add_argument("--profile", choices=["elephant_v2", "elephant_v1", "coco"], default="elephant_v2")
     parser.add_argument("--conf", type=float, default=0.35)
+    parser.add_argument("--hits", type=int, default=3)
+    parser.add_argument("--window", type=int, default=5)
     parser.add_argument("--realtime", action="store_true")
     args = parser.parse_args()
 
     cfg = DetectorConfig(
         _env_file=None,
         detector_api_key="eval-" + "0" * 32,
-        model_profile=args.profile,
+        model_profile="elephant_v2" if args.profile == "elephant_v1" else args.profile,
         confidence_threshold=args.conf,
+        confirmation_hits=args.hits,
+        confirmation_window=args.window,
     )
-    model, class_ids, sha = load_model(cfg)
+    model, class_ids, sha = load_eval_model(args.profile, cfg)
 
     with args.manifest.open(newline="", encoding="utf-8") as f:
         videos = list(csv.DictReader(f))
@@ -372,6 +396,8 @@ def main():
     lat_rows = []
 
     for v in videos:
+        if v.get("split") == "excluded":
+            continue
         vid = v["video_id"]
         vpath = Path(v["relative_path"])
         preds, stats = evaluate_single_video(
@@ -390,13 +416,20 @@ def main():
         video_rows.append(
             {
                 "video_id": vid,
+                "category": v.get("category", ""),
+                "species": v.get("species", ""),
                 "duration_seconds": duration,
+                "frames_read": stats["frames_read"],
+                "inference_observations": stats["inference_observations"],
+                "wall_seconds": stats["wall_seconds"],
                 "processing_fps": stats["processing_fps"],
                 "gt_events": matched["gt_count"],
+                "confirmed_events": len(preds),
                 "matched_events": matched["matched_count"],
                 "missed_events": matched["missed_count"],
                 "false_alarms": matched["false_alarm_count"],
                 "duplicate_alerts": matched["duplicate_alert_count"],
+                "confirmation_latency_s": matched["confirmation_latencies"][0] if matched["confirmation_latencies"] else "",
             }
         )
         gt_rows.extend(matched["gt_rows"])

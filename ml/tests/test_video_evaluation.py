@@ -80,7 +80,14 @@ def test_zero_event_denominator_handling():
     assert agg["event_precision"] is None
     assert agg["event_f1"] is None
     assert agg["false_alarms_per_hour"] is None
-    assert agg["confirmation_latency_seconds"] == {"n": 0, "median": None, "mean": None, "p90": None}
+    assert agg["confirmation_latency_seconds"] == {
+        "n": 0,
+        "min": None,
+        "median": None,
+        "mean": None,
+        "p90": None,
+        "max": None,
+    }
 
 
 def test_evaluate_single_video_confirmation_delay_cooldown_and_eof(tmp_path):
