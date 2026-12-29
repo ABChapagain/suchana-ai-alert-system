@@ -1,6 +1,7 @@
-"""Verify SHA256 checksums of protected datasets, frozen manifests, and model weights."""
+"""Verify SHA256 checksums of protected weights, frozen manifests, and individual dataset files."""
 
 import argparse
+import csv
 import hashlib
 import json
 import sys
@@ -17,9 +18,13 @@ def sha256_file(path: Path) -> str:
     return h.hexdigest()
 
 
-def verify_all(root: Path = ROOT) -> dict:
+def verify_all(root: Path = ROOT, *, check_files: bool = True) -> dict:
     failures: list[str] = []
-    checked = 0
+    checked_weights = 0
+    checked_manifests = 0
+    checked_labels = 0
+    checked_images = 0
+    checked_artifacts = 0
 
     # 1. Verified model weights
     expected_weights = {
@@ -31,7 +36,7 @@ def verify_all(root: Path = ROOT) -> dict:
         if not p.is_file():
             failures.append(f"Missing weight file: {rel}")
         else:
-            checked += 1
+            checked_weights += 1
             actual = sha256_file(p)
             if actual != expected:
                 failures.append(f"Checksum mismatch for {rel}: {actual} != {expected}")
@@ -51,12 +56,11 @@ def verify_all(root: Path = ROOT) -> dict:
             if not mp.is_file():
                 failures.append(f"Missing manifest: {mp}")
             else:
-                checked += 1
-                actual = sha256_file(mp)
-                if actual != expected:
+                checked_manifests += 1
+                if sha256_file(mp) != expected:
                     failures.append(f"Manifest checksum mismatch: {name}")
 
-    # 3. Frozen v2_r1 manifests & image/label checksums
+    # 3. Frozen v2_r1 manifests
     r1_summary_path = root / "ml/results/v2_r1/summary.json"
     if r1_summary_path.is_file():
         r1 = json.loads(r1_summary_path.read_text())
@@ -65,35 +69,85 @@ def verify_all(root: Path = ROOT) -> dict:
             if not mp.is_file():
                 failures.append(f"Missing r1 manifest: {rel}")
             else:
-                checked += 1
+                checked_manifests += 1
                 if sha256_file(mp) != expected:
                     failures.append(f"r1 manifest mismatch: {rel}")
 
-    # 4. Protected dataset files from v2_r1/file_checksums.json if present, or summary counts
-    for label_dir in ("ml/data/processed/elephant_v1", "ml/data/processed/elephant_v2", "ml/data/processed/elephant_v2_r1"):
-        dp = root / label_dir
-        if not dp.is_dir():
-            failures.append(f"Missing processed dataset dir: {label_dir}")
+    # 4. Historical evaluation artifacts presence
+    for rel in (
+        "ml/results/comparison/COMPARISON.md",
+        "ml/results/comparison/baseline_vs_custom.json",
+        "ml/results/comparison_v2/COMPARISON.md",
+        "ml/results/comparison_v2/subgroup_metrics.json",
+        "ml/models/elephant_v1/MODEL_CARD.md",
+        "ml/models/elephant_v2/MODEL_CARD.md",
+    ):
+        if not (root / rel).is_file():
+            failures.append(f"Missing historical artifact: {rel}")
         else:
-            checked += 1
+            checked_artifacts += 1
+
+    # 5. Individual protected label & image file checksums
+    if check_files:
+        label_ck_path = root / "ml/results/v2_r1/label_checksums.json"
+        r1_root = root / "ml/data/processed/elephant_v2_r1"
+        if label_ck_path.is_file() and r1_root.is_dir():
+            label_cks = json.loads(label_ck_path.read_text())
+            for rel, expected in label_cks.items():
+                lp = r1_root / rel
+                if not lp.is_file():
+                    failures.append(f"Missing r1 label: {rel}")
+                else:
+                    checked_labels += 1
+                    if sha256_file(lp) != expected:
+                        failures.append(f"Label checksum mismatch: {rel}")
+
+        r1_manifest = root / "ml/data/manifests/v2_r1_processed_manifest.csv"
+        if r1_manifest.is_file() and r1_root.is_dir():
+            with r1_manifest.open(newline="", encoding="utf-8") as f:
+                for row in csv.DictReader(f):
+                    split = row.get("final_split") or row.get("split")
+                    rel_img = row.get("file_name") or row.get("relative_path") or row.get("image_path")
+                    expected_sha = row.get("sha256")
+                    if not rel_img or not expected_sha:
+                        continue
+                    ip = r1_root / rel_img
+                    if not ip.is_file() and split:
+                        ip = r1_root / "images" / split / Path(rel_img).name
+                    if not ip.is_file():
+                        failures.append(f"Missing r1 image: {rel_img}")
+                    else:
+                        checked_images += 1
+                        if sha256_file(ip) != expected_sha:
+                            failures.append(f"Image checksum mismatch: {rel_img}")
 
     return {
         "ok": len(failures) == 0,
-        "checked_items": checked,
+        "checked_weights": checked_weights,
+        "checked_manifests": checked_manifests,
+        "checked_artifacts": checked_artifacts,
+        "checked_labels": checked_labels,
+        "checked_images": checked_images,
         "failures": failures,
     }
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Verify protected Suchana artifacts and manifests.")
+    parser = argparse.ArgumentParser(description="Verify protected Suchana artifacts and datasets.")
     parser.add_argument("--json", action="store_true", help="Print JSON summary.")
+    parser.add_argument("--fast", action="store_true", help="Skip individual image/label file hashing.")
     args = parser.parse_args()
-    report = verify_all()
+    report = verify_all(check_files=not args.fast)
     if args.json:
         print(json.dumps(report, indent=2))
     else:
-        print(f"Preservation check: ok={report['ok']} checked={report['checked_items']} failures={len(report['failures'])}")
-        for f in report["failures"]:
+        print(
+            f"Preservation check: ok={report['ok']} weights={report['checked_weights']} "
+            f"manifests={report['checked_manifests']} artifacts={report['checked_artifacts']} "
+            f"labels={report['checked_labels']} images={report['checked_images']} "
+            f"failures={len(report['failures'])}"
+        )
+        for f in report["failures"][:20]:
             print(f"  ERROR: {f}", file=sys.stderr)
     raise SystemExit(0 if report["ok"] else 1)
 

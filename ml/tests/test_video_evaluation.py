@@ -135,3 +135,59 @@ def test_evaluate_single_video_confirmation_delay_cooldown_and_eof(tmp_path):
     assert stats["frames_read"] == 10
     assert len(preds) == 1
     assert preds[0].pred_time_seconds == pytest.approx(1.5)
+
+
+def test_strict_within_event_matching_and_annotator_helpers(tmp_path):
+    # Prediction at t=22.0s falls within 5.0s tail of [10.0, 20.0], but NOT within strict 0.0s!
+    gt = [GroundTruthEvent("v1", "ev1", 10.0, 20.0)]
+    preds = [_pred("v1", "p1", 22.0)]
+    tol5 = match_video_events(gt, preds, 30.0, tail_tolerance_seconds=5.0)
+    strict = match_video_events(gt, preds, 30.0, tail_tolerance_seconds=0.0)
+    assert tol5["matched_count"] == 1 and tol5["false_alarm_count"] == 0
+    assert strict["matched_count"] == 0 and strict["false_alarm_count"] == 1
+
+    # Annotator helpers: append, undo, manifest status update & pending list
+    from ml.tools.video_annotator import (
+        append_annotation,
+        load_annotations,
+        pending_videos_from_manifest,
+        undo_last_annotation,
+        update_manifest_status,
+    )
+
+    ann = tmp_path / "ann.csv"
+    append_annotation(ann, {"video_id": "v1", "gt_event_id": "v1_ev001", "start_seconds": 1.0, "end_seconds": 4.0})
+    append_annotation(ann, {"video_id": "v1", "gt_event_id": "v1_ev002", "start_seconds": 10.0, "end_seconds": 12.0})
+    assert len(load_annotations(ann)) == 2
+    removed = undo_last_annotation(ann, "v1")
+    assert removed["gt_event_id"] == "v1_ev002"
+    assert len(load_annotations(ann)) == 1
+
+    man = tmp_path / "manifest.csv"
+    man.write_text("video_id,relative_path,annotation_status\nv1,a.mp4,pending\nv2,b.mp4,pending\n")
+    assert len(pending_videos_from_manifest(man)) == 2
+    update_manifest_status(man, "v1", "reviewed_negative")
+    pending = pending_videos_from_manifest(man)
+    assert [r["video_id"] for r in pending] == ["v2"]
+
+
+def test_prepare_video_manifest_preserves_manual_fields(tmp_path):
+    from ml.scripts.prepare_video_manifest import build_inventory_and_manifest
+
+    raw = tmp_path / "raw"
+    raw.mkdir()
+    bad = raw / "corrupt.mp4"
+    bad.write_bytes(b"not-a-video")
+    man = tmp_path / "video_manifest.csv"
+    man.write_text(
+        "video_id,relative_path,source_url,creator,licence,redistribution_permission,sha256,duration_seconds,fps,resolution,species,lighting,camera_type,scene_group,category,annotation_status,review_status,split,notes\n"
+        "corrupt,raw/corrupt.mp4,https://example.org/v,Author,CC-BY,yes,abc,0,0,unknown,asian_elephant,daylight,handheld,s1,positive,pending,reviewed,eval,keep\n"
+    )
+    rep = tmp_path / "report.json"
+    fake_cv = SimpleNamespace(
+        VideoCapture=lambda _: SimpleNamespace(isOpened=lambda: False, release=lambda: None)
+    )
+    summary = build_inventory_and_manifest(raw, man, rep, root=tmp_path, cv_module=fake_cv)
+    assert summary["total_videos"] == 1
+    assert summary["corrupted_or_unreadable"] == ["corrupt"]
+    assert "https://example.org/v" in man.read_text()

@@ -365,6 +365,7 @@ def main():
 
     args.out_dir.mkdir(parents=True, exist_ok=True)
     outcomes = []
+    strict_outcomes = []
     video_rows = []
     gt_rows = []
     pred_rows = []
@@ -382,8 +383,10 @@ def main():
             realtime=args.realtime,
         )
         duration = float(v.get("duration_seconds") or stats["duration_seconds"])
-        matched = match_video_events(gt_by_video.get(vid, []), preds, duration)
+        matched = match_video_events(gt_by_video.get(vid, []), preds, duration, tail_tolerance_seconds=5.0)
+        strict_matched = match_video_events(gt_by_video.get(vid, []), preds, duration, tail_tolerance_seconds=0.0)
         outcomes.append(matched)
+        strict_outcomes.append(strict_matched)
         video_rows.append(
             {
                 "video_id": vid,
@@ -401,6 +404,7 @@ def main():
         lat_rows.extend(stats["latency_rows"])
 
     summary = aggregate_metrics(outcomes)
+    summary["strict_within_event_sensitivity"] = aggregate_metrics(strict_outcomes)
     (args.out_dir / "config.json").write_text(
         json.dumps(
             {

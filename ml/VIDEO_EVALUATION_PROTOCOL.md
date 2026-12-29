@@ -27,9 +27,12 @@ This protocol defines how to evaluate Suchana's **end-to-end deployed prototype*
 - **Timestamps:** Source-media timestamps (`media_s`) are used for event matching; monotonic wall-clock durations (`ms`) are reported separately for processing/delivery latency.
 
 ## 5. One-to-One Event Matching Rules
-- A predicted confirmed event at `pred_time_s` **matches** a ground-truth event `[start_s, end_s]` if `start_s <= pred_time_s <= end_s + 5.0` (allowing up to `confirmation_max_age_seconds` tail after appearance ends) and the ground-truth event is not `is_ignored`.
+- A predicted confirmed event at `pred_time_s` **matches** a ground-truth event `[start_s, end_s]` if `start_s <= pred_time_s <= end_s + 5.0` and the ground-truth event is not `is_ignored`.
+  - **Justification of 5.0s post-event tolerance:** Because `confirmation_max_age_seconds = 5.0`, a valid 3-of-5 confirmation whose initial positive observations occurred before `end_seconds` can finish confirming shortly after the elephant exits the frame.
+  - **Adjacent events:** Active GT events are sorted by `(start_seconds, end_seconds)` and matched to the earliest eligible event; predictions after a second event has already started match the active event rather than retroactively extending the prior event.
+  - **Predefined sensitivity analysis:** `evaluate_video.py` also records `strict_within_event` metrics (`tail_tolerance_seconds = 0.0`) alongside the primary `5.0s` tolerance so sensitivity to post-exit confirmations is transparent without post-hoc rule changes.
 - **One-to-one rule:** At most **one** predicted event matches each ground-truth event (the earliest matching prediction).
-- **Repeated alerts:** Subsequent confirmed predictions inside the same ground-truth event are counted separately as `duplicate_alerts` and excluded from `matched_events` (so repeated alerts never inflate recall) and reported both with and without counting toward `unmatched_events`.
+- **Repeated alerts:** Subsequent confirmed predictions inside the same ground-truth event are counted separately as `duplicate_alerts` and excluded from `matched_events` (so repeated alerts never inflate recall). In primary event precision, `duplicate_alerts` are reported separately rather than counted as false alarms; `precision_counting_duplicates_as_fp` is also derivable from `matched_events / (matched_events + false_alarm_events + duplicate_alerts)`.
 - Predictions falling inside `is_ignored` intervals are excluded from TP/FP counts and logged separately.
 
 ## 6. Metric Definitions (Always Report Denominators)
