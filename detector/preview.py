@@ -17,6 +17,16 @@ class Preview(threading.Thread):
         self.done = threading.Event()
         self.cache = None
 
+    def _refresh_enabled_until(self, connected: bool = False):
+        if self.cache is None:
+            return
+        decision = self.cache.evaluate_authority(
+            self.config.settings_max_age_seconds,
+            (self.config.confidence_threshold, self.config.alert_cooldown_seconds),
+            connected=connected,
+        )
+        self.enabled_until = float("inf") if decision.authorized else 0.0
+
     def run(self):
         import cv2
 
@@ -26,24 +36,25 @@ class Preview(threading.Thread):
                 jpeg = b""
                 frame = self.latest
                 if active and frame and time.monotonic() - frame[0] < 1:
-                    pixels = frame[1]
-                    scale = min(1, 800 / pixels.shape[1])
-                    small = cv2.resize(pixels, None, fx=scale, fy=scale)
-                    ok, encoded = cv2.imencode(".jpg", small, [cv2.IMWRITE_JPEG_QUALITY, 76])
-                    if ok:
-                        jpeg = encoded.tobytes()
-                if self.cache is not None:
-                    value = self.cache.value
-                    self.enabled_until = float('inf') if value and value['camera_enabled'] else 0
+                    try:
+                        pixels = frame[1]
+                        scale = min(1, 800 / pixels.shape[1])
+                        small = cv2.resize(pixels, None, fx=scale, fy=scale)
+                        ok, encoded = cv2.imencode(".jpg", small, [cv2.IMWRITE_JPEG_QUALITY, 76])
+                        if ok:
+                            jpeg = encoded.tobytes()
+                    except Exception:
+                        jpeg = b""
+                self._refresh_enabled_until(connected=False)
                 try:
                     response = client.post("/api/v1/detector/preview", content=jpeg, timeout=2)
                     response.raise_for_status()
                     data = response.json()
-                    # Retain last authorized camera state during outages; unknown stays disabled.
                     if self.cache is not None and self.cache.value:
-                        if data.get('camera_enabled') != self.cache.value['camera_enabled']:
-                            self.cache.save(dict(self.cache.value, camera_enabled=data['camera_enabled']))
-                        self.enabled_until = float('inf') if self.cache.value['camera_enabled'] else 0
+                        if data.get("camera_enabled") is False:
+                            self.enabled_until = 0.0
+                        else:
+                            self._refresh_enabled_until(connected=True)
                     active = data.get("active") is True
                 except (httpx.HTTPError, ValueError, KeyError, TypeError, OSError):
                     active = False

@@ -36,15 +36,16 @@ class ApiClient:
             raise ValueError("Invalid settings received")
         return threshold, cooldown
 
-    def heartbeat(self, active: bool, model_name: str, camera_source: str):
-        response = self.client.post(
-            "/api/v1/detector/heartbeat",
-            json={
-                "monitoring_active": active,
+    def heartbeat(self, active_or_payload, model_name: str | None = None, camera_source: str | None = None):
+        if isinstance(active_or_payload, dict):
+            payload = active_or_payload
+        else:
+            payload = {
+                "monitoring_active": bool(active_or_payload),
                 "model_name": model_name,
                 "camera_source": camera_source,
-            },
-        )
+            }
+        response = self.client.post("/api/v1/detector/heartbeat", json=payload)
         response.raise_for_status()
 
     def send_detection(self, metadata: dict, jpeg: bytes) -> dict:
