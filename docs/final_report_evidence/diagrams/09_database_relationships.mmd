@@ -1,0 +1,8 @@
+flowchart LR
+    Users["users (_id, email, role)"] -->|updated_by / paused_by| Settings["settings (_id=global, camera_enabled, pause_until, maintenance_lock)"]
+    Users -->|owner| Subs["subscriptions (_id=sha256, user, endpoint, keys)"]
+    Users -->|actor_id| Audit["camera_audit (action, reason, pause_until)"]
+    Det["detections (_id, event_id, payload_sha256, detected_at)"] -->|detection_id| Alerts["alerts (_id, detection_id, status, notification_enqueued)"]
+    Det -->|event_id| Jobs["notification_jobs (event_id, subscription_id, status, attempts)"]
+    Subs -->|subscription_id| Jobs
+    Sys["system (_id=detector, state, last_heartbeat, metrics)"]

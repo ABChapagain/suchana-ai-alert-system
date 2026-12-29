@@ -1,0 +1,14 @@
+flowchart LR
+    Src["OpenCVSource (Webcam / Video / RTSP)"] --> Det["run_detector (YOLO11n elephant_v2)"]
+    Det --> Conf["ConfirmationWindow (3 of 5, 0.5s, 5s)"]
+    Conf --> Gate["EventGate + SQLite Outbox (events.sqlite3)"]
+    Gate --> Worker["NetworkWorker (POSIX lock, 5s heartbeat)"]
+    Worker -->|POST /detector/detections| Guard["UploadGuardMiddleware + RateLimiter"]
+    Guard --> API["FastAPI Backend (--workers 1)"]
+    API --> Mongo[("MongoDB: detections, alerts, notification_jobs, settings, camera_audit, subscriptions, system, users")]
+    API --> WS["WebSocket /ws/alerts"]
+    API --> PushW["NotificationWorker (max 5 concurrent)"]
+    PushW -->|HTTPS max_redirects=0| PushSvc["Browser Push Service (FCM / Apple / Mozilla / Edge WNS)"]
+    WS --> Web["Web Dashboard (web/)"]
+    PushSvc --> SW["Service Worker (sw.js)"]
+    SW --> Web

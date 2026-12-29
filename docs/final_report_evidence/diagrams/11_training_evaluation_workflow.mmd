@@ -1,0 +1,8 @@
+flowchart TD
+    Data["Frozen Datasets (v2_r1 Still + Exploratory Video)"] --> Val["validate_dataset.py / finalize_video_dataset.py"]
+    Val --> Train["train_suchana_elephant_v2.ipynb (Colab T4)"]
+    Train --> W["Verified best.pt (SHA256 f9552c11...)"]
+    W --> Still["evaluate_three_models.py (imgsz=640, conf=0.35)"]
+    W --> Video["evaluate_video.py (Offline & Real-Time)"]
+    Still --> Rep["COMPARISON.md & MODEL_CARD.md"]
+    Video --> VRep["VIDEO_EVALUATION_REPORT.md"]

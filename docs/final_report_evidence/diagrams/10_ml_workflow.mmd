@@ -1,0 +1,8 @@
+flowchart LR
+    Raw["Roboflow (3,713) + WCS Camera Traps"] --> Curate["Curation & Group Split (curate_dataset.py)"]
+    Curate --> V1["elephant_v1 (3,154 / 559 / 611)"]
+    V1 --> Eval1["WCS Baseline & v1 Eval (FP regression on cattle/buffalo)"]
+    Eval1 --> V2Build["Add WCS Hard Negatives + Subsample + Human Review (v2_r1)"]
+    V2Build --> V2["elephant_v2_r1 (2,971 / 697 / 390)"]
+    V2 --> Train2["Colab T4 Training (88 epochs, best 68)"]
+    Train2 --> Eval2["Matched 3-Model Eval (Fresh 390 + Hist 611)"]

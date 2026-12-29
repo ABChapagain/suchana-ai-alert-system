@@ -1,0 +1,9 @@
+flowchart TD
+    P1["1.0 Capture & Inference (OpenCVSource + YOLO11n)"] -->|Observations| P2["2.0 Temporal Confirmation (3-of-5 + Cooldown)"]
+    P2 -->|Confirmed Event + JPEG| D1[("events.sqlite3 Outbox")]
+    D1 -->|Retryable Delivery| P3["3.0 Ingestion & Policy (UploadGuard + create_detection)"]
+    P3 -->|Persist| D2[("MongoDB")]
+    D2 -->|Jobs| P4["4.0 Notification Dispatch (NotificationWorker + WebSocket)"]
+    P4 -->|Alerts| Admin(["Admin Browser / SW"])
+    P5["5.0 Camera Policy & Audit"] -->|Settings| D2
+    P5 -->|Policy JSON| D1Cache[("settings.json 30m Cache")]

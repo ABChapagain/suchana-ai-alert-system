@@ -1,0 +1,11 @@
+flowchart LR
+    Admin(["Admin User"]) --> Login["Sign In (JWT 60m)"]
+    Admin --> Live["Watch Live Preview"]
+    Admin --> Pause["Timed Pause / Resume / Maintenance Lock"]
+    Admin --> Alerts["View & Acknowledge Alerts"]
+    Admin --> History["Browse Detection History"]
+    Admin --> Settings["Update Confidence & Cooldown"]
+    Admin --> Sub["Enable / Disable Web Push"]
+    Det(["Detector Node"]) --> HB["Send Heartbeat (5s)"]
+    Det --> Upload["Upload Confirmed Detection"]
+    Det --> Poll["Poll Settings & Preview Demand"]

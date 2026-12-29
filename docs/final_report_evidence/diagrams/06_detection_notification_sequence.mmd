@@ -1,0 +1,15 @@
+sequenceDiagram
+    participant D as Detector (Outbox + Worker)
+    participant B as FastAPI Backend
+    participant M as MongoDB
+    participant P as NotificationWorker
+    participant W as Push Service / SW
+    D->>B: POST /api/v1/detector/detections (UUID, JPEG)
+    B->>M: Insert detection + alert + notification_jobs
+    B-->>D: 201 Created (or 200 idempotent replay)
+    D->>D: Mark Outbox delivered & clear JPEG BLOB
+    B-->>W: WS /ws/alerts (best-effort)
+    P->>M: Claim notification_job (30s lease)
+    P->>W: HTTPS webpush (max_redirects=0)
+    W-->>P: 201 Created
+    P->>M: Mark job completed

@@ -1,0 +1,12 @@
+sequenceDiagram
+    participant D as Detector (run_detector + Outbox)
+    participant C as settings.json (30m Cache)
+    participant B as Backend (Offline -> Online)
+    D->>B: Poll settings (ConnectError)
+    D->>C: Evaluate authority (age <= 1800s)
+    C-->>D: Authorized (settings_source=cached, state=degraded)
+    D->>D: Confirm elephant -> Enqueue in events.sqlite3
+    Note over D,B: Backend restarts / connectivity returns
+    D->>B: Poll settings -> 200 OK (settings_source=online)
+    D->>B: Deliver pending Outbox event (original event_id & detected_at)
+    B-->>D: 201 Created (or 200 duplicate ack)

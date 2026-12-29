@@ -1,0 +1,15 @@
+flowchart TB
+    subgraph Edge["Detector Host (macOS / Linux)"]
+        Cam["Webcam / Video / RTSP"] --> DetApp["detector.detector (Python 3.12 + YOLO11n)"]
+        DetApp --> SQLite[("detector/runtime/events.sqlite3 & settings.json")]
+    end
+    subgraph Server["Backend Host (Single-Worker)"]
+        Uvicorn["FastAPI Uvicorn (--workers 1)"] --> Mongo[("MongoDB")]
+        Uvicorn --> Disk[("backend/uploads/detections/")]
+    end
+    subgraph Client["Admin Browser (PWA)"]
+        Dash["Dashboard + Service Worker"]
+    end
+    DetApp -->|HTTPS / HTTP REST + X-Detector-Key| Uvicorn
+    Uvicorn -->|JWT REST + WS /ws/alerts| Dash
+    Uvicorn -->|Web Push (VAPID)| Dash

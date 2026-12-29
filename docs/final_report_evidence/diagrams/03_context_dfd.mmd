@@ -1,0 +1,5 @@
+flowchart LR
+    Cam["Camera / Video / RTSP"] -->|Raw Frames| Sys["Suchana Prototype System"]
+    Admin(["Admin User"]) -->|Auth, Pause, Settings, Ack| Sys
+    Sys -->|Live Alerts, History, Status| Admin
+    Sys -->|Encrypted Web Push| PushSvc["External Push Service"]

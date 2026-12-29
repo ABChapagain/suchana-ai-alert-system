@@ -1,0 +1,16 @@
+flowchart TD
+    Start(["Loop Start"]) --> Auth{"Authorized? (Online or 30m Cache)"}
+    Auth -- No --> Rel["Release Source & Reset Window"] --> Sleep["Wait 0.2s"] --> Start
+    Auth -- Yes --> Open{"Source Open?"}
+    Open -- No --> TryOpen["Open Source (Exponential Backoff)"] --> Start
+    Open -- Yes --> Read["Read Frame"]
+    Read -- EOF --> Exit(["Exit Cleanly"])
+    Read -- Error --> RelErr["Release & Backoff"] --> Start
+    Read -- OK --> Cadence{"0.5s Cadence & Distinct Frame?"}
+    Cadence -- No --> Start
+    Cadence -- Yes --> Infer["YOLO11n Predict (imgsz=640, conf>=0.35)"]
+    Infer --> Win{"3-of-5 Confirmed & Not Stale?"}
+    Win -- No --> Start
+    Win -- Yes --> Cool{"30s Cooldown Eligible?"}
+    Cool -- No --> Start
+    Cool -- Yes --> Enq["Atomic SQLite Outbox Accept"] --> Start

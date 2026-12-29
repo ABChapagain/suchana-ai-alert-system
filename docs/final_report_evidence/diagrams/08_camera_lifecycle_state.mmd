@@ -1,0 +1,13 @@
+stateDiagram-v2
+    [*] --> starting
+    starting --> active: Model loaded & online & camera healthy
+    starting --> paused: Disabled / expired cache / timed pause
+    starting --> error: Model load failed / fatal source error
+    active --> paused: Timed pause / maintenance lock / cache expired
+    active --> degraded: Outage / camera reconnect / pending queue
+    degraded --> active: Connectivity & camera restored, queue empty
+    degraded --> paused: Cache expired (>30m) or admin pause
+    paused --> active: Manual resume or timed pause expiry
+    active --> offline: Heartbeat stale (>=15s) or shutdown
+    degraded --> offline: Heartbeat stale (>=15s) or shutdown
+    paused --> offline: Heartbeat stale (>=15s) or shutdown
