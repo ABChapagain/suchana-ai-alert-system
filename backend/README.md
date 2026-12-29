@@ -17,4 +17,6 @@ Run tests from the repository root with `backend/.venv/bin/pytest backend/tests 
 
 See [API contract](../docs/api.md), [indexes and documents](../docs/database.md), and automatic Swagger at `/docs`. One FastAPI worker is required. For standalone MongoDB, cleanup compensates failed multi-collection writes; a replica-set transaction and shared pub/sub would be needed for stronger guarantees/multiple workers.
 
+Phase 5 security & durability defaults: `ACCESS_TOKEN_EXPIRE_MINUTES=60` (existing issued tokens remain valid until their original `exp`), `MAX_SUBSCRIPTIONS_PER_USER=5`, `PUSH_MAX_CONCURRENCY=5`, `NOTIFICATION_TTL_SECONDS=900`, `LOGIN_RATE_LIMIT_ATTEMPTS=5` per `60s` (in-memory single-worker sliding window), and ASGI `UploadGuardMiddleware` (`MAX_UPLOAD_BYTES=5242880` + `MULTIPART_OVERHEAD_BYTES=262144`).
+
 Reference: [official async PyMongo connection guide](https://www.mongodb.com/docs/languages/python/pymongo-driver/current/connect/mongoclient/).
