@@ -5,6 +5,7 @@ from datetime import UTC, timedelta
 
 from app.services.camera_policy import resolve_camera_policy
 from app.services.images import save_image
+from app.services.notifications import enqueue_notification_jobs
 from app.utils.documents import public, utcnow
 from bson import ObjectId
 from fastapi import HTTPException
@@ -29,7 +30,7 @@ async def create_detection(app, body, event_id, image):
                     value = value.replace(microsecond=(value.microsecond // 1000) * 1000)
                 if existing.get(key) != value:
                     raise HTTPException(409, 'Legacy event UUID conflicts with stored data')
-        # Repair the persistence crash window without replaying downstream notifications.
+        # Repair the persistence crash window without replaying downstream WebSocket broadcasts.
         try:
             await db.alerts.update_one({'detection_id': existing['_id']}, {'$setOnInsert': {
             '_id': ObjectId(), 'detection_id': existing['_id'], 'message': 'Warning: Elephant detected!',
@@ -37,6 +38,16 @@ async def create_detection(app, body, event_id, image):
             'acknowledged_at': None, 'acknowledged_by': None}}, upsert=True)
         except DuplicateKeyError:
             pass  # Concurrent idempotent repair already inserted the unique alert.
+        repaired_alert = await db.alerts.find_one({'detection_id': existing['_id']})
+        if repaired_alert is not None:
+            worker = getattr(app.state, 'notification_worker', None)
+            await enqueue_notification_jobs(
+                db,
+                app.state.config,
+                existing,
+                repaired_alert,
+                notify_event=getattr(worker, 'wake', None),
+            )
         return public(existing), False
     # One worker serializes create/delete operations. The unique event ID also makes retries safe.
     async with app.state.event_lock:
@@ -110,6 +121,15 @@ async def create_detection(app, body, event_id, image):
             # rather than deleting a file that a durable document may reference.
             # A genuinely failed insert can leave an orphan for operator cleanup.
             raise
+        worker = getattr(app.state, "notification_worker", None)
+        await enqueue_notification_jobs(
+            db,
+            app.state.config,
+            detection,
+            alert,
+            notify_event=getattr(worker, "wake", None),
+            now=now,
+        )
         logger.info(
             "alert_generated detection_id=%s confidence=%.3f", detection["_id"], body.confidence
         )

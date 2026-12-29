@@ -5,6 +5,7 @@ from pathlib import Path
 
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
+from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pymongo.errors import DuplicateKeyError, PyMongoError
@@ -14,6 +15,9 @@ from app.config import Settings
 from app.database import connect
 from app.routes import alerts, auth, camera, detections, push, realtime, system
 from app.services.camera_policy import resolve_camera_policy
+from app.services.notifications import NotificationWorker
+from app.services.rate_limit import SlidingWindowLimiter
+from app.services.upload_guard import UploadGuardMiddleware
 from app.websocket.manager import ConnectionManager
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s %(message)s")
@@ -23,16 +27,32 @@ logger = logging.getLogger(__name__)
 def create_app(config: Settings | None = None) -> FastAPI:
     @asynccontextmanager
     async def lifespan(app):
-        app.state.config = config or Settings()
+        cfg = config or Settings()
+        app.state.config = cfg
         app.state.config.upload_dir.mkdir(parents=True, exist_ok=True)
         app.state.preview_until = 0
         app.state.preview = None
         app.state.event_lock = asyncio.Lock()
+        app.state.subscription_lock = asyncio.Lock()
+        app.state.login_ip_limiter = SlidingWindowLimiter(
+            cfg.login_rate_limit_attempts, cfg.login_rate_limit_window_seconds
+        )
+        app.state.login_account_limiter = SlidingWindowLimiter(
+            cfg.login_rate_limit_attempts, cfg.login_rate_limit_window_seconds
+        )
+        app.state.write_limiter = SlidingWindowLimiter(
+            cfg.write_rate_limit_attempts, cfg.write_rate_limit_window_seconds
+        )
+        app.state.detection_limiter = SlidingWindowLimiter(
+            cfg.detection_rate_limit_attempts, cfg.detection_rate_limit_window_seconds
+        )
         app.state.manager = ConnectionManager()
         try:
             app.state.client, app.state.db = await connect(app.state.config)
             policy = await resolve_camera_policy(app.state.db, app_state=app.state)
             app.state.camera_enabled = policy["camera_enabled"]
+            app.state.notification_worker = NotificationWorker(app.state)
+            app.state.notification_worker.start()
         except PyMongoError:
             logger.error("database_unavailable Check MongoDB service and MONGODB_URI")
             raise RuntimeError("MongoDB unavailable; check service and MONGODB_URI") from None
@@ -40,9 +60,19 @@ def create_app(config: Settings | None = None) -> FastAPI:
         try:
             yield
         finally:
+            await app.state.notification_worker.stop()
             await app.state.client.close()
 
     app = FastAPI(title="Suchana API", version="1.0.0", lifespan=lifespan)
+    if config is not None and config.cors_origins:
+        app.add_middleware(
+            CORSMiddleware,
+            allow_origins=config.cors_origins,
+            allow_credentials=True,
+            allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE"],
+            allow_headers=["Authorization", "Content-Type"],
+        )
+    app.add_middleware(UploadGuardMiddleware, app_ref=app)
 
     @app.exception_handler(HTTPException)
     async def http_error(request: Request, exc: HTTPException):

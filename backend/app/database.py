@@ -23,6 +23,16 @@ async def connect(config):
         await db.alerts.create_index([("status", ASCENDING), ("created_at", DESCENDING)])
         await db.alerts.create_index("detection_id", unique=True)
         await db.camera_audit.create_index([("created_at", DESCENDING)])
+        await db.subscriptions.create_index("user")
+        await db.notification_jobs.create_index(
+            [("event_id", ASCENDING), ("subscription_id", ASCENDING)], unique=True
+        )
+        await db.notification_jobs.create_index(
+            [("status", ASCENDING), ("next_attempt_at", ASCENDING)]
+        )
+        await db.notification_jobs.create_index(
+            [("status", ASCENDING), ("claim_expires_at", ASCENDING)]
+        )
         await db.settings.update_one(
             {"_id": "global"},
             {

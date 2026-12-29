@@ -10,6 +10,7 @@ from app.routes.push import notify
 from app.schemas.requests import DetectionInput, Elephant
 from app.services.events import create_detection
 from app.services.images import read_image
+from app.services.rate_limit import client_ip, enforce_limit
 from app.utils.documents import object_id, public
 from fastapi import (
     APIRouter,
@@ -43,6 +44,9 @@ async def upload_detection(
     image: Annotated[UploadFile, File()],
     elephants: Annotated[str | None, Form(max_length=64000)] = None,
 ):
+    limiter = getattr(request.app.state, "detection_limiter", None)
+    if limiter is not None:
+        enforce_limit(limiter, f"det:{client_ip(request, request.app.state.config.trusted_proxy_ips)}")
     data = await read_image(image, request.app.state.config.max_upload_bytes)
     boxes = None
     if elephants is not None:
@@ -69,7 +73,10 @@ async def upload_detection(
     result, created = await create_detection(request.app, body, event_id, data)
     if not created:
         response.status_code = 200
-    else:
+    worker = getattr(request.app.state, "notification_worker", None)
+    if worker is not None:
+        background.add_task(worker.drain_once)
+    elif created:
         background.add_task(notify, request.app.state, result)
     return result
 
