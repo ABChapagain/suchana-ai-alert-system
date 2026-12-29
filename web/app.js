@@ -15,7 +15,13 @@ const escape = (value) =>
     .replaceAll("&", "&amp;")
     .replaceAll("<", "&lt;")
     .replaceAll(">", "&gt;");
-import { date, cameraVisible, cameraStatus, chime } from "./monitor.js";
+import {
+  date,
+  cameraVisible,
+  cameraStatus,
+  formatStateLabel,
+  chime,
+} from "./monitor.js";
 const score = (d) => (100 * d.confidence).toFixed(1) + "%";
 function message(text) {
   notice.hidden = false;
@@ -125,15 +131,34 @@ function detection(d) {
 }
 function dashboard(s) {
   cameraStatus(s);
+  const stateLabel = formatStateLabel(s);
+  const queueNote =
+    s.pending_events > 0 || s.rejected_events > 0
+      ? "<br>Queue: " +
+        Number(s.pending_events || 0) +
+        " pending locally (not yet delivered remotely) · " +
+        Number(s.rejected_events || 0) +
+        " rejected"
+      : "";
+  const errorNote = s.last_error
+    ? "<br>Last error: " + escape(s.last_error)
+    : "";
+  const settingsNote = s.settings_source
+    ? " · Settings: " + escape(s.settings_source)
+    : "";
   return (
     '<section class="card"><b>Detector ' +
-    (s.detector_online ? "online" : "offline") +
+    escape(stateLabel) +
     " · Monitoring " +
     (s.monitoring_active ? "active" : "inactive") +
     "</b><br>" +
     escape(s.model_name || "Waiting for detector") +
+    (s.camera_source ? " · Source: " + escape(s.camera_source) : "") +
+    settingsNote +
     " · Last heartbeat " +
     date(s.last_heartbeat) +
+    queueNote +
+    errorNote +
     '</section><div class="stats">' +
     [
       ["Detections", s.total_detections],

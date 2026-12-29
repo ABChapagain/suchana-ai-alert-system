@@ -21,11 +21,12 @@ const { chromium } = require("../.tools/webtest/node_modules/playwright");
     await p.reload();
     await p.getByRole("button", { name: "Mute alerts" }).waitFor();
     await p.getByText("● Live alerts").waitFor();
-    await click("Disable camera");
-    await p.getByRole("button", { name: "Enable camera" }).waitFor();
+    await p.getByLabel("Pause reason").fill("Playwright check");
+    await click("Pause camera");
+    await p.getByRole("button", { name: "Resume camera" }).waitFor();
     if (await p.getByRole("button", { name: "Watch live" }).isEnabled())
       throw Error("Preview still enabled");
-    await click("Enable camera");
+    await click("Resume camera");
     await click("Watch live");
     console.log("connected");
     await new Promise((r) => process.stdin.once("data", r));

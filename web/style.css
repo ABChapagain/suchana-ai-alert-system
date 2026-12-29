@@ -282,3 +282,24 @@ dialog td {
   padding: 8px 3px;
   border-bottom: 1px solid #dde6de;
 }
+.pause-banner {
+  background: #fdecea;
+  border: 1px solid #c94a38;
+  color: #7c2417;
+  padding: 10px 14px;
+  border-radius: 10px;
+  margin: 10px 0;
+  font-weight: 600;
+}
+#pauseControls label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 6px 0;
+}
+#pauseControls input {
+  display: inline-block;
+  width: auto;
+  margin: 0;
+  padding: 6px 10px;
+}

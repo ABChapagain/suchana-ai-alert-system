@@ -67,6 +67,26 @@
             ><button id="toggle" disabled>Watch live</button>
             <button id="power" disabled>Camera control</button>
           </div>
+          <div id="pauseBanner" class="pause-banner" role="alert" hidden></div>
+          <div id="pauseControls" class="row" hidden>
+            <label
+              >Duration (min)
+              <input
+                id="pauseDuration"
+                type="number"
+                min="1"
+                max="60"
+                value="15"
+            /></label>
+            <label
+              >Pause reason
+              <input
+                id="pauseReason"
+                type="text"
+                maxlength="200"
+                placeholder="Reason required to pause"
+            /></label>
+          </div>
           <details id="notifications">
             <summary>Background notifications</summary>
             <p>

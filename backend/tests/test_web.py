@@ -73,9 +73,11 @@ def test_preview_access_and_expiry(client, auth):
 def test_camera_switch(client, auth, upload):
     path = "/api/v1/camera"
     key = {"X-Detector-Key": "test-detector-" + "b" * 40}
-    assert client.patch(path, json={"enabled": False}, headers=key).status_code == 401
+    assert client.patch(path, json={"enabled": False, "reason": "test"}, headers=key).status_code == 401
+    assert client.patch(path, json={"enabled": False}, headers=auth).status_code == 422
     for enabled in [False, True]:
-        assert client.patch(path, json={"enabled": enabled}, headers=auth).status_code == 200
+        payload = {"enabled": enabled} if enabled else {"enabled": False, "reason": "Switch test", "duration_minutes": 10}
+        assert client.patch(path, json=payload, headers=auth).status_code == 200
         assert client.test_db.settings.find_one()["camera_enabled"] is enabled
         client.get(path + "/frame", headers=auth)
         state = client.post("/api/v1/detector/preview", headers=key).json()
