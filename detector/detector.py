@@ -70,6 +70,7 @@ def run_detector(
     source_factory=None,
     stop_event: threading.Event | None = None,
     cv_module=None,
+    metrics_callback=None,
 ):
     if cv_module is None:
         import cv2 as cv_module
@@ -263,7 +264,9 @@ def run_detector(
                 continue
             previous_capture = frame_id
 
+            inf_start = time.monotonic()
             results = model.predict(frame, classes=ids, conf=threshold, imgsz=640, verbose=False)[0]
+            inf_end = time.monotonic()
             _update_state(worker, last_inference_at=datetime.now(UTC))
             annotated = frame.copy()
             elephants = []
@@ -307,6 +310,8 @@ def run_detector(
             confidence = max((item["confidence"] for item in elephants), default=0.0)
             after_clock = obs_clock if (config.source_type == "video" and not config.video_realtime) else time.monotonic()
             confirmed = confirmation.observe(frame_id, bool(elephants), obs_clock, (threshold, cooldown))
+            event_id = None
+            accepted_mono = None
             # An observation that became stale during inference cannot create an event.
             if (
                 confirmed
@@ -323,8 +328,9 @@ def run_detector(
                 else:
                     ok, encoded = cv_module.imencode(".jpg", annotated)
                     if ok:
+                        event_id = str(uuid4())
                         metadata = {
-                            "event_id": str(uuid4()),
+                            "event_id": event_id,
                             "confidence": str(confidence),
                             "elephants": json.dumps(elephants),
                             "detected_at": detected_at.astimezone(UTC).isoformat(),
@@ -332,12 +338,25 @@ def run_detector(
                             "model_name": model_name,
                         }
                         if worker.submit(metadata, encoded.tobytes()):
+                            accepted_mono = time.monotonic()
                             gate.mark(after_clock)
                             logger.info(
                                 "elephant_detection confidence=%.3f event_id=%s",
                                 confidence,
                                 metadata["event_id"],
                             )
+            if metrics_callback is not None:
+                metrics_callback(
+                    {
+                        "media_ms": result.media_ms,
+                        "obs_clock": obs_clock,
+                        "inf_start_mono": inf_start,
+                        "inf_end_mono": inf_end,
+                        "confirmed": confirmed,
+                        "event_id": event_id,
+                        "accepted_mono": accepted_mono,
+                    }
+                )
 
             preview.latest = (time.monotonic(), annotated.copy() if window.enabled else annotated)
             if window.enabled:

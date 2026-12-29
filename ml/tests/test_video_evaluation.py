@@ -1,0 +1,137 @@
+"""Deterministic synthetic unit tests for continuous-video matching, metrics, and harness."""
+
+from types import SimpleNamespace
+
+import pytest
+
+from detector.config import DetectorConfig
+from ml.scripts.evaluate_video import (
+    GroundTruthEvent,
+    PredictedEvent,
+    aggregate_metrics,
+    evaluate_single_video,
+    match_video_events,
+)
+
+
+def _pred(vid: str, pid: str, t: float) -> PredictedEvent:
+    return PredictedEvent(
+        video_id=vid,
+        pred_event_id=pid,
+        pred_time_seconds=t,
+        confidence=0.8,
+        inference_ms=10.0,
+        end_to_end_ms=12.0,
+    )
+
+
+def test_matching_recall_precision_duplicates_ignored_and_empty_denominators():
+    # Video 1: 2 GT events ([10, 20], [60, 75]), 1 ignored interval ([30, 35]), duration=120s
+    # Predictions:
+    # - t=11.5 (matches ev1, latency=1.5s)
+    # - t=14.0 (duplicate inside ev1 -> counted as duplicate_alerts, NOT inflating recall)
+    # - t=32.0 (inside ignored interval -> ignored_predictions)
+    # - t=95.0 (false alarm)
+    # - ev2 [60, 75] has no prediction -> missed
+    gt1 = [
+        GroundTruthEvent("v1", "ev1", 10.0, 20.0, species="asian_elephant"),
+        GroundTruthEvent("v1", "ev_ign", 30.0, 35.0, is_ignored=True),
+        GroundTruthEvent("v1", "ev2", 60.0, 75.0, species="african_elephant"),
+    ]
+    preds1 = [
+        _pred("v1", "p1", 11.5),
+        _pred("v1", "p2", 14.0),
+        _pred("v1", "p3", 32.0),
+        _pred("v1", "p4", 95.0),
+    ]
+    out1 = match_video_events(gt1, preds1, video_duration_seconds=120.0)
+    assert out1["gt_count"] == 2
+    assert out1["matched_count"] == 1
+    assert out1["missed_count"] == 1
+    assert out1["false_alarm_count"] == 1
+    assert out1["duplicate_alert_count"] == 1
+    assert out1["ignored_prediction_count"] == 1
+    # Negative seconds = 120 - (10 + 5 + 15) = 90s
+    assert out1["negative_seconds"] == pytest.approx(90.0)
+    assert out1["confirmation_latencies"] == [pytest.approx(1.5)]
+
+    # Video 2: Empty negative footage (90s, 0 GT, 0 FA)
+    out2 = match_video_events([], [], video_duration_seconds=90.0)
+    assert out2["negative_seconds"] == pytest.approx(90.0)
+
+    # Aggregate: total neg = 180s = 0.05 hr; 1 FA -> 20.0 FA/hr; recall=0.5, precision=0.5, F1=0.5
+    agg = aggregate_metrics([out1, out2])
+    assert agg["gt_events"] == 2
+    assert agg["matched_events"] == 1
+    assert agg["missed_events"] == 1
+    assert agg["false_alarm_events"] == 1
+    assert agg["duplicate_alerts"] == 1
+    assert agg["event_recall"] == pytest.approx(0.5)
+    assert agg["event_precision"] == pytest.approx(0.5)
+    assert agg["event_f1"] == pytest.approx(0.5)
+    assert agg["false_alarms_per_hour"] == pytest.approx(20.0)
+    assert agg["confirmation_latency_seconds"]["median"] == pytest.approx(1.5)
+
+
+def test_zero_event_denominator_handling():
+    out = match_video_events([], [], video_duration_seconds=0.0)
+    agg = aggregate_metrics([out])
+    assert agg["event_recall"] is None
+    assert agg["event_precision"] is None
+    assert agg["event_f1"] is None
+    assert agg["false_alarms_per_hour"] is None
+    assert agg["confirmation_latency_seconds"] == {"n": 0, "median": None, "mean": None, "p90": None}
+
+
+def test_evaluate_single_video_confirmation_delay_cooldown_and_eof(tmp_path):
+    vid = tmp_path / "synthetic.mp4"
+    vid.write_bytes(b"synthetic")
+
+    # 10 frames at 0.5s intervals (0.5s .. 5.0s); frames 1..8 positive -> 3-of-5 confirms at t=1.5s, cooldown=30s suppresses frames 4..8!
+    class FakeCap:
+        def __init__(self):
+            self.idx = 0
+
+        def isOpened(self):
+            return True
+
+        def get(self, prop):
+            if prop == 5:
+                return 2.0
+            return self.idx * 500.0
+
+        def read(self):
+            if self.idx >= 10:
+                return False, None
+            self.idx += 1
+            i = self.idx
+            return True, SimpleNamespace(shape=(32, 32, 3), tobytes=lambda n=i: f"f-{n}".encode())
+
+        def release(self):
+            pass
+
+    box = SimpleNamespace(conf=[0.9], cls=[0], xyxy=[SimpleNamespace(tolist=lambda: [1, 1, 10, 10])])
+    fake_model = SimpleNamespace(predict=lambda *a, **kw: [SimpleNamespace(boxes=[box])])
+    cv = SimpleNamespace(VideoCapture=lambda _: FakeCap(), CAP_PROP_FPS=5, CAP_PROP_POS_MSEC=0)
+    cfg = DetectorConfig(
+        _env_file=None,
+        detector_api_key="eval-" + "0" * 32,
+        confidence_threshold=0.35,
+        alert_cooldown_seconds=30,
+        confirmation_hits=3,
+        confirmation_window=5,
+        observation_interval_seconds=0.5,
+        confirmation_max_age_seconds=5.0,
+    )
+    preds, stats = evaluate_single_video(
+        video_id="syn1",
+        video_path=vid,
+        model=fake_model,
+        class_ids=[0],
+        config=cfg,
+        realtime=False,
+        cv_module=cv,
+    )
+    assert stats["frames_read"] == 10
+    assert len(preds) == 1
+    assert preds[0].pred_time_seconds == pytest.approx(1.5)
