@@ -95,3 +95,12 @@ PATCH /api/v1/camera requires an admin JWT and a JSON boolean such as `{"enabled
 Detection uploads accept an optional elephants JSON array in a multipart text field. Each entry has confidence and integer x, y, width and height in capture pixels. Array order matches numbered boxes. The API derives elephant_count and peak confidence for storage and live alerts. Missing measurements indicate an unknown count.
 
 Admin Web Push routes under /api/v1/push include GET /key (public VAPID key), PUT /subscription (browser subscription JSON, returns id) and DELETE /subscription/{id} (own device only). Each new detection schedules encrypted notification delivery. Expired endpoints are removed on 404/410.
+
+## Timed pause, maintenance lock, and audit (Phase 4)
+
+- `POST /api/v1/camera/pause`: admin JWT; JSON `{"duration_minutes": 15, "reason": "..."}` (`1..MAX_PAUSE_MINUTES`, default 15, max 60; non-empty `reason` required). Rejects with `409` if `maintenance_lock` is active.
+- `POST /api/v1/camera/resume`: admin JWT; optional JSON `{"reason": "...", "unlock_maintenance": false}`. Clears active timed pause (or unlocks maintenance when `unlock_maintenance: true`).
+- `POST /api/v1/camera/maintenance`: admin JWT; JSON `{"locked": true, "reason": "..."}`. Sets or clears an explicit maintenance lock that is never overridden by timed-pause expiry.
+- `PATCH /api/v1/camera`: retained for compatibility; `{"enabled": false, "reason": "...", "duration_minutes": 15}` requires a non-empty `reason`, and `{"enabled": true}` resumes normal pause.
+- `GET /api/v1/camera/audit`: admin JWT; returns recent `camera_audit` records (`pause`, `extend_pause`, `resume`, `auto_resume`, `maintenance_lock`, `unlock_maintenance`, `migrate_legacy_disabled`).
+- `GET /api/v1/system/status` & `GET /api/v1/dashboard/summary`: include `detector_state` (`active`, `paused`, `degraded`, `error`, `starting`, `offline`), `heartbeat_timeout_seconds` (15s default), `settings_source`, `pending_events`, `rejected_events`, `oldest_pending_age_seconds`, `last_error`, and active pause/maintenance metadata.

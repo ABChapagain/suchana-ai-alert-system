@@ -135,3 +135,37 @@ detector/.venv/bin/python -m detector.detector
 ```
 
 Use Control+C in the backend terminal only to simulate outage, then repeat its command to recover. Do not enable real external notification subscriptions in this test environment.
+
+## Phase 4: camera lifecycle, headless mode, heartbeat, freshness, and video/RTSP
+
+### Detector states and heartbeat
+
+- `HEARTBEAT_SECONDS=5` (provisional default) and backend `HEARTBEAT_TIMEOUT_SECONDS=15` (provisional default).
+- Detector states reported in heartbeats and `/api/v1/system/status`:
+  - `active`: detection authorized (`online`), camera healthy, inference ready, backend connected, queue healthy, no pending/rejected backlog.
+  - `paused`: detection intentionally paused (timed pause, maintenance lock, or expired/missing offline authorization); capture released and inference skipped, while settings polling, heartbeats, and queued event delivery continue.
+  - `degraded`: detection enabled, but camera reconnecting, backend disconnected, operating on `cached` offline settings, or queue has pending/rejected events.
+  - `error`: model/inference not ready, queue storage failure, or fatal source error (e.g. missing/invalid video file).
+  - `offline`: derived by backend when heartbeat is missing, older than `HEARTBEAT_TIMEOUT_SECONDS`, or `shutting_down=true`.
+
+### Headless operation
+
+- Set `SHOW_PREVIEW=false` to run without any `cv2.imshow`, `cv2.waitKey`, or `cv2.destroyAllWindows` GUI calls.
+- Even if `SHOW_PREVIEW=true`, any GUI error (`cv2.error`, missing display) disables only the local OpenCV window without terminating capture, inference, or network delivery.
+
+### Offline authorization freshness
+
+- `SETTINGS_MAX_AGE_SECONDS=1800` (provisional 30 minutes).
+- While backend is unreachable, an enabled cache authorizes detection only within `SETTINGS_MAX_AGE_SECONDS` (and without backward wall-clock jumps >60s).
+- Once expired, detection enters `paused` (`settings_source=expired`) until backend settings are revalidated.
+- Disabled or maintenance-locked caches remain disabled even after expiry. An offline timed pause auto-resumes only if the cache is still within `SETTINGS_MAX_AGE_SECONDS` and no maintenance lock applies.
+- Tradeoff: 30 minutes balances short-outage continuity against respecting remote administrative pauses; it is a provisional prototype policy, not a validated field-safety policy.
+
+### Camera sources (webcam, recorded video, RTSP)
+
+- **Webcam (default):** `SOURCE_TYPE=webcam CAMERA_INDEX=0 detector/.venv/bin/python -m detector.detector`
+- **Headless webcam:** `SHOW_PREVIEW=false SOURCE_TYPE=webcam CAMERA_INDEX=0 detector/.venv/bin/python -m detector.detector`
+- **Recorded video (offline, no real alerts by default):** `SHOW_PREVIEW=false SOURCE_TYPE=video VIDEO_PATH=/path/to/clip.mp4 VIDEO_REALTIME=false ALLOW_VIDEO_ALERTS=false detector/.venv/bin/python -m detector.detector`
+  - Uses source-media timestamps (`CAP_PROP_POS_MSEC`) for confirmation/cooldown in `VIDEO_REALTIME=false` mode, does not loop unless `VIDEO_LOOP=true`, and exits cleanly at EOF.
+- **RTSP stream:** `SHOW_PREVIEW=false SOURCE_TYPE=rtsp RTSP_URL='rtsp://user:pass@host:554/stream' detector/.venv/bin/python -m detector.detector`
+  - Embedded credentials are stripped from `camera_source`, logs, heartbeats, and frontend responses, and reconnects use bounded exponential backoff (`RECONNECT_BASE_SECONDS=1.0`, `RECONNECT_MAX_SECONDS=30.0`).
