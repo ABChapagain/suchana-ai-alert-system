@@ -10,12 +10,12 @@ Status legend:
 | 1 | No data plan | `ml/DATA_PLAN.md`, `ml/results/V2_DATA_PLAN.md` | Documented Roboflow + WCS provenance & licences | Verified | No Nepal-local camera-trap dataset acquired |
 | 2 | No manifest / statistics | `ml/data/manifests/`, `ml/scripts/dataset_summary.py` | `ml/tests/test_manifest.py` | Verified | Roboflow per-image site/lighting metadata unavailable |
 | 3 | Dataset integrity & leakage | `ml/scripts/validate_dataset.py` | `ml/tests/test_dataset.py`, `test_curation.py` | Verified | Unknown Roboflow provenance cannot prove zero upstream overlap |
-| 4 | Undefined accuracy protocol | `ml/EVALUATION_PROTOCOL.md`, `ml/VIDEO_EVALUATION_PROTOCOL.md` | Protocol documents | Verified | Continuous-video metrics await Phase 6B footage |
-| 5 | No baseline results | `ml/scripts/evaluate_baseline.py`, `evaluate_three_models.py` | `ml/results/comparison_v2/COMPARISON.md` | Verified | Still-image WCS/Roboflow benchmarks only |
+| 4 | Undefined accuracy protocol | `ml/EVALUATION_PROTOCOL.md`, `ml/VIDEO_EVALUATION_PROTOCOL.md` | Protocol documents + `ml/results/video_evaluation/VIDEO_EVALUATION_REPORT.md` | Verified | Exploratory video set only (`138.743s`) |
+| 5 | No baseline results | `ml/scripts/evaluate_baseline.py`, `evaluate_three_models.py`, `evaluate_video.py` | `ml/results/comparison_v2/COMPARISON.md`, `overall_comparison.csv` | Verified | Still-image + exploratory video benchmarks |
 | 6 | Custom training & output | `ml/scripts/train.py`, `ml/notebooks/train_suchana_elephant_v2.ipynb` | `ml/tests/test_train_script.py` | Verified | Trained on Colab T4 (`elephant_v2`) |
 | 7 | Model card & weights | `ml/models/elephant_v2/`, `ml/scripts/verify_preservation.py` | SHA256 `f9552c11...` verified | Verified | Small Asian-elephant holdout sample (8 images) |
 | 8 | Model selection & fallback | `detector/models.py`, `detector/config.py` | `detector/tests/test_integration_v2.py` | Verified | Requires local `best.pt` restoration |
-| 9 | Single-frame false alerts | `detector/logic.py` (`ConfirmationWindow`) | `detector/tests/test_integration_v2.py` (3-of-5, 0.5s, 5s) | Partially verified | Not yet evaluated on continuous video (Phase 6B) |
+| 9 | Single-frame false alerts | `detector/logic.py` (`ConfirmationWindow`) | `detector/tests/test_integration_v2.py`, `evaluate_video.py` (`E4` vs `E5`) | Partially verified | Identical FA (`3`) on short exploratory video set; needs longer field footage |
 | 10 | Cooldown drops & two-clock mismatch | `detector/storage.py` (`Outbox`), `backend/app/services/events.py` | `detector/tests/test_reliability.py`, `backend/tests/test_api.py` | Verified | Single backend worker required for cross-event cooldown |
 | 11 | Backend outage & queue loss | `detector/storage.py`, `detector/worker.py` | `backend/tests/test_delivery_reliability.py` | Verified | POSIX `fcntl` lock targets macOS/Linux |
 | 12 | Settings cache & offline freshness | `detector/storage.py` (`SettingsCache.evaluate_authority`) | `detector/tests/test_phase4_lifecycle.py` (30m TTL, clock jump) | Verified | Provisional 30m policy; not field-safety certified |
