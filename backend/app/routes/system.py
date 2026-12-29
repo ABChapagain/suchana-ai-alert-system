@@ -3,6 +3,7 @@ from datetime import timedelta
 from app.auth.security import current_user, detector_key
 from app.database import database
 from app.schemas.requests import Heartbeat, SettingsPatch
+from app.services.camera_policy import resolve_camera_policy
 from app.utils.documents import public, utcnow
 from fastapi import APIRouter, Depends, Request
 from pymongo import ReturnDocument
@@ -10,37 +11,78 @@ from pymongo import ReturnDocument
 router = APIRouter(tags=["Settings and system"])
 
 
-async def status_data(db, config):
+async def status_data(db, config, app_state=None):
+    now = utcnow()
+    policy = await resolve_camera_policy(db, app_state=app_state, now=now)
     heartbeat = await db.system.find_one({"_id": "detector"})
-    online = bool(
+    fresh = bool(
         heartbeat
-        and utcnow() - heartbeat["last_heartbeat"]
-        < timedelta(seconds=config.heartbeat_timeout_seconds)
+        and now - heartbeat["last_heartbeat"] < timedelta(seconds=config.heartbeat_timeout_seconds)
     )
+    shutting_down = bool(heartbeat and heartbeat.get("shutting_down"))
+    online = fresh and not shutting_down
+    if not online:
+        detector_state = "offline"
+    elif heartbeat.get("state"):
+        detector_state = heartbeat["state"]
+    else:
+        detector_state = "active" if heartbeat.get("monitoring_active") else "paused"
+
     return {
-        "camera_enabled": (await db.settings.find_one({"_id": "global"})).get(
-            "camera_enabled", True
-        ),
+        "camera_enabled": policy["camera_enabled"],
         "detector_online": online,
-        "monitoring_active": bool(online and heartbeat["monitoring_active"]),
+        "detector_state": detector_state,
+        "monitoring_active": bool(online and heartbeat.get("monitoring_active")),
         "last_heartbeat": heartbeat["last_heartbeat"] if heartbeat else None,
-        "model_name": heartbeat["model_name"] if heartbeat else None,
-        "camera_source": heartbeat["camera_source"] if heartbeat else None,
+        "model_name": heartbeat.get("model_name") if heartbeat else None,
+        "camera_source": heartbeat.get("camera_source") if heartbeat else None,
+        "detector_id": heartbeat.get("detector_id") if heartbeat else None,
+        "model_profile": heartbeat.get("model_profile") if heartbeat else None,
+        "source_type": heartbeat.get("source_type") if heartbeat else None,
+        "detection_enabled": heartbeat.get("detection_enabled") if heartbeat else None,
+        "camera_healthy": bool(online and heartbeat.get("camera_healthy")) if heartbeat and heartbeat.get("camera_healthy") is not None else None,
+        "inference_ready": bool(online and heartbeat.get("inference_ready")) if heartbeat and heartbeat.get("inference_ready") is not None else None,
+        "backend_connected": bool(online and heartbeat.get("backend_connected")) if heartbeat and heartbeat.get("backend_connected") is not None else None,
+        "queue_healthy": heartbeat.get("queue_healthy") if heartbeat else None,
+        "last_frame_at": heartbeat.get("last_frame_at") if heartbeat else None,
+        "last_inference_at": heartbeat.get("last_inference_at") if heartbeat else None,
+        "last_settings_at": heartbeat.get("last_settings_at") if heartbeat else None,
+        "settings_source": heartbeat.get("settings_source") if heartbeat else None,
+        "pending_events": heartbeat.get("pending_events", 0) if heartbeat else 0,
+        "rejected_events": heartbeat.get("rejected_events", 0) if heartbeat else 0,
+        "oldest_pending_age_seconds": heartbeat.get("oldest_pending_age_seconds", 0.0) if heartbeat else 0.0,
+        "last_error": heartbeat.get("last_error") if heartbeat else None,
+        "heartbeat_timeout_seconds": config.heartbeat_timeout_seconds,
+        "pause_active": policy["pause_active"],
+        "pause_started_at": policy["pause_started_at"],
+        "pause_until": policy["pause_until"],
+        "pause_remaining_seconds": policy["pause_remaining_seconds"],
+        "pause_reason": policy["pause_reason"],
+        "paused_by": policy["paused_by"],
+        "maintenance_lock": policy["maintenance_lock"],
+        "maintenance_reason": policy["maintenance_reason"],
+        "maintenance_at": policy["maintenance_at"],
+        "default_pause_minutes": config.default_pause_minutes,
+        "max_pause_minutes": config.max_pause_minutes,
     }
 
 
 @router.get("/settings", dependencies=[Depends(current_user)])
 @router.get("/detector/settings", dependencies=[Depends(detector_key)])
-async def settings(db=Depends(database)):
-    value = public(await db.settings.find_one({"_id": "global"}))
-    value.setdefault("camera_enabled", True)
-    return value
+async def settings(request: Request, db=Depends(database)):
+    policy = await resolve_camera_policy(db, app_state=request.app.state)
+    result = public(policy)
+    result["server_time"] = utcnow()
+    result["default_pause_minutes"] = request.app.state.config.default_pause_minutes
+    result["max_pause_minutes"] = request.app.state.config.max_pause_minutes
+    return result
 
 
 @router.patch("/settings")
 async def update_settings(
     body: SettingsPatch, request: Request, user=Depends(current_user), db=Depends(database)
 ):
+    await resolve_camera_policy(db, app_state=request.app.state)
     result = await db.settings.find_one_and_update(
         {"_id": "global"},
         {"$set": {**body.model_dump(), "updated_at": utcnow(), "updated_by": user["_id"]}},
@@ -62,7 +104,7 @@ async def heartbeat(body: Heartbeat, db=Depends(database)):
 
 @router.get("/system/status", dependencies=[Depends(current_user)])
 async def status(request: Request, db=Depends(database)):
-    return await status_data(db, request.app.state.config)
+    return await status_data(db, request.app.state.config, app_state=request.app.state)
 
 
 @router.get("/dashboard/summary", dependencies=[Depends(current_user)])
@@ -75,5 +117,5 @@ async def summary(request: Request, db=Depends(database)):
         "unread_alerts": await db.alerts.count_documents({"status": "unread"}),
         "latest_detection": public(await db.detections.find_one(sort=[("detected_at", -1)])),
         "today_timezone": "UTC",
-        **await status_data(db, request.app.state.config),
+        **await status_data(db, request.app.state.config, app_state=request.app.state),
     }

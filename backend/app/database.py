@@ -22,6 +22,7 @@ async def connect(config):
         await db.alerts.create_index([("created_at", DESCENDING)])
         await db.alerts.create_index([("status", ASCENDING), ("created_at", DESCENDING)])
         await db.alerts.create_index("detection_id", unique=True)
+        await db.camera_audit.create_index([("created_at", DESCENDING)])
         await db.settings.update_one(
             {"_id": "global"},
             {

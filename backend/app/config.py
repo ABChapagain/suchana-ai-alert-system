@@ -1,7 +1,7 @@
 from pathlib import Path
 from typing import Literal
 
-from pydantic import Field, SecretStr, field_validator
+from pydantic import Field, SecretStr, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 BACKEND_DIR = Path(__file__).resolve().parents[1]
@@ -21,8 +21,16 @@ class Settings(BaseSettings):
     access_token_expire_minutes: int = Field(default=1440, ge=1, le=10080)
     detector_api_key: SecretStr
     upload_dir: Path = BACKEND_DIR / "uploads/detections"
-    heartbeat_timeout_seconds: int = Field(default=45, ge=10)
+    heartbeat_timeout_seconds: int = Field(default=15, ge=5, le=300)
+    default_pause_minutes: int = Field(default=15, ge=1, le=1440)
+    max_pause_minutes: int = Field(default=60, ge=1, le=1440)
     max_upload_bytes: int = Field(default=5 * 1024 * 1024, ge=1024)
+
+    @model_validator(mode="after")
+    def validate_pause_policy(self):
+        if self.default_pause_minutes > self.max_pause_minutes:
+            raise ValueError("DEFAULT_PAUSE_MINUTES must not exceed MAX_PAUSE_MINUTES")
+        return self
 
     @field_validator("jwt_secret", "detector_api_key")
     @classmethod

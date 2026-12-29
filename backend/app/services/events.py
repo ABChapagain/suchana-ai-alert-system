@@ -3,6 +3,7 @@ import json
 import logging
 from datetime import UTC, timedelta
 
+from app.services.camera_policy import resolve_camera_policy
 from app.services.images import save_image
 from app.utils.documents import public, utcnow
 from bson import ObjectId
@@ -42,14 +43,14 @@ async def create_detection(app, body, event_id, image):
         existing = await db.detections.find_one({"event_id": str(event_id)})
         if existing:
             return await acknowledge(existing)
-        settings = await db.settings.find_one({"_id": "global"})
+        settings = await resolve_camera_policy(db, app_state=app.state)
         now = utcnow()
         if body.detected_at > now + timedelta(minutes=2):
             raise HTTPException(
                 422, "Detection timestamp must not be in the future (2 minute clock tolerance)"
             )
         if not settings.get("camera_enabled", True):
-            raise HTTPException(409, "Camera disabled")
+            raise HTTPException(409, "Camera paused or disabled")
         if body.confidence < settings["confidence_threshold"]:
             raise HTTPException(422, "Detection confidence is below the current threshold")
         if body.elephants and any(

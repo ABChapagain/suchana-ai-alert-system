@@ -13,6 +13,7 @@ from starlette.exceptions import HTTPException
 from app.config import Settings
 from app.database import connect
 from app.routes import alerts, auth, camera, detections, push, realtime, system
+from app.services.camera_policy import resolve_camera_policy
 from app.websocket.manager import ConnectionManager
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s %(message)s")
@@ -30,8 +31,8 @@ def create_app(config: Settings | None = None) -> FastAPI:
         app.state.manager = ConnectionManager()
         try:
             app.state.client, app.state.db = await connect(app.state.config)
-            settings = await app.state.db.settings.find_one({"_id": "global"})
-            app.state.camera_enabled = settings.get("camera_enabled", True)
+            policy = await resolve_camera_policy(app.state.db, app_state=app.state)
+            app.state.camera_enabled = policy["camera_enabled"]
         except PyMongoError:
             logger.error("database_unavailable Check MongoDB service and MONGODB_URI")
             raise RuntimeError("MongoDB unavailable; check service and MONGODB_URI") from None
