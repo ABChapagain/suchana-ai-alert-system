@@ -29,7 +29,7 @@ Status legend:
 | 20 | Login & route rate limiting | `backend/app/services/rate_limit.py`, `backend/app/routes/auth.py` | `backend/tests/test_phase5_reliability_security.py` | Verified | In-memory single-worker; resets on restart |
 | 21 | Early upload auth & size guard | `backend/app/services/upload_guard.py`, `backend/app/services/images.py` | `backend/tests/test_phase5_reliability_security.py` (ASGI + 20MP) | Verified | Assumes single-process Uvicorn ASGI |
 | 22 | JWT 60-minute lifetime | `backend/app/config.py`, `backend/app/auth/security.py` | `backend/tests/test_phase5_reliability_security.py` (60m + 1440m compat) | Verified | Existing issued tokens remain valid until original `exp` |
-| 23 | GitHub Actions CI | `.github/workflows/ci.yml`, `backend/tests/conftest.py` | Local `yaml.safe_load` + equivalent local runs | Partially verified | Not yet executed on GitHub-hosted runners |
+| 23 | GitHub Actions CI | `.github/workflows/ci.yml`, `backend/tests/conftest.py` | GitHub-hosted CI run `52480980677` (`success`, MongoDB 7 + Playwright) | Verified | Excludes `.pt`-dependent and Git-ignored-image tests in hosted CI |
 | 24 | Regression suite | `backend/tests/`, `detector/tests/`, `ml/tests/` | 204+ tests passing | Verified | — |
 | 25 | Documentation & viva readiness | `README.md`, `docs/`, `detector/README.md`, `REVISION_PROGRESS.md` | Updated each phase | Verified | — |
 | 26 | Small local commits | Git history on `master` | Logical phase commits, no remote push | Verified | — |

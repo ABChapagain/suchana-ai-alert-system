@@ -53,10 +53,10 @@ backend/.venv/bin/python scripts/setup_local.py
 
 ## Model artifact restoration
 
-Trained `.pt` weights are excluded from Git. Restore the verified `elephant_v2` weights (`ml/models/elephant_v2/weights/best.pt`, SHA256 `f9552c116c5cd7a3b92bf12362afa5d8518cefe85027d3d92f91bac2a7a5ab1d`, `5,454,874` bytes) from a GitHub Release asset or local training archive:
+Trained `.pt` weights are excluded from Git. Download `suchana_elephant_v2_release.zip` from the [v1.0.0-prototype GitHub Release](https://github.com/ABChapagain/suchana-ai-alert-system/releases/tag/v1.0.0-prototype) and restore the verified `elephant_v2` weights (`ml/models/elephant_v2/weights/best.pt`, SHA256 `f9552c116c5cd7a3b92bf12362afa5d8518cefe85027d3d92f91bac2a7a5ab1d`, `5,454,874` bytes):
 
 ```sh
-detector/.venv/bin/python -m detector.restore_model path/to/suchana_elephant_v2_training_results.zip
+detector/.venv/bin/python -m detector.restore_model path/to/suchana_elephant_v2_release.zip
 shasum -a 256 ml/models/elephant_v2/weights/best.pt
 ```
 
