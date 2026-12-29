@@ -18,13 +18,27 @@ class Settings(BaseSettings):
     mongodb_database: str = "suchana"
     jwt_secret: SecretStr
     jwt_algorithm: Literal["HS256"] = "HS256"
-    access_token_expire_minutes: int = Field(default=1440, ge=1, le=10080)
+    access_token_expire_minutes: int = Field(default=60, ge=1, le=10080)
     detector_api_key: SecretStr
     upload_dir: Path = BACKEND_DIR / "uploads/detections"
     heartbeat_timeout_seconds: int = Field(default=15, ge=5, le=300)
     default_pause_minutes: int = Field(default=15, ge=1, le=1440)
     max_pause_minutes: int = Field(default=60, ge=1, le=1440)
     max_upload_bytes: int = Field(default=5 * 1024 * 1024, ge=1024)
+    multipart_overhead_bytes: int = Field(default=256 * 1024, ge=4096)
+    max_subscriptions_per_user: int = Field(default=5, ge=1, le=50)
+    push_max_concurrency: int = Field(default=5, ge=1, le=20)
+    push_claim_seconds: int = Field(default=30, ge=5, le=300)
+    notification_ttl_seconds: int = Field(default=900, ge=30, le=86400)
+    push_delayed_threshold_seconds: int = Field(default=60, ge=5, le=3600)
+    login_rate_limit_attempts: int = Field(default=5, ge=1, le=100)
+    login_rate_limit_window_seconds: int = Field(default=60, ge=5, le=3600)
+    write_rate_limit_attempts: int = Field(default=30, ge=1, le=1000)
+    write_rate_limit_window_seconds: int = Field(default=60, ge=5, le=3600)
+    detection_rate_limit_attempts: int = Field(default=60, ge=1, le=1000)
+    detection_rate_limit_window_seconds: int = Field(default=60, ge=5, le=3600)
+    trusted_proxy_ips: list[str] = Field(default_factory=list)
+    cors_origins: list[str] = Field(default_factory=list)
 
     @model_validator(mode="after")
     def validate_pause_policy(self):

@@ -10,6 +10,7 @@ from app.services.camera_policy import (
     apply_timed_pause,
     resolve_camera_policy,
 )
+from app.services.rate_limit import client_ip, enforce_limit
 from app.utils.documents import public
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response
 from pydantic import BaseModel, ConfigDict, Field, StrictBool, field_validator
@@ -128,6 +129,9 @@ async def control(body: CameraControl, request: Request, user=Depends(current_us
 @router.post("/camera/pause")
 async def pause_camera(body: CameraPause, request: Request, user=Depends(current_user)):
     state = request.app.state
+    limiter = getattr(state, "write_limiter", None)
+    if limiter is not None:
+        enforce_limit(limiter, f"write:{client_ip(request, state.config.trusted_proxy_ips)}")
     duration = _validated_duration(body.duration_minutes, state.config)
     async with state.event_lock:
         try:

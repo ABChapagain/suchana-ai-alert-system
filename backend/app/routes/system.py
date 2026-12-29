@@ -4,6 +4,7 @@ from app.auth.security import current_user, detector_key
 from app.database import database
 from app.schemas.requests import Heartbeat, SettingsPatch
 from app.services.camera_policy import resolve_camera_policy
+from app.services.rate_limit import client_ip, enforce_limit
 from app.utils.documents import public, utcnow
 from fastapi import APIRouter, Depends, Request
 from pymongo import ReturnDocument
@@ -82,6 +83,9 @@ async def settings(request: Request, db=Depends(database)):
 async def update_settings(
     body: SettingsPatch, request: Request, user=Depends(current_user), db=Depends(database)
 ):
+    limiter = getattr(request.app.state, "write_limiter", None)
+    if limiter is not None:
+        enforce_limit(limiter, f"write:{client_ip(request, request.app.state.config.trusted_proxy_ips)}")
     await resolve_camera_policy(db, app_state=request.app.state)
     result = await db.settings.find_one_and_update(
         {"_id": "global"},
