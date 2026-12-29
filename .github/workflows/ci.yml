@@ -1,0 +1,52 @@
+name: CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  lint-and-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: |
+            backend/requirements.txt
+            backend/requirements-dev.txt
+            detector/requirements.txt
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Install Python dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r backend/requirements.txt -r backend/requirements-dev.txt
+          pip install pydantic-settings
+
+      - name: Lint with Ruff
+        run: ruff check .
+
+      - name: Check frontend JavaScript syntax
+        run: |
+          node --check web/app.js
+          node --check web/monitor.js
+          node --check web/api.js
+          node --check web/push.js
+          node --check web/sw.js
+
+      - name: Run unit tests (detector without local .pt weights, and ML tests)
+        run: |
+          pytest detector/tests -k "not test_paths_and_verified_loader" -q
+          pytest ml/tests -q
