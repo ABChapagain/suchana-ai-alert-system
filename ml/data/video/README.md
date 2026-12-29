@@ -14,3 +14,8 @@
    ```
    Controls: `Space` play/pause, `A`/`D` seek -/+2s, `S` mark start, `E` mark end & save row, `I` toggle `is_ignored`, `Q` quit.
 3. Review `event_annotations.csv` manually; never auto-import model predictions as ground truth.
+
+## Exploratory Frozen Dataset (Phase 6B)
+- `ml/data/video/manifests/video_manifest_frozen.csv` and `ml/data/video/annotations/event_annotations_frozen.csv` contain **7 eligible Pexels videos** (`138.743s` total, `101.142s` eligible negative exposure, `3` elephant events, `1` ignored black-tail interval).
+- `asian_night_001.mp4` (`19.6s`) is **excluded** due to unresolved original licence/provenance (`app.ytsave.to`) and compiled scene cuts.
+- Annotations are `ai_assisted_unverified` (visually inspected by Antigravity from timestamped contact sheets, independent of YOLO models). Treat Phase 6C results as a **limited exploratory evaluation**, not statistically robust field reliability.

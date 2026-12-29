@@ -191,3 +191,48 @@ def test_prepare_video_manifest_preserves_manual_fields(tmp_path):
     assert summary["total_videos"] == 1
     assert summary["corrupted_or_unreadable"] == ["corrupt"]
     assert "https://example.org/v" in man.read_text()
+
+
+def test_finalize_video_dataset_validation_and_freeze(tmp_path):
+    import json
+
+    from ml.scripts.finalize_video_dataset import validate_and_freeze
+
+    man = tmp_path / "manifest.csv"
+    ann = tmp_path / "ann.csv"
+    inv = tmp_path / "inv.json"
+    f_man = tmp_path / "frozen_man.csv"
+    f_ann = tmp_path / "frozen_ann.csv"
+    summary_p = tmp_path / "summary.json"
+    (tmp_path / "ml/VIDEO_EVALUATION_PROTOCOL.md").parent.mkdir(parents=True, exist_ok=True)
+    (tmp_path / "ml/VIDEO_EVALUATION_PROTOCOL.md").write_text("proto")
+    (tmp_path / "ml/results/video_evaluation").mkdir(parents=True, exist_ok=True)
+    (tmp_path / "ml/results/video_evaluation/experiment_configs.json").write_text("{}")
+
+    inv.write_text(json.dumps({
+        "videos": [
+            {"video_id": "v1", "sha256": "s1", "decode_ok": True, "timestamps_reliable": True},
+            {"video_id": "v2", "sha256": "s2", "decode_ok": True, "timestamps_reliable": True},
+        ]
+    }))
+    man.write_text(
+        "video_id,relative_path,source_url,creator,licence,redistribution_permission,sha256,duration_seconds,fps,resolution,species,lighting,camera_type,scene_group,category,annotation_status,review_status,split,notes\n"
+        "v1,v1.mp4,https://pexels.com/1,Pexels,Pexels License,no_redistribution,s1,20.0,25,1920x1080,african_elephant,daylight,handheld,g1,positive,ai_assisted,ai_reviewed,eval,\n"
+        "v2,v2.mp4,https://ytsave.to,unknown,unknown,unknown,s2,10.0,25,640x480,asian_elephant,night,trap,g2,positive,ai_assisted,excluded,excluded,no licence\n"
+    )
+    ann.write_text(
+        "video_id,gt_event_id,start_seconds,end_seconds,species,elephant_count,visibility_notes,is_ignored,reviewer,review_status\n"
+        "v1,v1_ev1,0.0,15.0,african_elephant,1,ok,false,ai,ai_assisted\n"
+    )
+    out = validate_and_freeze(man, ann, inv, f_man, f_ann, summary_p, root=tmp_path)
+    assert out["eligible_videos"] == 1
+    assert len(out["excluded_videos"]) == 1
+    assert out["eligible_negative_duration_seconds"] == pytest.approx(5.0)
+
+    # Negative video with active elephant interval must fail validation
+    man.write_text(
+        "video_id,relative_path,source_url,creator,licence,redistribution_permission,sha256,duration_seconds,fps,resolution,species,lighting,camera_type,scene_group,category,annotation_status,review_status,split,notes\n"
+        "v1,v1.mp4,https://pexels.com/1,Pexels,Pexels License,no_redistribution,s1,20.0,25,1920x1080,none,daylight,handheld,g1,negative_empty,ai_assisted,ai_reviewed,eval,\n"
+    )
+    with pytest.raises(ValueError, match="Negative video v1 has active elephant interval"):
+        validate_and_freeze(man, ann, inv, f_man, f_ann, summary_p, root=tmp_path)

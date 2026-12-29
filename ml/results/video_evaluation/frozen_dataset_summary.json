@@ -1,0 +1,31 @@
+{
+  "dataset_status": "frozen_limited_exploratory",
+  "eligible_videos": 7,
+  "excluded_videos": [
+    {
+      "video_id": "asian_night_001",
+      "reason": "EXCLUDED: unresolved original source/licence (downloaded via ytsave.to) and compiled time-lapse scene cuts (23:28-02:05)"
+    }
+  ],
+  "positive_videos": 3,
+  "negative_videos": 4,
+  "gt_elephant_events": 3,
+  "ignored_intervals": 1,
+  "total_eligible_duration_seconds": 138.743,
+  "eligible_negative_duration_seconds": 101.142,
+  "annotation_review_status": "ai_assisted_unverified_by_human",
+  "limitations": [
+    "Small sample size (7 eligible videos; 1 excluded)",
+    "Short total monitoring duration (138.743s eligible; 6 clips < 30s)",
+    "Limited negative exposure (101.14s)",
+    "No eligible low-light/IR footage after excluding ytsave-sourced asian_night_001",
+    "AI-assisted annotations without independent human verification",
+    "No representative Nepal field-monitoring footage"
+  ],
+  "checksums": {
+    "video_manifest_frozen.csv": "9a11193c4b0f688013610f7e04737d321972119e5e01fd3a007e3d1c6742cf17",
+    "event_annotations_frozen.csv": "2a5a435da1672a20d52afa94b96c8399e4cfbea404695e59c02df5e922a4ba29",
+    "VIDEO_EVALUATION_PROTOCOL.md": "9c1b086158844b2e642207f6ce9e17e7aa931ab94bac906a0bb6cb191b0b9d0f",
+    "experiment_configs.json": "cd7e6781d8ef932c3af30ea36b4c2b7d6a464f83a79425509b03b9e8c589c6ac"
+  }
+}

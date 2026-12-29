@@ -1,0 +1,5 @@
+video_id,gt_event_id,start_seconds,end_seconds,species,elephant_count,visibility_notes,is_ignored,reviewer,review_status
+african_day_001,african_day_001_ev001,0.0,18.6,african_elephant,2,AI visual contact sheet (1.0s step + sequential tail check); high confidence; adult+calf visible,false,antigravity-ai-visual,ai_assisted_unverified
+african_day_001,african_day_001_ign001,18.6,21.288,none,0,Black/empty tail frames (mean=0.0) excluded from negative exposure,true,antigravity-ai-visual,ai_assisted_unverified
+asian_day_001,asian_day_001_ev001,0.0,6.473,unknown,1,AI visual contact sheet (0.5s step); high confidence elephant; pale juvenile in zoo enclosure - species uncertain,false,antigravity-ai-visual,ai_assisted_unverified
+asian_day_002,asian_day_002_ev001,0.0,9.84,asian_elephant,2,AI visual contact sheet (0.5s step); high confidence; 2 Asian elephants in grassy forest,false,antigravity-ai-visual,ai_assisted_unverified
