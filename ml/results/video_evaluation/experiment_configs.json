@@ -1,0 +1,54 @@
+{
+  "experiments": [
+    {
+      "name": "coco_baseline_035",
+      "model_profile": "coco",
+      "confidence_threshold": 0.35,
+      "confirmation_hits": 3,
+      "confirmation_window": 5,
+      "observation_interval_seconds": 0.5,
+      "confirmation_max_age_seconds": 5.0,
+      "alert_cooldown_seconds": 30
+    },
+    {
+      "name": "elephant_v1_selected_050",
+      "model_profile": "elephant_v1",
+      "confidence_threshold": 0.50,
+      "confirmation_hits": 3,
+      "confirmation_window": 5,
+      "observation_interval_seconds": 0.5,
+      "confirmation_max_age_seconds": 5.0,
+      "alert_cooldown_seconds": 30
+    },
+    {
+      "name": "elephant_v1_common_035",
+      "model_profile": "elephant_v1",
+      "confidence_threshold": 0.35,
+      "confirmation_hits": 3,
+      "confirmation_window": 5,
+      "observation_interval_seconds": 0.5,
+      "confirmation_max_age_seconds": 5.0,
+      "alert_cooldown_seconds": 30
+    },
+    {
+      "name": "elephant_v2_confirmed_035",
+      "model_profile": "elephant_v2",
+      "confidence_threshold": 0.35,
+      "confirmation_hits": 3,
+      "confirmation_window": 5,
+      "observation_interval_seconds": 0.5,
+      "confirmation_max_age_seconds": 5.0,
+      "alert_cooldown_seconds": 30
+    },
+    {
+      "name": "elephant_v2_single_frame_035",
+      "model_profile": "elephant_v2",
+      "confidence_threshold": 0.35,
+      "confirmation_hits": 1,
+      "confirmation_window": 1,
+      "observation_interval_seconds": 0.5,
+      "confirmation_max_age_seconds": 5.0,
+      "alert_cooldown_seconds": 30
+    }
+  ]
+}
