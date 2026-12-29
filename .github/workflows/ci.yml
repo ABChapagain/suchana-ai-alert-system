@@ -57,10 +57,10 @@ jobs:
           node --check web/push.js
           node --check web/sw.js
 
-      - name: Run detector and ML unit tests (excluding local .pt weights)
+      - name: Run detector and ML unit tests (excluding local .pt weights and Git-ignored dataset images)
         run: |
           pytest detector/tests -k "not test_paths_and_verified_loader" -q
-          pytest ml/tests -q
+          pytest ml/tests -k "not test_catalog_and_preserved_decisions" -q
 
       - name: Run backend integration tests against isolated MongoDB service
         env:
