@@ -1,4 +1,5 @@
 import io
+import os
 import shutil
 import socket
 import subprocess
@@ -17,6 +18,16 @@ from pymongo import MongoClient
 
 @pytest.fixture(scope="session")
 def mongo_uri(tmp_path_factory):
+    external_uri = os.environ.get("SUCHANA_TEST_MONGO_URI")
+    if external_uri:
+        client = MongoClient(external_uri, serverSelectionTimeoutMS=3000)
+        try:
+            client.admin.command("ping")
+            yield external_uri
+        finally:
+            client.close()
+        return
+
     executable = shutil.which("mongod")
     if not executable:
         pytest.skip("MongoDB integration tests require mongod on PATH; never use a production URI")

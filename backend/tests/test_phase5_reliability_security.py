@@ -350,6 +350,7 @@ def test_jwt_default_60m_signature_and_role_enforcement(client, auth):
 
 
 def test_claim_next_job_concurrency(client):
+    client.portal.call(client.app.state.notification_worker.stop)
     now = utcnow()
     jid = client.test_db.notification_jobs.insert_one(
         {
@@ -370,3 +371,57 @@ def test_claim_next_job_concurrency(client):
     c1, c2 = client.portal.call(race)
     claimed = [c for c in (c1, c2) if c is not None]
     assert len(claimed) == 1 and claimed[0]["_id"] == jid
+
+
+def test_autonomous_reconciliation_eventual_429_completion_and_jwt_migration(
+    client, auth, upload, monkeypatch
+):
+    """Phase 6A audit: autonomous crash-window repair without detector retry, 429->completed, redirects blocked, and 1440m JWT compatibility."""
+    s_id = client.put("/api/v1/push/subscription", json=_valid_sub("recon"), headers=auth).json()["id"]
+
+    # 1. Simulate crash after alert insert before notification_enqueued=True (detector never retries)
+    async def noop():
+        return 0
+
+    monkeypatch.setattr(client.app.state.notification_worker, "drain_once", noop)
+    ev = str(uuid4())
+    assert upload(event_id=ev, detected_at=utcnow().isoformat()).status_code == 201
+    client.test_db.notification_jobs.delete_many({"event_id": ev})
+    client.test_db.alerts.update_many({}, {"$unset": {"notification_enqueued": ""}})
+
+    # 2. Restart worker: first attempt returns 429, second attempt succeeds (201) and verifies max_redirects=0
+    attempts = {"count": 0, "max_redirects": None}
+
+    def flaky_then_ok(**kw):
+        attempts["count"] += 1
+        attempts["max_redirects"] = kw["requests_session"].max_redirects
+        if attempts["count"] == 1:
+            raise WebPushException("throttled", response=SimpleNamespace(status_code=429, headers={"Retry-After": "1"}))
+        return SimpleNamespace(status_code=201)
+
+    monkeypatch.setattr(push_routes, "webpush", flaky_then_ok)
+    restarted = create_app(client.app.state.config)
+    with TestClient(restarted) as c2:
+        c2.portal.call(c2.app.state.notification_worker.drain_once)
+        job = client.test_db.notification_jobs.find_one({"event_id": ev, "subscription_id": s_id})
+        assert job is not None and job["status"] == "pending" and job["last_status_code"] == 429
+        assert attempts["max_redirects"] == 0
+
+        # Advance next_attempt_at and drain again -> eventual completion
+        client.test_db.notification_jobs.update_one(
+            {"_id": job["_id"]}, {"$set": {"next_attempt_at": utcnow() - timedelta(seconds=1)}}
+        )
+        c2.portal.call(c2.app.state.notification_worker.drain_once)
+        done = client.test_db.notification_jobs.find_one({"_id": job["_id"]})
+        assert done["status"] == "completed" and done["attempts"] == 2
+
+    # 3. Verify legacy 1440-minute JWT remains valid under 60-minute config
+    cfg = client.app.state.config
+    uid = client.test_db.users.find_one({"email": "admin@example.com"})["_id"]
+    now = utcnow()
+    legacy_token = jwt.encode(
+        {"sub": str(uid), "iat": now, "exp": now + timedelta(minutes=1440), "iss": "suchana", "aud": "suchana-app"},
+        cfg.jwt_secret.get_secret_value(),
+        algorithm="HS256",
+    )
+    assert client.get("/api/v1/auth/me", headers={"Authorization": f"Bearer {legacy_token}"}).status_code == 200

@@ -11,7 +11,18 @@ permissions:
 jobs:
   lint-and-test:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
+
+    services:
+      mongodb:
+        image: mongo:7
+        ports:
+          - 27017:27017
+        options: >-
+          --health-cmd "mongosh --eval 'db.adminCommand(\"ping\")'"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
 
     steps:
       - uses: actions/checkout@v4
@@ -46,7 +57,23 @@ jobs:
           node --check web/push.js
           node --check web/sw.js
 
-      - name: Run unit tests (detector without local .pt weights, and ML tests)
+      - name: Run detector and ML unit tests (excluding local .pt weights)
         run: |
           pytest detector/tests -k "not test_paths_and_verified_loader" -q
           pytest ml/tests -q
+
+      - name: Run backend integration tests against isolated MongoDB service
+        env:
+          SUCHANA_TEST_MONGO_URI: mongodb://127.0.0.1:27017
+        run: pytest backend/tests -k "not test_browser" -q
+
+      - name: Install Playwright Chromium for browser workflow check
+        run: |
+          mkdir -p .tools/webtest
+          npm --prefix .tools/webtest install --no-save playwright
+          .tools/webtest/node_modules/.bin/playwright install chromium
+
+      - name: Run browser workflow test
+        env:
+          SUCHANA_TEST_MONGO_URI: mongodb://127.0.0.1:27017
+        run: pytest backend/tests/test_web.py -q

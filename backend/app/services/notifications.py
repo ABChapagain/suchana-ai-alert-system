@@ -8,6 +8,7 @@ from concurrent.futures import ThreadPoolExecutor
 from datetime import UTC, datetime, timedelta
 from uuid import uuid4
 
+import requests
 from app.utils.documents import utcnow
 from bson import ObjectId
 from pymongo import ASCENDING, ReturnDocument
@@ -93,7 +94,42 @@ async def enqueue_notification_jobs(
             pass
     if notify_event is not None and created > 0:
         notify_event.set()
+    await db.alerts.update_one(
+        {"_id": alert["_id"]}, {"$set": {"notification_enqueued": True}}
+    )
     return created
+
+
+async def reconcile_missing_jobs(
+    db,
+    config,
+    *,
+    notify_event: asyncio.Event | None = None,
+    now: datetime | None = None,
+    limit: int = 50,
+) -> int:
+    """Autonomously repair notification jobs for recent alerts that lack them after a crash."""
+    current = now or utcnow()
+    cutoff = current - timedelta(seconds=config.notification_ttl_seconds)
+    repaired = 0
+    cursor = (
+        db.alerts.find(
+            {"notification_enqueued": {"$ne": True}, "created_at": {"$gte": cutoff}}
+        )
+        .sort("created_at", ASCENDING)
+        .limit(limit)
+    )
+    async for alert in cursor:
+        detection = await db.detections.find_one({"_id": alert["detection_id"]})
+        if detection is None:
+            await db.alerts.update_one(
+                {"_id": alert["_id"]}, {"$set": {"notification_enqueued": True}}
+            )
+            continue
+        repaired += await enqueue_notification_jobs(
+            db, config, detection, alert, notify_event=notify_event, now=current
+        )
+    return repaired
 
 
 async def claim_next_job(
@@ -131,6 +167,7 @@ class NotificationWorker:
         self.worker_id = f"push-worker-{uuid4().hex[:8]}"
         self.wake = asyncio.Event()
         self.stop_event = asyncio.Event()
+        self._drain_lock = asyncio.Lock()
         self.semaphore = asyncio.Semaphore(self.config.push_max_concurrency)
         self.executor = ThreadPoolExecutor(
             max_workers=self.config.push_max_concurrency, thread_name_prefix="suchana-push"
@@ -213,18 +250,25 @@ class NotificationWorker:
         attempts = int(job.get("attempts", 0)) + 1
         try:
             vapid_key = push_routes.signing_key(self.config)
-            await loop.run_in_executor(
-                self.executor,
-                lambda: push_routes.webpush(
-                    subscription_info=sub["subscription"],
-                    data=payload,
-                    vapid_private_key=vapid_key,
-                    vapid_claims={"sub": self.config.vapid_subject},
-                    ttl=max(30, int((expires_at - current).total_seconds())),
-                    timeout=6,
-                    headers={"Urgency": "high"},
-                ),
-            )
+
+            def _dispatch():
+                session = requests.Session()
+                session.max_redirects = 0
+                try:
+                    return push_routes.webpush(
+                        subscription_info=sub["subscription"],
+                        data=payload,
+                        vapid_private_key=vapid_key,
+                        vapid_claims={"sub": self.config.vapid_subject},
+                        ttl=max(30, int((expires_at - current).total_seconds())),
+                        timeout=6,
+                        headers={"Urgency": "high"},
+                        requests_session=session,
+                    )
+                finally:
+                    session.close()
+
+            await loop.run_in_executor(self.executor, _dispatch)
             await self.db.notification_jobs.update_one(
                 {"_id": job["_id"], "status": "claimed"},
                 {
@@ -347,30 +391,32 @@ class NotificationWorker:
             logger.warning("push_failed type=%s retry_in=%.1fs", type(exc).__name__, delay)
 
     async def drain_once(self, now: datetime | None = None) -> int:
-        """Claim and dispatch all currently due jobs with bounded concurrency."""
-        dispatched = 0
-        pending_tasks: list[asyncio.Task] = []
-        while not self.stop_event.is_set():
-            await self.semaphore.acquire()
-            job = await claim_next_job(self.db, self.worker_id, self.config.push_claim_seconds, now=now)
-            if job is None:
-                self.semaphore.release()
-                break
-            dispatched += 1
-
-            async def _runner(j=job):
-                try:
-                    await self._send_job(j, now=now)
-                finally:
+        """Reconcile any crash-window alerts and dispatch due jobs with bounded concurrency."""
+        async with self._drain_lock:
+            await reconcile_missing_jobs(self.db, self.config, notify_event=self.wake, now=now)
+            dispatched = 0
+            pending_tasks: list[asyncio.Task] = []
+            while not self.stop_event.is_set():
+                await self.semaphore.acquire()
+                job = await claim_next_job(self.db, self.worker_id, self.config.push_claim_seconds, now=now)
+                if job is None:
                     self.semaphore.release()
+                    break
+                dispatched += 1
 
-            task = asyncio.create_task(_runner())
-            self.tasks.add(task)
-            task.add_done_callback(self.tasks.discard)
-            pending_tasks.append(task)
-        if pending_tasks:
-            await asyncio.gather(*pending_tasks, return_exceptions=True)
-        return dispatched
+                async def _runner(j=job):
+                    try:
+                        await self._send_job(j, now=now)
+                    finally:
+                        self.semaphore.release()
+
+                task = asyncio.create_task(_runner())
+                self.tasks.add(task)
+                task.add_done_callback(self.tasks.discard)
+                pending_tasks.append(task)
+            if pending_tasks:
+                await asyncio.gather(*pending_tasks, return_exceptions=True)
+            return dispatched
 
     async def _run(self):
         while not self.stop_event.is_set():

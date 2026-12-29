@@ -1,6 +1,6 @@
 const { chromium } = require("../.tools/webtest/node_modules/playwright");
 (async () => {
-  const b = await chromium.launch({ channel: "chrome" });
+  const b = await chromium.launch(process.env.CI ? {} : { channel: "chrome" });
   try {
     const p = await b.newPage({ viewport: { width: 390, height: 844 } });
     p.setDefaultTimeout(6000);
